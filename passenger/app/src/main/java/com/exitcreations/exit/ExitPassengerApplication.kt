@@ -1,7 +1,19 @@
 package com.exitcreations.exit
 
 import android.app.Application
+import com.exitcreations.exit.core.model.Role
+import com.exitcreations.exit.core.push.NotificationChannels
 import dagger.hilt.android.HiltAndroidApp
+import timber.log.Timber
 
 @HiltAndroidApp
-class ExitPassengerApplication : Application()
+class ExitPassengerApplication : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        val isDebuggable = (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
+        if (isDebuggable) {
+            Timber.plant(Timber.DebugTree())
+        }
+        NotificationChannels.createAll(this, Role.PASSENGER)
+    }
+}

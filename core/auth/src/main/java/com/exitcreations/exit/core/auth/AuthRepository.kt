@@ -16,16 +16,39 @@ import kotlinx.serialization.json.Json
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
 import javax.inject.Inject
+import javax.inject.Named
 import javax.inject.Singleton
 import kotlin.coroutines.cancellation.CancellationException
 
+private class DummySessionManager : SessionManager(forTesting = true)
+
 @Singleton
-class AuthRepository @Inject constructor(
-    private val api: AuthApi,
-    private val sessionManager: SessionManager,
-    private val firebaseMessaging: FirebaseMessaging,
-    private val json: Json
+open class AuthRepository private constructor(
+    private val api: AuthApi?,
+    private val sessionManager: SessionManager?,
+    private val firebaseMessaging: FirebaseMessaging?,
+    private val json: Json,
+    dummy: Int
 ) {
+    @Inject
+    constructor(
+        @Named("api") api: AuthApi,
+        sessionManager: SessionManager,
+        firebaseMessaging: FirebaseMessaging,
+        json: Json
+    ) : this(api as AuthApi?, sessionManager as SessionManager?, firebaseMessaging as FirebaseMessaging?, json, 0)
+
+    protected constructor(forTesting: Boolean) : this(
+        java.lang.reflect.Proxy.newProxyInstance(
+            AuthApi::class.java.classLoader,
+            arrayOf(AuthApi::class.java)
+        ) { _, _, _ -> null } as AuthApi,
+        DummySessionManager(),
+        null,
+        Json { ignoreUnknownKeys = true },
+        1
+    )
+
     private suspend fun <T> runApi(block: suspend () -> T): Outcome<T> {
         return try {
             Outcome.Success(safeApiCall(json) { block() })
@@ -38,36 +61,43 @@ class AuthRepository @Inject constructor(
         }
     }
 
-    suspend fun loginPassenger(request: LoginRequestDto): Outcome<Unit> = runApi {
-        val response = api.loginPassenger(request)
-        sessionManager.createSession(response.access, response.refresh, response.user)
+    open suspend fun loginPassenger(request: LoginRequestDto): Outcome<Unit> = runApi {
+        val a = api ?: throw IllegalStateException("AuthApi not provided")
+        val sm = sessionManager ?: throw IllegalStateException("SessionManager not provided")
+        val response = a.loginPassenger(request)
+        sm.createSession(response.access, response.refresh, response.user)
     }
 
-    suspend fun loginDriver(request: LoginRequestDto): Outcome<Unit> = runApi {
-        val response = api.loginDriver(request)
-        sessionManager.createSession(response.access, response.refresh, response.user)
+    open suspend fun loginDriver(request: LoginRequestDto): Outcome<Unit> = runApi {
+        val a = api ?: throw IllegalStateException("AuthApi not provided")
+        val sm = sessionManager ?: throw IllegalStateException("SessionManager not provided")
+        val response = a.loginDriver(request)
+        sm.createSession(response.access, response.refresh, response.user)
     }
 
-    suspend fun registerPassenger(request: RegisterPassengerRequestDto): Outcome<RegisterPassengerResponseDto> = runApi {
-        api.registerPassenger(request)
+    open suspend fun registerPassenger(request: RegisterPassengerRequestDto): Outcome<RegisterPassengerResponseDto> = runApi {
+        val a = api ?: throw IllegalStateException("AuthApi not provided")
+        a.registerPassenger(request)
     }
 
-    suspend fun registerDriver(
+    open suspend fun registerDriver(
         parts: Map<String, RequestBody>,
         driverPhoto: MultipartBody.Part,
         licensePhoto: MultipartBody.Part,
         vehiclePhoto: MultipartBody.Part
     ): Outcome<Unit> = runApi {
-        api.registerDriver(parts, driverPhoto, licensePhoto, vehiclePhoto)
+        val a = api ?: throw IllegalStateException("AuthApi not provided")
+        a.registerDriver(parts, driverPhoto, licensePhoto, vehiclePhoto)
     }
 
-    suspend fun getProfile(): Outcome<ProfileDto> = runApi {
-        api.getProfile()
+    open suspend fun getProfile(): Outcome<ProfileDto> = runApi {
+        val a = api ?: throw IllegalStateException("AuthApi not provided")
+        a.getProfile()
     }
 
-    suspend fun logout(): Outcome<Unit> = runApi {
-        val refresh = sessionManager.getRefreshToken()
-        if (refresh != null) {
+    open suspend fun logout(): Outcome<Unit> = runApi {
+        val refresh = sessionManager?.getRefreshToken()
+        if (refresh != null && api != null) {
             try {
                 api.logout(LogoutRequestDto(refresh = refresh))
             } catch (e: Exception) {
@@ -75,14 +105,15 @@ class AuthRepository @Inject constructor(
             }
         }
         try {
-            firebaseMessaging.deleteToken().await()
+            firebaseMessaging?.deleteToken()?.await()
         } catch (e: Exception) {
             // Best effort
         }
-        sessionManager.clearTokens()
+        sessionManager?.clearTokens()
     }
     
-    suspend fun updateFcm(token: String): Outcome<Unit> = runApi {
-        api.updateFcm(UpdateFcmRequestDto(token))
+    open suspend fun updateFcm(token: String): Outcome<Unit> = runApi {
+        val a = api ?: throw IllegalStateException("AuthApi not provided")
+        a.updateFcm(UpdateFcmRequestDto(token))
     }
 }

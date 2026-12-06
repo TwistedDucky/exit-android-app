@@ -2,6 +2,7 @@ plugins {
     id("exit.android.application")
     id("exit.android.compose")
     id("exit.android.hilt")
+    id("org.jetbrains.kotlin.plugin.serialization")
     id("com.google.gms.google-services")
 }
 
@@ -32,8 +33,11 @@ dependencies {
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.messaging)
 
+    implementation(libs.kotlinx.serialization.json)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
+    implementation(libs.navigation.compose)
+    implementation(libs.hilt.nav.compose)
     implementation(libs.lifecycle.runtime.compose)
     implementation(libs.core.splashscreen)
     implementation(libs.timber)

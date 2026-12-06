@@ -1,6 +1,7 @@
 package com.exitcreations.exit.core.model
 
 enum class ApiErrorCode {
+    VALIDATION_ERROR,
     INVALID_CREDENTIALS,
     NO_DRIVER_ACCOUNT,
     NO_PASSENGER_ACCOUNT,

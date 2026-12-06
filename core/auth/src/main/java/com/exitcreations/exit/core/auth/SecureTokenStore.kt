@@ -10,9 +10,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import java.security.KeyStore
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
@@ -24,9 +22,15 @@ import javax.inject.Singleton
 val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "exit_tokens")
 
 @Singleton
-class SecureTokenStore @Inject constructor(
-    @ApplicationContext private val context: Context
+open class SecureTokenStore private constructor(
+    private val context: Context?,
+    dummy: Int
 ) {
+    @Inject
+    constructor(@ApplicationContext context: Context) : this(context as Context?, 0)
+
+    protected constructor(forTesting: Boolean) : this(null, 1)
+
     companion object {
         private const val ALIAS = "exit_tokens_alias"
         private const val ANDROID_KEYSTORE = "AndroidKeyStore"
@@ -41,8 +45,10 @@ class SecureTokenStore @Inject constructor(
         private val LAST_NAME = stringPreferencesKey("last_name")
     }
 
-    private val keyStore = KeyStore.getInstance(ANDROID_KEYSTORE).apply {
-        load(null)
+    private val keyStore by lazy {
+        KeyStore.getInstance(ANDROID_KEYSTORE).apply {
+            load(null)
+        }
     }
 
     private fun getSecretKey(): SecretKey {
@@ -92,28 +98,28 @@ class SecureTokenStore @Inject constructor(
         }
     }
 
-    suspend fun saveTokens(access: String, refresh: String) {
+    open suspend fun saveTokens(access: String, refresh: String) {
         val encAccess = encrypt(access)
         val encRefresh = encrypt(refresh)
         
-        context.dataStore.edit { prefs ->
+        context?.dataStore?.edit { prefs ->
             prefs[ACCESS_TOKEN] = encAccess
             prefs[REFRESH_TOKEN] = encRefresh
         }
     }
 
-    suspend fun getAccessToken(): String? {
-        val encAccess = context.dataStore.data.first()[ACCESS_TOKEN] ?: return null
+    open suspend fun getAccessToken(): String? {
+        val encAccess = context?.dataStore?.data?.first()?.get(ACCESS_TOKEN) ?: return null
         return decrypt(encAccess)
     }
 
-    suspend fun getRefreshToken(): String? {
-        val encRefresh = context.dataStore.data.first()[REFRESH_TOKEN] ?: return null
+    open suspend fun getRefreshToken(): String? {
+        val encRefresh = context?.dataStore?.data?.first()?.get(REFRESH_TOKEN) ?: return null
         return decrypt(encRefresh)
     }
     
-    suspend fun saveUser(id: Long, phone: String, firstName: String, lastName: String) {
-        context.dataStore.edit { prefs ->
+    open suspend fun saveUser(id: Long, phone: String, firstName: String, lastName: String) {
+        context?.dataStore?.edit { prefs ->
             prefs[USER_ID] = id.toString()
             prefs[PHONE_NUMBER] = encrypt(phone)
             prefs[FIRST_NAME] = encrypt(firstName)
@@ -121,7 +127,7 @@ class SecureTokenStore @Inject constructor(
         }
     }
     
-    suspend fun clear() {
-        context.dataStore.edit { it.clear() }
+    open suspend fun clear() {
+        context?.dataStore?.edit { it.clear() }
     }
 }

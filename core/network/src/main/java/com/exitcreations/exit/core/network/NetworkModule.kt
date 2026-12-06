@@ -1,5 +1,11 @@
 package com.exitcreations.exit.core.network
 
+import com.exitcreations.exit.core.network.api.AuthApi
+import com.exitcreations.exit.core.network.api.DriverApi
+import com.exitcreations.exit.core.network.api.RideApi
+import com.exitcreations.exit.core.network.api.StandsApi
+import com.exitcreations.exit.core.network.api.TourismApi
+import com.exitcreations.exit.core.network.api.TourismDjangoApi
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -97,4 +103,48 @@ object NetworkModule {
             .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
             .build()
     }
+
+    @Provides
+    @Singleton
+    @Named("api")
+    fun provideAuthApi(@Named("api") retrofit: Retrofit): AuthApi =
+        retrofit.create(AuthApi::class.java)
+
+    @Provides
+    @Singleton
+    @Named("api")
+    fun provideStandsApi(@Named("api") retrofit: Retrofit): StandsApi =
+        retrofit.create(StandsApi::class.java)
+
+    @Provides
+    @Singleton
+    @Named("api")
+    fun provideRideApi(@Named("api") retrofit: Retrofit): RideApi =
+        retrofit.create(RideApi::class.java)
+
+    @Provides
+    @Singleton
+    @Named("api")
+    fun provideDriverApi(@Named("api") retrofit: Retrofit): DriverApi =
+        retrofit.create(DriverApi::class.java)
+
+    @Provides
+    @Singleton
+    @Named("api")
+    fun provideTourismDjangoApi(@Named("api") retrofit: Retrofit): TourismDjangoApi =
+        retrofit.create(TourismDjangoApi::class.java)
+
+    @Provides
+    @Singleton
+    @Named("tourism")
+    fun provideTourismApi(@Named("tourism") retrofit: Retrofit): TourismApi =
+        retrofit.create(TourismApi::class.java)
+}
+
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class ConnectivityModule {
+    @dagger.Binds
+    @Singleton
+    abstract fun bindConnectivityObserver(impl: NetworkConnectivityObserver): ConnectivityObserver
 }

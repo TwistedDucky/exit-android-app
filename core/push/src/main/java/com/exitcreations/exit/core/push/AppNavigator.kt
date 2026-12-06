@@ -13,6 +13,13 @@ class AppNavigator @Inject constructor() {
     fun openOffer(rideId: String) {
         _commands.tryEmit(NavCommand.OpenOffer(rideId))
     }
+
+    fun handleIntent(intent: android.content.Intent) {
+        val rideId = intent.getStringExtra("ride_id")
+        if (!rideId.isNullOrEmpty()) {
+            openOffer(rideId)
+        }
+    }
 }
 
 sealed interface NavCommand {

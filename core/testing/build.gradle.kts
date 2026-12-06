@@ -9,6 +9,8 @@ android {
 dependencies {
     implementation(project(":core:model"))
     implementation(project(":core:network"))
+    implementation(project(":core:auth"))
+    implementation(project(":core:push"))
     implementation(project(":core:ride"))
     implementation(libs.junit)
     implementation(libs.coroutines.test)

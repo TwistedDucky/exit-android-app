@@ -18,6 +18,7 @@ class ExitAndroidFeaturePlugin : Plugin<Project> {
             dependencies {
                 add("implementation", project(":core:model"))
                 add("implementation", project(":core:designsystem"))
+                add("implementation", libs.findLibrary("kotlinx-serialization-json").get())
                 add("implementation", libs.findLibrary("hilt-nav-compose").get())
                 add("implementation", libs.findLibrary("navigation-compose").get())
                 add("implementation", libs.findLibrary("lifecycle-runtime-compose").get())
