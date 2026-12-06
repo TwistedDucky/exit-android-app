@@ -1,0 +1,8 @@
+# Django API (port 8000 — must end with /api/v1/)
+exit.api.baseUrl=http://<host>:8000/api/v1/
+
+# Go tourism service (port 8080)
+exit.tourism.baseUrl=http://<host>:8080/
+
+# Vector tile / style server (port 3000 — no trailing slash)
+exit.map.baseUrl=http://<host>:3000

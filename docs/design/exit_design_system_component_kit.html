@@ -1,0 +1,2291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>exit — Design System &amp; Component Kit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ==========================================================================
+   1. UNIFIED EXIT DESIGN TOKENS (VERBATIM)
+   ========================================================================== */
+:root {
+  --night: #071D19;
+  --pine: #0D3028;
+  --pine-surface: #123B30;
+  --chalk: #F7F9F8;
+  --soft: #EAF0ED;
+  --white: #FFFFFF;
+  --acid: #D7F36A;
+  --orange: #FF6847;
+  --sky: #A8D8E8;
+  --ink: #10231F;
+  --muted: #78847C;
+  --line: #DCE3DF;
+  --danger: #D8392A;
+  --success: #4C9A6C;
+  --amber-bg: #F5E8C8;
+  --amber-text: #6B4D0E;
+  --mono: 'DM Mono', monospace;
+  --sans: 'DM Sans', sans-serif;
+  --display: 'Space Grotesk', sans-serif;
+
+  /* Default Role Accent = Passenger (Acid) */
+  --role-accent: var(--acid);
+  --role-on-accent: var(--night);
+  --rail-top: var(--acid);
+  --rail-bot: var(--orange);
+}
+.driver-mode {
+  --role-accent: var(--orange);
+  --role-on-accent: #15221D;
+  --rail-top: var(--orange);
+  --rail-bot: var(--acid);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: #EEF2F0;
+  color: var(--ink);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+.tnum { font-variant-numeric: tabular-nums; }
+
+/* ==========================================================================
+   2. KIT SHELL, STICKY TOPBAR & SPECIMEN CARDS
+   ========================================================================== */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--night);
+  color: var(--chalk);
+  border-bottom: 1px solid #163b32;
+  padding: 12px 28px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+}
+.top-left { display: flex; flex-direction: column; gap: 3px; }
+.top-brand {
+  font: 700 15px var(--display);
+  letter-spacing: -.04em;
+  color: var(--white);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.top-brand span { color: var(--orange); }
+.top-summary {
+  font: 10px var(--mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #a6b9ad;
+}
+.top-summary b { color: var(--acid); font-weight: 500; }
+
+.top-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+.filter-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+}
+.f-btn {
+  border: 1px solid #2c4e44;
+  background: transparent;
+  color: #cfe0d6;
+  padding: 6px 10px;
+  font: 10px var(--mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  border-radius: 2px;
+  transition: all .12s ease;
+}
+.f-btn:hover { border-color: var(--acid); color: var(--white); }
+.f-btn.active {
+  background: var(--acid);
+  color: var(--night);
+  border-color: var(--acid);
+  font-weight: 700;
+}
+
+/* Role Accent Switcher */
+.role-switcher {
+  display: inline-flex;
+  border: 1px solid #2c4e44;
+  background: var(--pine);
+  padding: 2px;
+  border-radius: 2px;
+}
+.role-btn {
+  border: 0;
+  background: transparent;
+  color: #cfe0d6;
+  padding: 5px 10px;
+  font: 700 9.5px var(--mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 1px;
+  transition: all .14s ease;
+}
+.role-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.role-btn[data-role="passenger"].active {
+  background: var(--acid);
+  color: var(--night);
+}
+.role-btn[data-role="driver"].active {
+  background: var(--orange);
+  color: #15221D;
+}
+
+.shell {
+  max-width: 1480px;
+  margin: auto;
+  padding: 22px 30px 100px;
+}
+.section-block { margin-top: 48px; }
+.section-block:first-of-type { margin-top: 14px; }
+.section-block.hidden { display: none !important; }
+
+.section-header {
+  margin: 0 0 20px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--night);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+}
+.section-header h2 {
+  font: 700 24px/1 var(--display);
+  letter-spacing: -.045em;
+  margin: 0;
+  color: var(--night);
+}
+.section-header span {
+  font: 10px var(--mono);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: #53635a;
+}
+
+.kit-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  align-items: start;
+}
+.kit-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.kit-grid.cols-1 { grid-template-columns: 1fr; }
+.span-2 { grid-column: span 2; }
+
+/* Specimen Card */
+.specimen {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 8px 24px rgba(7, 29, 25, 0.04);
+}
+.spec-head {
+  padding: 11px 16px;
+  background: #F4F7F5;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.spec-meta { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.spec-title {
+  font: 700 13.5px var(--display);
+  color: var(--night);
+  letter-spacing: -.01em;
+}
+.spec-classes {
+  font: 9.5px var(--mono);
+  color: #5d6f66;
+  letter-spacing: .02em;
+}
+.spec-actions { display: flex; align-items: center; gap: 7px; flex: none; }
+.surface-tag {
+  font: 700 8.5px var(--mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  padding: 3px 6px;
+  border-radius: 2px;
+}
+.surface-tag.light { background: #DCEAE2; color: var(--night); }
+.surface-tag.dark { background: var(--night); color: var(--acid); }
+.surface-tag.mixed { background: #DFEAEE; color: #1B3B46; }
+
+.code-toggle {
+  border: 1px solid #b5c3bc;
+  background: var(--white);
+  color: var(--night);
+  padding: 4px 8px;
+  font: 700 9px var(--mono);
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  border-radius: 2px;
+  transition: all .12s ease;
+}
+.code-toggle:hover, .code-toggle.open {
+  background: var(--night);
+  color: var(--acid);
+  border-color: var(--night);
+}
+
+.spec-stage {
+  padding: 20px;
+  background: var(--chalk);
+}
+.spec-stage.dark {
+  background: var(--night);
+  color: var(--chalk);
+}
+.spec-stage.pad-0 { padding: 0; }
+.spec-stage.mobile-center {
+  display: flex;
+  justify-content: center;
+  background: #E5ECE8;
+  padding: 22px 16px;
+}
+.mobile-frame-box {
+  width: 100%;
+  max-width: 350px;
+  border: 1px solid var(--line);
+  background: var(--chalk);
+  overflow: hidden;
+  box-shadow: 0 12px 28px rgba(7, 29, 25, 0.12);
+}
+.mobile-frame-box.dark {
+  background: var(--night);
+  border-color: #1d4238;
+}
+
+/* Inline Code Drawer */
+.code-drawer {
+  display: none;
+  background: #061512;
+  color: #d9e6df;
+  border-top: 1px solid #1a3d33;
+}
+.code-drawer.open { display: block; }
+.code-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 14px;
+  border-bottom: 1px solid #133128;
+  font: 9px var(--mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #8aa397;
+}
+.copy-code-btn {
+  border: 1px solid #2d5548;
+  background: var(--pine);
+  color: var(--acid);
+  padding: 4px 9px;
+  font: 700 9px var(--mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  border-radius: 2px;
+}
+.copy-code-btn:hover { background: var(--acid); color: var(--night); border-color: var(--acid); }
+.code-drawer pre {
+  margin: 0;
+  padding: 14px;
+  overflow-x: auto;
+  font: 11px/1.6 var(--mono);
+  color: #dcebe3;
+  white-space: pre;
+}
+
+/* ==========================================================================
+   3. SECTION 1: COLOR SWATCHES & ROLE PREVIEW
+   ========================================================================== */
+.swatch-group-title {
+  font: 700 10px var(--mono);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 10px;
+}
+.swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.swatch-grid:last-child { margin-bottom: 0; }
+.swatch {
+  border: 1px solid var(--line);
+  background: var(--white);
+  text-align: left;
+  padding: 0;
+  border-radius: 2px;
+  overflow: hidden;
+  transition: transform .12s ease, border-color .12s ease;
+}
+.swatch:hover { transform: translateY(-2px); border-color: var(--night); }
+.swatch-color {
+  height: 54px;
+  width: 100%;
+  border-bottom: 1px solid rgba(7,29,25,0.08);
+  position: relative;
+}
+.swatch-info { padding: 8px 10px; }
+.swatch-info strong {
+  display: block;
+  font: 700 11px var(--mono);
+  color: var(--night);
+}
+.swatch-info small {
+  display: block;
+  font: 9.5px var(--mono);
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.role-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+.role-token-box {
+  background: var(--pine-surface);
+  border: 1px solid #244a3f;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.role-chip-swatch {
+  width: 30px;
+  height: 30px;
+  border: 1px solid rgba(255,255,255,0.2);
+  flex: none;
+}
+.role-token-box strong {
+  display: block;
+  font: 700 10.5px var(--mono);
+  color: var(--white);
+}
+.role-token-box small {
+  display: block;
+  font: 9px var(--mono);
+  color: #a6b9ad;
+  margin-top: 2px;
+}
+
+/* ==========================================================================
+   4. SECTION 2: TYPOGRAPHY SPECIMENS
+   ========================================================================== */
+.type-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px 20px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.type-row:first-child { padding-top: 0; }
+.type-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.type-spec {
+  font: 9.5px/1.5 var(--mono);
+  color: var(--muted);
+  min-width: 190px;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+.type-spec b { color: var(--night); display: block; font-size: 10.5px; }
+.type-sample { flex: 1; min-width: 220px; }
+
+/* ==========================================================================
+   5. EXIT CORE DESIGN SYSTEM COMPONENTS (EXTRACTED VERBATIM)
+   ========================================================================== */
+.kicker { font: 10px var(--mono); letter-spacing: .13em; text-transform: uppercase; color: var(--muted); }
+.kicker.role { color: var(--role-accent); }
+.kicker.acid { color: var(--acid); }
+.kicker.orange { color: var(--orange); }
+.kicker.dark { color: #2c4a46; }
+
+/* Buttons */
+.action {
+  min-height: 48px; border: 0; background: var(--orange); color: #111f1b;
+  padding: 13px 16px; font: 700 11px var(--mono); letter-spacing: .07em; text-transform: uppercase;
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px; border-radius: 0;
+  transition: opacity .12s ease;
+}
+.action:hover { opacity: .92; }
+.action.dark { background: var(--night); color: var(--chalk); }
+.action.acid { background: var(--acid); color: var(--night); }
+.action.danger { background: var(--danger); color: #FBEAE6; }
+.action.pine-btn { background: var(--pine-surface); color: var(--chalk); border: 1.5px solid #5c766c; }
+.action:disabled { background: #D1D9D4; color: #7e8c84; cursor: not-allowed; opacity: 1; }
+
+.outline {
+  min-height: 46px; background: transparent; border: 1.5px solid #98a39a; color: var(--night);
+  padding: 11px 14px; font: 700 10px var(--mono); letter-spacing: .06em; text-transform: uppercase;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: 0;
+}
+.outline.light { border-color: #5c766c; color: var(--chalk); }
+.outline.active { background: var(--night); color: var(--chalk); border-color: var(--night); }
+.outline.sm { min-height: 36px; padding: 7px 11px; font-size: 9.5px; }
+
+.btnrow { display: flex; gap: 10px; }
+.btnrow .outline { flex: .9; }
+.btnrow .action { flex: 1.6; }
+
+.back-btn {
+  border: 0; background: transparent; color: inherit; padding: 4px 4px 4px 0; margin: 0 0 10px;
+  display: inline-flex; align-items: center; opacity: .9;
+}
+.back-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.ridefab {
+  width: 62px; height: 62px; border-radius: 50%; border: 0; flex: none;
+  background: linear-gradient(180deg, #ff8c6f 0%, var(--orange) 60%); color: var(--night);
+  display: grid; place-items: center; box-shadow: 0 4px 0 #b8401f, 0 10px 18px #7a2a1235;
+}
+.ridefab svg { width: 24px; height: 24px; stroke: var(--night); fill: none; stroke-width: 2.3; }
+
+.hero-circle {
+  width: 38px; height: 38px; border-radius: 50%; border: 0; background: #071d19b8; backdrop-filter: blur(6px);
+  color: var(--white); display: grid; place-items: center;
+}
+.hero-circle svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; }
+.hero-circle.saved svg { fill: var(--orange); stroke: var(--orange); }
+
+.call-circle {
+  width: 38px; height: 38px; border-radius: 50%; border: 1px solid #5c766c; background: var(--night);
+  color: var(--acid); display: grid; place-items: center; flex: none;
+}
+.call-circle svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+.gps-btn {
+  width: 40px; height: 40px; border-radius: 50%;
+  border: 1px solid var(--line); background: var(--white); color: var(--night); display: grid; place-items: center;
+  box-shadow: 0 4px 12px #071d1924;
+}
+.gps-btn svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+/* Status Bar */
+.status {
+  height: 30px; display: flex; justify-content: space-between; align-items: center;
+  padding: 0 18px; font: 10px var(--mono); position: relative;
+}
+.status.dark { background: var(--night); color: var(--white); }
+.status.sky { background: var(--sky); color: var(--night); }
+.status.orange { background: var(--orange); color: var(--night); }
+.status.chalk { background: var(--chalk); color: var(--ink); border: 1px solid var(--line); }
+.st-icons { display: flex; align-items: center; gap: 5px; }
+.st-icons svg { width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+/* Bottom Nav */
+.nav {
+  height: 70px;
+  background: #F8FAF9F2; backdrop-filter: blur(12px); border-top: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: space-around;
+}
+.nav button {
+  border: 0; background: none; color: #79847b; font: 8.5px var(--mono); letter-spacing: .05em;
+  display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 8px 4px; min-width: 48px;
+}
+.nav button svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round; }
+.nav button.active { color: var(--night); font-weight: 700; }
+.nav button.active svg { color: var(--orange); }
+
+/* Forms & Inputs */
+.stepdots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0 0 14px; }
+.stepdots span { height: 4px; background: var(--line); transition: background .15s ease; }
+.stepdots span.done { background: var(--night); }
+.stepdots span.active { background: var(--orange); }
+
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.field { margin: 0 0 18px; }
+.field:last-child { margin-bottom: 0; }
+.field label { font: 9.5px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 6px; }
+.field label .req { color: var(--orange); }
+.input-wrap { position: relative; display: flex; align-items: center; border-bottom: 1.5px solid var(--line); transition: border-color .15s ease; }
+.input-wrap:focus-within { border-bottom-color: var(--night); }
+.driver-mode .input-wrap:focus-within { border-bottom-color: var(--orange); }
+.input-wrap input, .input-wrap select {
+  width: 100%; border: 0; background: transparent; padding: 7px 2px 8px;
+  font: 500 16px var(--display); color: var(--ink); outline: none; appearance: none; -webkit-appearance: none;
+}
+.input-wrap input::placeholder, .input-wrap select.is-placeholder { color: #a7b0aa; font-weight: 400; }
+.input-wrap select:disabled { color: #b7c0ba; cursor: not-allowed; }
+.icon-btn { border: 0; background: transparent; color: var(--muted); padding: 4px 2px 4px 8px; display: grid; place-items: center; flex: none; }
+.icon-btn svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.select-chev { position: absolute; right: 2px; pointer-events: none; color: var(--muted); display: grid; place-items: center; }
+.select-chev svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+.sec-divider { display: flex; align-items: center; gap: 10px; margin: 16px 0 14px; font: 9px var(--mono); letter-spacing: .11em; text-transform: uppercase; color: var(--muted); }
+.sec-divider:after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+.chip-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 2px; }
+.chip-btn { height: 36px; border: 1.5px solid var(--line); background: var(--white); color: var(--ink); font: 700 11px var(--mono); border-radius: 1px; }
+.chip-btn.active { background: var(--night); color: var(--chalk); border-color: var(--night); }
+
+.upload-slot {
+  width: 100%; border: 1.5px dashed #98a89f; background: var(--white); padding: 12px 13px;
+  display: flex; align-items: center; gap: 12px; text-align: left; border-radius: 1px; margin-bottom: 12px; transition: all .15s ease;
+}
+.upload-slot:last-child { margin-bottom: 0; }
+.upload-slot.uploaded { border-color: var(--success); background: #F2F8F4; }
+.avatar-preview {
+  width: 38px; height: 38px; border-radius: 50%; background: var(--night); color: var(--role-accent);
+  display: grid; place-items: center; font: 700 14px var(--display); flex: none;
+}
+.upload-slot.uploaded .avatar-preview { background: var(--success); color: var(--white); }
+.upload-info { flex: 1; min-width: 0; }
+.upload-info strong { display: block; font: 600 13px var(--display); color: var(--night); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.upload-info small { display: block; font: 9px var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin-top: 3px; }
+.upload-slot.uploaded .upload-info small { color: var(--success); font-weight: 500; }
+.upload-icon { width: 30px; height: 30px; border: 1px solid var(--line); background: var(--chalk); color: var(--night); display: grid; place-items: center; flex: none; }
+.upload-slot.uploaded .upload-icon { border-color: var(--success); background: var(--success); color: var(--white); }
+.upload-icon svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+.seg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
+.seg-opt { border: 1.5px solid var(--line); background: var(--white); padding: 13px 12px; text-align: left; border-radius: 1px; }
+.seg-opt .seg-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.seg-opt strong { font: 700 12.5px var(--display); color: var(--night); }
+.seg-opt .seg-dot { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid #b5c0ba; }
+.seg-opt small { display: block; font: 8.5px var(--mono); letter-spacing: .06em; color: var(--muted); }
+.seg-opt.active { background: var(--night); border-color: var(--night); }
+.seg-opt.active strong { color: var(--white); }
+.seg-opt.active small { color: #a6b9ad; }
+.seg-opt.active .seg-dot { border-color: var(--orange); background: var(--orange); }
+
+.review-area {
+  width: 100%; border: 1px solid var(--line); background: var(--white); padding: 11px 12px;
+  font: 11.5px var(--sans); color: var(--ink); min-height: 70px; resize: vertical; outline: none;
+}
+.review-area:focus { border-color: var(--night); }
+
+.fieldwrap { margin-bottom: 16px; }
+.fieldwrap:last-child { margin-bottom: 0; }
+.fieldwrap .lbl { font: 9px var(--mono); text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 6px; }
+.fieldwrap .val { border-bottom: 1.5px solid var(--line); padding: 7px 2px; font: 15px var(--display); color: var(--ink); }
+.fieldwrap.err .val { border-color: var(--danger); }
+.fieldwrap.ok .val { border-color: var(--success); }
+.fieldwrap .errtxt { font: 9px var(--mono); color: var(--danger); margin-top: 5px; display: block; }
+.fieldwrap .oktxt { font: 9px var(--mono); color: var(--success); margin-top: 5px; display: block; }
+
+/* OTP */
+.otprow { display: flex; gap: 9px; justify-content: center; padding: 8px 0; }
+.otp-box {
+  width: 42px; height: 50px; border: 1.5px solid #315148; background: transparent; color: var(--white);
+  text-align: center; font: 700 19px var(--display); outline: none; border-radius: 0; caret-color: var(--orange);
+}
+.otp-box:focus, .otp-box.on { border-color: var(--orange); }
+.otp-box.filled { border-color: #789488; }
+
+.otpwrap { display: flex; gap: 9px; justify-content: center; padding: 8px 0; }
+.otpbox-light { width: 38px; height: 46px; border: 1.5px solid var(--line); display: grid; place-items: center; font: 700 18px var(--display); color: var(--night); background: var(--white); }
+.otpbox-light.filled { border-color: var(--night); }
+.otpbox-light.active { border-color: var(--orange); box-shadow: 0 0 0 3px #ff684722; }
+
+/* Headers */
+.authhead { background: var(--night); color: var(--chalk); padding: 14px 18px 24px; }
+.authhead h2 { font: 700 36px/.9 var(--display); letter-spacing: -.07em; margin: 10px 0 0; color: var(--white); }
+.explorehead { padding: 18px 18px 14px; background: var(--night); color: var(--chalk); }
+.explorehead h2 { font: 700 38px/.9 var(--display); letter-spacing: -.07em; margin: 10px 0 16px; max-width: 250px; color: var(--white); }
+.searchbar { background: #F8FAF9; color: #142820; padding: 12px 14px; display: flex; gap: 10px; align-items: center; font-size: 12px; }
+.searchbar svg { width: 16px; height: 16px; stroke: var(--orange); fill: none; stroke-width: 2; flex: none; }
+.servicehead { background: var(--orange); padding: 12px 18px 18px; color: var(--night); }
+.servicehead .kicker { color: #522d22; }
+.servicehead h2 { font: 700 36px/.9 var(--display); letter-spacing: -.07em; margin: 8px 0 6px; }
+.servicehead p { font-size: 10.5px; max-width: 240px; line-height: 1.45; margin: 0; color: #4f3028; }
+.completehead { background: var(--sky); padding: 16px 18px 24px; text-align: center; }
+.completehead .kicker { color: #2c4a46; }
+.completehead .fare { font: 700 52px/.9 var(--display); color: var(--night); margin: 8px 0; }
+.completehead p { font: 9.5px var(--mono); color: #3d5551; margin: 0; letter-spacing: .04em; }
+.profiletop { background: var(--sky); padding: 14px 18px 22px; }
+.profiletop .avatar {
+  width: 60px; height: 60px; border-radius: 50%; background: var(--night); color: var(--role-accent);
+  display: grid; place-items: center; font: 700 22px var(--display); margin-bottom: 12px;
+}
+.profiletop h2 { font: 700 32px/.9 var(--display); letter-spacing: -.06em; margin: 4px 0 6px; color: var(--night); }
+.profiletop p { font: 9.5px var(--mono); color: #3d5551; margin: 0; }
+
+/* Badges & Pills */
+.pill-status { display: inline-block; font: 700 8px var(--mono); padding: 4px 7px; text-transform: uppercase; letter-spacing: .05em; }
+.pill-status.completed { background: #DCE3DF; color: #3d4d44; }
+.pill-status.cancelled { background: #F3D8D2; color: #8a3b28; }
+.pill-status.timedout { background: var(--amber-bg); color: var(--amber-text); }
+.badge-new { background: var(--acid); color: var(--night); padding: 2px 6px; font: 700 8px var(--mono); letter-spacing: .06em; display: inline-block; }
+.hero-pill { display: inline-block; background: var(--acid); color: var(--night); padding: 4px 7px; font: 700 8.5px var(--mono); letter-spacing: .09em; }
+.urgent-pill { display: inline-block; background: var(--orange); color: #111f1b; padding: 3px 8px; font: 700 10px var(--mono); letter-spacing: .06em; }
+.timer-pill { display: inline-block; background: var(--night); color: var(--acid); padding: 4px 11px; font: 700 14px var(--mono); letter-spacing: .08em; }
+.live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--acid); flex: none; display: inline-block; box-shadow: 0 0 0 4px rgba(215, 243, 106, .22); }
+.src-badge { font: 700 8.5px var(--mono); letter-spacing: .08em; text-transform: uppercase; padding: 3px 6px; border-radius: 2px; display: inline-block; }
+.src-badge.b-passenger { background: #DCEAE2; color: #071D19; }
+.src-badge.b-driver { background: #FFE2DA; color: #8A2A15; }
+.src-badge.b-states { background: #DFEAEE; color: #1B3B46; }
+.status-pill { font: 700 8.5px var(--mono); letter-spacing: .08em; text-transform: uppercase; padding: 3px 7px; border-radius: 2px; display: inline-block; }
+.status-pill.final { background: #E3F2C4; color: #274B12; border: 1px solid #C5DF8B; }
+.status-pill.refined { background: #FF6847; color: #111F1B; }
+.status-pill.new { background: #071D19; color: #D7F36A; }
+
+/* Discover, History & Profile */
+.chiprow { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.chiprow::-webkit-scrollbar { display: none; }
+.chiprow .outline { flex: none; }
+
+.cat { display: flex; align-items: center; border-bottom: 1px solid var(--line); padding: 14px 0; gap: 12px; }
+.cat:last-child { border-bottom: 0; }
+.cat .num { font: 11px var(--mono); color: var(--orange); width: 22px; }
+.cat strong { font: 600 20px var(--display); letter-spacing: -.04em; flex: 1; color: var(--night); }
+.cat small { font: 9px var(--mono); color: var(--muted); }
+.cat svg { width: 16px; height: 16px; stroke: #6f7d73; fill: none; stroke-width: 2; }
+
+.nearby-card { background: var(--sky); padding: 15px; display: flex; align-items: center; gap: 14px; }
+.nearby-card b { font: 700 21px/.95 var(--display); letter-spacing: -.05em; display: block; color: var(--night); }
+.nearby-card p { font-size: 10px; line-height: 1.45; color: #2c4a46; margin: 6px 0 0; }
+
+.listingrow { display: grid; grid-template-columns: 94px 1fr; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); align-items: center; }
+.listingrow:last-child { border-bottom: 0; }
+.listingrow img { width: 94px; height: 90px; object-fit: cover; filter: saturate(.78); background: #DCE8E3; }
+.listingrow small { font: 9px var(--mono); color: var(--orange); text-transform: uppercase; letter-spacing: .06em; }
+.listingrow h3 { font: 600 18px/.98 var(--display); letter-spacing: -.04em; margin: 5px 0 6px; color: var(--night); }
+.listingrow .meta-line { font: 10px var(--mono); color: #46554d; display: flex; align-items: center; gap: 6px; }
+
+.action-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.action-tile { border: 1px solid var(--line); background: var(--white); padding: 11px 12px; display: flex; align-items: center; gap: 9px; text-align: left; }
+.action-tile svg { width: 16px; height: 16px; stroke: var(--orange); fill: none; stroke-width: 2; flex: none; }
+.action-tile b { display: block; font: 600 12.5px var(--display); color: var(--night); }
+.action-tile small { display: block; font: 8.5px var(--mono); color: var(--muted); }
+
+.ratesummary { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+.ratesummary .score { font: 700 26px var(--display); color: var(--night); }
+.ratesummary .rate-link { font: 700 9.5px var(--mono); color: var(--orange); letter-spacing: .06em; }
+.review-preview { background: var(--white); border: 1px solid var(--line); padding: 11px 12px; }
+.review-preview-top { display: flex; justify-content: space-between; align-items: center; font: 9.5px var(--mono); color: var(--muted); margin-bottom: 5px; }
+.review-preview-top strong { color: var(--night); font: 600 12px var(--display); }
+.review-preview p { margin: 0; font-size: 11px; line-height: 1.5; color: #4d5c54; }
+
+.review-card { padding: 14px 0; border-bottom: 1px solid var(--line); }
+.review-card:last-child { border-bottom: 0; }
+.review-card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+.review-card-top strong { font: 600 14px var(--display); color: var(--night); }
+.review-card-top span { font: 9px var(--mono); color: var(--muted); }
+.review-stars { color: var(--orange); font: 700 11px var(--mono); margin-bottom: 5px; letter-spacing: 1px; }
+.review-card p { margin: 0; font-size: 12px; line-height: 1.5; color: #4d5c54; }
+
+.star-row { display: flex; gap: 8px; }
+.star-btn { border: 0; background: none; padding: 3px; color: #d2dbd5; }
+.star-btn.on { color: var(--orange); }
+.star-btn svg { width: 28px; height: 28px; fill: currentColor; }
+
+.ridecard { display: flex; justify-content: space-between; align-items: flex-start; padding: 14px 0; border-bottom: 1px solid var(--line); gap: 10px; }
+.ridecard:last-child { border-bottom: 0; }
+.ridecard .meta small { font: 9px var(--mono); color: var(--muted); display: block; margin-bottom: 4px; }
+.ridecard .meta strong { font: 600 15px var(--display); color: var(--night); display: block; }
+.ridecard .meta .rate-cta { display: inline-block; margin-top: 6px; font: 700 9px var(--mono); color: var(--orange); letter-spacing: .06em; }
+.ridecard .right { text-align: right; flex: none; }
+.ridecard .fare { font: 11px var(--mono); color: #46554d; margin-top: 5px; }
+
+.statsrow { display: flex; gap: 10px; }
+.statsrow div { flex: 1; background: var(--white); border: 1px solid var(--line); padding: 12px; text-align: center; }
+.statsrow b { font: 700 19px var(--display); display: block; color: var(--night); }
+.statsrow small { font: 8.5px var(--mono); color: var(--muted); text-transform: uppercase; }
+
+.factrow { display: grid; grid-template-columns: repeat(3, 1fr); border-block: 1px solid var(--line); padding: 11px 0; }
+.factrow b { font: 700 16px var(--display); display: block; color: var(--night); }
+.factrow small { font: 8px var(--mono); color: var(--muted); text-transform: uppercase; }
+
+.profilemenu .mrow { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); font: 600 15px var(--display); color: var(--night); }
+.profilemenu .mrow:last-child { border-bottom: 0; }
+.profilemenu .mrow span { font: 10.5px var(--mono); color: var(--orange); display: inline-flex; align-items: center; gap: 4px; }
+.profilemenu .mrow.danger { color: var(--danger); }
+.profilemenu .mrow.danger span { color: var(--danger); }
+
+.togglerow { display: flex; justify-content: space-between; align-items: center; background: var(--white); border: 1px solid var(--line); padding: 14px; cursor: pointer; }
+.togglerow strong { font: 600 15px var(--display); color: var(--night); display: block; }
+.togglerow small { font: 9px var(--mono); color: var(--muted); display: block; margin-top: 2px; }
+.toggleswitch { width: 46px; height: 26px; border-radius: 14px; background: #DCE3DF; position: relative; flex: none; transition: background .15s ease; }
+.toggleswitch.on { background: var(--acid); }
+.toggleswitch .knob { width: 20px; height: 20px; border-radius: 50%; background: var(--white); position: absolute; top: 3px; left: 3px; transition: left .15s ease; }
+.toggleswitch.on .knob { left: 23px; background: var(--night); }
+
+.queue-active-card { background: var(--night); color: var(--chalk); padding: 16px; display: flex; align-items: center; gap: 12px; }
+.queue-active-card strong { font: 700 13px var(--mono); letter-spacing: .07em; color: var(--acid); display: block; }
+.queue-active-card small { font: 10.5px var(--sans); color: #a6b9ad; display: block; margin-top: 3px; }
+.geofence-note { background: #F0F4F2; border: 1px solid var(--line); padding: 11px 13px; display: flex; align-items: center; gap: 9px; font: 10.5px var(--sans); color: #4d5c54; }
+.geofence-note svg { width: 16px; height: 16px; stroke: var(--orange); fill: none; stroke-width: 2; flex: none; }
+
+/* Ride & Dispatch (Dark Surface) */
+.tripline { border-left: 1px solid #668075; margin: 0 0 0 8px; padding: 0 0 0 17px; position: relative; }
+.tripline:before, .tripline:after { content: ""; position: absolute; left: -5px; width: 9px; height: 9px; border: 2px solid var(--rail-top); background: var(--night); border-radius: 50%; }
+.tripline:before { top: 7px; }
+.tripline:after { bottom: 7px; border-color: var(--rail-bot); }
+.tripfield { padding: 8px 0 11px; border-bottom: 1px solid #315148; }
+.tripfield:last-child { border-bottom: 0; padding-bottom: 6px; }
+.tripfield small { font: 9px var(--mono); color: #91a49a; display: block; margin-bottom: 4px; text-transform: uppercase; }
+.tripfield b { font: 500 14px var(--display); color: var(--white); }
+
+.standbox { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--pine-surface); padding: 13px; }
+.standbox strong { font: 600 13.5px var(--display); color: var(--white); display: block; }
+.standbox small { font: 9px var(--mono); color: #a6b9ad; display: block; margin-top: 2px; }
+.fare-strip { border-top: 1px solid #24463c; padding: 10px 2px 0; margin-top: 10px; display: flex; justify-content: space-between; font: 9.5px var(--mono); color: #9ab0a4; }
+
+.mapbox { height: 160px; background: var(--pine-surface); display: grid; place-items: center; position: relative; overflow: hidden; }
+.mapbox svg { width: 100%; height: 100%; }
+.map-legend { position: absolute; bottom: 7px; left: 8px; right: 8px; display: flex; justify-content: space-between; font: 8.5px var(--mono); color: #cfe0d6; background: #071d19b5; padding: 4px 8px; }
+
+.pair { display: flex; gap: 10px; }
+.pair div { flex: 1; background: var(--pine-surface); padding: 12px 13px; }
+.pair b { font: 700 28px/.9 var(--display); color: var(--acid); display: block; }
+.pair div + div b { color: var(--white); }
+.pair small { font: 9px var(--mono); color: #a6b9ad; text-transform: uppercase; display: block; margin-top: 6px; }
+
+.drivercard { display: flex; gap: 12px; align-items: center; background: var(--pine-surface); padding: 14px; }
+.drivercard .avatar { width: 46px; height: 46px; border-radius: 50%; background: var(--role-accent); color: var(--role-on-accent); display: grid; place-items: center; font: 700 17px var(--display); flex: none; }
+.drivercard .info { flex: 1; min-width: 0; }
+.drivercard strong { font: 600 15.5px var(--display); color: var(--white); display: block; }
+.drivercard small { font: 9px var(--mono); color: #a6b9ad; }
+.drivercard .rating { font: 10px var(--mono); color: var(--acid); white-space: nowrap; }
+.drivercard.light { background: var(--white); border: 1px solid var(--line); }
+.drivercard.light .avatar { background: var(--night); color: var(--acid); }
+.drivercard.light strong { color: var(--night); }
+.drivercard.light small { color: var(--muted); }
+.drivercard.light .rating { color: #b3822a; }
+
+.ticket { border: 1.5px dashed #718a7d; padding: 13px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.ticket b { font: 600 13px var(--display); color: var(--white); display: block; }
+.ticket small { display: block; font: 8.5px var(--mono); color: #a5b8ad; margin-top: 3px; }
+.ticket .code { font: 700 28px var(--display); letter-spacing: .22em; color: var(--acid); }
+
+.waitpanel { background: var(--pine-surface); padding: 22px 17px; text-align: center; }
+.waitpanel .pulse { width: 54px; height: 54px; border-radius: 50%; border: 2px solid var(--acid); margin: 0 auto 12px; display: grid; place-items: center; color: var(--acid); animation: ringPulse 2s infinite; }
+@keyframes ringPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(215, 243, 106, 0.35); } 50% { box-shadow: 0 0 0 10px rgba(215, 243, 106, 0); } }
+.waitpanel .pulse svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; }
+.waitpanel h3 { font: 700 23px/.95 var(--display); color: var(--white); margin: 0 0 6px; }
+.waitpanel p { font-size: 10.5px; line-height: 1.55; color: #a6b9ad; max-width: 230px; margin: 0 auto 10px; }
+
+.countdownbar { height: 5px; background: #315148; overflow: hidden; }
+.countdownbar .fill { height: 100%; background: var(--orange); width: 64%; }
+
+/* System States */
+.skelrow { display: flex; gap: 10px; padding: 8px 0; align-items: center; }
+.skel { background: linear-gradient(90deg, #E6ECE8 0%, #F4F7F5 50%, #E6ECE8 100%); background-size: 200% 100%; animation: shimmer 1.3s infinite; border-radius: 2px; }
+@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+.skel.thumb { width: 56px; height: 52px; flex: none; }
+.skel.line { height: 10px; margin: 5px 0; }
+
+.imgstates { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.imgstates .cell { height: 88px; border-radius: 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font: 8.5px var(--mono); color: var(--muted); }
+
+.banner { display: flex; align-items: center; gap: 9px; padding: 11px 14px; font: 600 11px var(--sans); }
+.banner.offline { background: #3a2420; color: #f0d2c8; }
+.banner.fg { background: var(--night); color: var(--acid); }
+.banner svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; flex: none; }
+
+.dimbg { background: #0a1512cc; display: flex; align-items: center; justify-content: center; padding: 18px; }
+.dialog { background: var(--white); width: 100%; max-width: 310px; padding: 18px; text-align: center; border-radius: 2px; }
+.dialog .d-icon { width: 34px; height: 34px; margin: 0 auto 8px; display: grid; place-items: center; color: var(--night); }
+.dialog .d-icon.danger { color: var(--danger); }
+.dialog .d-icon svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; }
+.dialog h3 { font: 700 18px var(--display); letter-spacing: -.03em; margin: 0 0 6px; color: var(--night); }
+.dialog p { font-size: 11px; color: #5b6a62; margin: 0 0 16px; line-height: 1.5; }
+.dialog .row { display: flex; gap: 8px; }
+.dialog .row > * { flex: 1; min-height: 40px; }
+
+.toastwrap { background: var(--night); color: var(--white); padding: 12px 14px; display: flex; align-items: center; gap: 9px; border-radius: 2px; font-size: 11.5px; }
+.phone-toast {
+  background: var(--night); color: var(--white); padding: 12px 14px; display: flex; align-items: center; gap: 9px;
+  font: 11px var(--sans); border-left: 3px solid var(--role-accent); box-shadow: 0 12px 26px #071d1945;
+}
+.phone-toast svg { width: 15px; height: 15px; stroke: var(--role-accent); fill: none; stroke-width: 2.5; flex: none; }
+
+.fullmsg { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 28px 20px; background: var(--chalk); color: var(--ink); }
+.fullmsg.dark { background: var(--night); color: var(--chalk); }
+.fullmsg .fm-icon { width: 52px; height: 52px; border-radius: 50%; background: var(--soft); color: var(--night); display: grid; place-items: center; margin-bottom: 16px; }
+.fullmsg.dark .fm-icon { background: var(--pine-surface); color: var(--role-accent); }
+.fullmsg .fm-icon svg { width: 26px; height: 26px; stroke: currentColor; fill: none; stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round; }
+.fullmsg h3 { font: 700 26px/1 var(--display); letter-spacing: -.04em; margin: 0 0 9px; color: var(--night); }
+.fullmsg.dark h3 { color: var(--white); }
+.fullmsg p { font-size: 12px; color: #5b6a62; max-width: 235px; line-height: 1.6; margin: 0 0 22px; }
+.fullmsg.dark p { color: #a6b9ad; }
+.fullmsg .action, .fullmsg .outline { width: 100%; max-width: 230px; margin-bottom: 9px; }
+
+/* Global Live Kit Toast */
+#kitToast {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 999;
+  background: var(--night);
+  color: var(--white);
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 11.5px var(--mono);
+  border-left: 3px solid var(--role-accent);
+  box-shadow: 0 16px 36px rgba(7, 29, 25, 0.35);
+  opacity: 0;
+  transform: translateY(14px);
+  pointer-events: none;
+  transition: all .18s ease;
+}
+#kitToast.show { opacity: 1; transform: translateY(0); }
+#kitToast svg { width: 15px; height: 15px; stroke: var(--role-accent); fill: none; stroke-width: 2.5; flex: none; }
+
+.flex-wrap { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.stack { display: flex; flex-direction: column; gap: 12px; }
+.footer { text-align: center; margin: 64px auto 0; color: #56665b; font: 10px/1.8 var(--mono); }
+
+@media (max-width: 1024px) {
+  .kit-grid, .kit-grid.cols-3 { grid-template-columns: 1fr; }
+  .span-2 { grid-column: span 1; }
+  .role-strip { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 640px) {
+  .topbar { padding: 10px 14px; }
+  .shell { padding: 16px 12px 70px; }
+  .role-strip { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- STICKY TOP BAR -->
+<header class="topbar">
+  <div class="top-left">
+    <div class="top-brand">exit<span>&#9679;</span> / COMPONENT KIT</div>
+    <div class="top-summary"><b>TOKENS</b> &middot; TYPOGRAPHY &middot; CONTROLS &middot; NAVIGATION &middot; CARDS &middot; STATES</div>
+  </div>
+  <div class="top-controls">
+    <div class="filter-group" id="filterGroup">
+      <button class="f-btn active" data-filter="all">All</button>
+      <button class="f-btn" data-filter="tokens">Tokens &amp; Type</button>
+      <button class="f-btn" data-filter="controls">Buttons &amp; Controls</button>
+      <button class="f-btn" data-filter="forms">Forms &amp; Inputs</button>
+      <button class="f-btn" data-filter="headers">Headers &amp; Nav</button>
+      <button class="f-btn" data-filter="discover">Discover &amp; Profile</button>
+      <button class="f-btn" data-filter="ride">Ride &amp; Dispatch</button>
+      <button class="f-btn" data-filter="states">System States</button>
+    </div>
+    <div class="role-switcher" id="roleSwitcher" role="group" aria-label="Role Accent Mode">
+      <button class="role-btn active" data-role="passenger"><span class="role-dot" style="background:#D7F36A"></span>Passenger &middot; Acid</button>
+      <button class="role-btn" data-role="driver"><span class="role-dot" style="background:#FF6847"></span>Driver &middot; Orange</button>
+    </div>
+  </div>
+</header>
+
+<main class="shell" id="kitRoot">
+
+<!-- ========================================================================
+     1. COLOR TOKENS & ROLE ACCENTS
+     ======================================================================== -->
+<section class="section-block" data-cat="tokens">
+  <div class="section-header">
+    <h2>1. Color Tokens &amp; Role Accents</h2>
+    <span>Click any swatch to copy CSS variable</span>
+  </div>
+  <div class="kit-grid cols-1">
+    <article class="specimen">
+      <div class="spec-head">
+        <div class="spec-meta">
+          <span class="spec-title">Palette Tokens</span>
+          <span class="spec-classes">:root CSS custom properties</span>
+        </div>
+        <div class="spec-actions">
+          <span class="surface-tag light">LIGHT</span>
+          <button class="code-toggle" type="button">&lt;/&gt; CODE</button>
+        </div>
+      </div>
+      <div class="spec-stage">
+        <div class="swatch-group-title">Surfaces &amp; Neutrals</div>
+        <div class="swatch-grid">
+          <button type="button" class="swatch" data-copy="var(--night) /* #071D19 */"><div class="swatch-color" style="background:#071D19"></div><div class="swatch-info"><strong>--night</strong><small>#071D19</small></div></button>
+          <button type="button" class="swatch" data-copy="var(--pine) /* #0D3028 */"><div class="swatch-color" style="background:#0D3028"></div><div class="swatch-info"><strong>--pine</strong><small>#0D3028</small></div></button>
+          <button type="button" class="swatch" data-copy="var(--pine-surface) /* #123B30 */"><div class="swatch-color" style="background:#123B30"></div><div class="swatch-info"><strong>--pine-surface</strong><small>#123B30</small></div></button>
+          <button type="button" class="swatch" data-copy="var(--chalk) /* #F7F9F8 */"><div class="swatch-color" style="background:#F7F9F8"></div><div class="swatch-info"><strong>--chalk</strong><small>#F7F9F8</small></div></button>
+          <button type="button" class="swatch" data-copy="var(--soft) /* #EAF0ED */"><div class="swatch-color" style="background:#EAF0ED"></div><div class="swatch-info"><strong>--soft</strong><small>#EAF0ED</small></div></button>
+          <button type="button" class="swatch" data-copy="var(--white) /* #FFFFFF */"><div class="swatch-color" style="background:#FFFFFF"></div><div class="swatch-info"><strong>--white</strong><small>#FFFFFF</small></div></button>
+          <button type="button" class="swatch" data-copy="var(--line) /* #DCE3DF */"><div class="swatch-color" style="background:#DCE3DF"></div><div class="swatch-info"><strong>--line</strong><small>#DCE3DF</small></div></button>
+        </div>
+
+        <div class="swatch-group-title">Brand &amp; Accents</div>
+        <div class="swatch-grid">
+          <button type="button" class="swatch" data-copy="var(--acid) /* #D7F36A */"><div class="swatch-color" style="background:#D7F36A"></div><div class="swatch-info"><strong>--acid</strong><small>#D7F36A</small></div></button>
+          <button type="button" class="swatch" data-copy="var(--orange) /* #FF6847 */"><div class="swatch-color" style="background:#FF6847"></div><div class="swatch-info"><strong>--orange</strong><small>#FF6847</small></div></button>
+          <button type="button" class="swatch" data-copy="var(--sky) /* #A8D8E8 */"><div class="swatch-color" style="background:#A8D8E8"></div><div class="swatch-info"><strong>--sky</strong><small>#A8D8E8</small></div></button>
+        </div>
+
+        <div class="swatch-group-title">Ink &amp; Semantic</div>
+        <div class="swatch-grid">
+          <button type="button" class="swatch" data-copy="var(--ink) /* #10231F */"><div class="swatch-color" style="background:#10231F"></div><div class="swatch-info"><strong>--ink</strong><small>#10231F</small></div></button>
+          <button type="button" class="swatch" data-copy="var(--muted) /* #78847C */"><div class="swatch-color" style="background:#78847C"></div><div class="swatch-info"><strong>--muted</strong><small>#78847C</small></div></button>
+          <button type="button" class="swatch" data-copy="var(--danger) /* #D8392A */"><div class="swatch-color" style="background:#D8392A"></div><div class="swatch-info"><strong>--danger</strong><small>#D8392A</small></div></button>
+          <button type="button" class="swatch" data-copy="var(--success) /* #4C9A6C */"><div class="swatch-color" style="background:#4C9A6C"></div><div class="swatch-info"><strong>--success</strong><small>#4C9A6C</small></div></button>
+          <button type="button" class="swatch" data-copy="var(--amber-bg) /* #F5E8C8 */"><div class="swatch-color" style="background:#F5E8C8"></div><div class="swatch-info"><strong>--amber-bg</strong><small>#F5E8C8</small></div></button>
+          <button type="button" class="swatch" data-copy="var(--amber-text) /* #6B4D0E */"><div class="swatch-color" style="background:#6B4D0E"></div><div class="swatch-info"><strong>--amber-text</strong><small>#6B4D0E</small></div></button>
+        </div>
+      </div>
+      <div class="code-drawer">
+        <div class="code-bar"><span>CSS TOKENS</span><button class="copy-code-btn" type="button">COPY</button></div>
+        <pre>:root {
+  --night: #071D19; --pine: #0D3028; --pine-surface: #123B30;
+  --chalk: #F7F9F8; --soft: #EAF0ED; --white: #FFFFFF; --line: #DCE3DF;
+  --acid: #D7F36A; --orange: #FF6847; --sky: #A8D8E8;
+  --ink: #10231F; --muted: #78847C; --danger: #D8392A; --success: #4C9A6C;
+  --amber-bg: #F5E8C8; --amber-text: #6B4D0E;
+}</pre>
+      </div>
+    </article>
+
+    <article class="specimen">
+      <div class="spec-head">
+        <div class="spec-meta">
+          <span class="spec-title">Live Role Accent Tokens</span>
+          <span class="spec-classes">:root vs .driver-mode</span>
+        </div>
+        <div class="spec-actions">
+          <span class="surface-tag dark">DARK</span>
+          <button class="code-toggle" type="button">&lt;/&gt; CODE</button>
+        </div>
+      </div>
+      <div class="spec-stage dark">
+        <div class="role-strip">
+          <div class="role-token-box">
+            <span class="role-chip-swatch" style="background:var(--role-accent)"></span>
+            <div><strong>--role-accent</strong><small id="roleValAccent">var(--acid)</small></div>
+          </div>
+          <div class="role-token-box">
+            <span class="role-chip-swatch" style="background:var(--role-on-accent)"></span>
+            <div><strong>--role-on-accent</strong><small id="roleValOn">var(--night)</small></div>
+          </div>
+          <div class="role-token-box">
+            <span class="role-chip-swatch" style="background:var(--rail-top)"></span>
+            <div><strong>--rail-top</strong><small id="roleValTop">var(--acid)</small></div>
+          </div>
+          <div class="role-token-box">
+            <span class="role-chip-swatch" style="background:var(--rail-bot)"></span>
+            <div><strong>--rail-bot</strong><small id="roleValBot">var(--orange)</small></div>
+          </div>
+        </div>
+      </div>
+      <div class="code-drawer">
+        <div class="code-bar"><span>CSS ROLE OVERRIDE</span><button class="copy-code-btn" type="button">COPY</button></div>
+        <pre>:root { --role-accent: var(--acid); --role-on-accent: var(--night); --rail-top: var(--acid); --rail-bot: var(--orange); }
+.driver-mode { --role-accent: var(--orange); --role-on-accent: #15221D; --rail-top: var(--orange); --rail-bot: var(--acid); }</pre>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ========================================================================
+     2. TYPOGRAPHY & TABULAR NUMERALS
+     ======================================================================== -->
+<section class="section-block" data-cat="tokens">
+  <div class="section-header">
+    <h2>2. Typography &amp; Tabular Numerals</h2>
+    <span>Space Grotesk &middot; DM Sans &middot; DM Mono</span>
+  </div>
+  <div class="kit-grid cols-1">
+    <article class="specimen">
+      <div class="spec-head">
+        <div class="spec-meta">
+          <span class="spec-title">Type Scale &amp; Kickers</span>
+          <span class="spec-classes">--display &middot; --sans &middot; --mono &middot; .kicker &middot; .tnum</span>
+        </div>
+        <div class="spec-actions">
+          <span class="surface-tag light">LIGHT</span>
+          <button class="code-toggle" type="button">&lt;/&gt; CODE</button>
+        </div>
+      </div>
+      <div class="spec-stage">
+        <div class="type-row">
+          <div class="type-spec"><b>Splash Display</b>Space Grotesk 700 &middot; 54px/.86 &middot; -0.08em</div>
+          <div class="type-sample" style="font:700 54px/.86 var(--display);letter-spacing:-.08em;color:var(--night)">exit</div>
+        </div>
+        <div class="type-row">
+          <div class="type-spec"><b>Fare Display</b>Space Grotesk 700 &middot; 52px/.9 &middot; .tnum</div>
+          <div class="type-sample tnum" style="font:700 52px/.9 var(--display);color:var(--night)">&#8377;85</div>
+        </div>
+        <div class="type-row">
+          <div class="type-spec"><b>Screen Headline</b>Space Grotesk 700 &middot; 36px/.9 &middot; -0.07em</div>
+          <div class="type-sample" style="background:var(--night);color:var(--white);padding:12px 16px;font:700 36px/.9 var(--display);letter-spacing:-.07em">Move with the <em style="font-style:normal;color:var(--role-accent)">locals.</em></div>
+        </div>
+        <div class="type-row">
+          <div class="type-spec"><b>Section / List Headline</b>Space Grotesk 700 &middot; 34px/.92 &middot; -0.06em</div>
+          <div class="type-sample" style="font:700 34px/.92 var(--display);letter-spacing:-.06em;color:var(--night)">Your journeys.</div>
+        </div>
+        <div class="type-row">
+          <div class="type-spec"><b>Card / Place Title</b>Space Grotesk 600 &middot; 20px &middot; -0.04em</div>
+          <div class="type-sample" style="font:600 20px/1 var(--display);letter-spacing:-.04em;color:var(--night)">Paithalmala View Point</div>
+        </div>
+        <div class="type-row">
+          <div class="type-spec"><b>Body Copy</b>DM Sans 400 &middot; 12px/1.65</div>
+          <div class="type-sample" style="font:400 12px/1.65 var(--sans);color:#526158;max-width:460px">A quieter hilltop ridge overlooking the valley: misty early mornings, clear trails, and an easy auto ride to the base.</div>
+        </div>
+        <div class="type-row">
+          <div class="type-spec"><b>Kickers</b>DM Mono 10px &middot; 0.13em &middot; uppercase</div>
+          <div class="type-sample flex-wrap">
+            <span class="kicker">DEFAULT KICKER</span>
+            <span class="kicker orange">ORANGE KICKER</span>
+            <span class="kicker dark">DARK KICKER</span>
+            <span style="background:var(--night);padding:5px 9px;display:inline-flex;gap:12px">
+              <span class="kicker acid">ACID KICKER</span>
+              <span class="kicker role">ROLE KICKER</span>
+            </span>
+          </div>
+        </div>
+        <div class="type-row">
+          <div class="type-spec"><b>Tabular Numerals</b>.tnum (tabular-nums)</div>
+          <div class="type-sample tnum" style="font:700 18px var(--mono);color:var(--night)">&#8377;85 &middot; 6.4 km &middot; 00:24 &middot; 4821</div>
+        </div>
+      </div>
+      <div class="code-drawer">
+        <div class="code-bar"><span>HTML</span><button class="copy-code-btn" type="button">COPY</button></div>
+        <pre>&lt;div class="kicker role"&gt;LOCAL MOBILITY / LIVE DISPATCH&lt;/div&gt;
+&lt;h2 style="font:700 36px/.9 var(--display);letter-spacing:-.07em"&gt;Move with the &lt;em&gt;locals.&lt;/em&gt;&lt;/h2&gt;
+&lt;span class="tnum"&gt;&#8377;85 &middot; 6.4 km &middot; 00:24 &middot; 4821&lt;/span&gt;</pre>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ========================================================================
+     3. BUTTONS, ICON ACTIONS & INTERACTIVE CONTROLS
+     ======================================================================== -->
+<section class="section-block" data-cat="controls">
+  <div class="section-header">
+    <h2>3. Buttons, Icon Actions &amp; Interactive Controls</h2>
+    <span>Sharp 0px primary actions &middot; tactile circular fabs &middot; interactive controls</span>
+  </div>
+  <div class="kit-grid">
+
+    <!-- Primary Actions -->
+    <article class="specimen">
+      <div class="spec-head">
+        <div class="spec-meta">
+          <span class="spec-title">Primary Action Buttons</span>
+          <span class="spec-classes">.action &middot; .dark &middot; .acid &middot; .danger &middot; .pine-btn &middot; :disabled</span>
+        </div>
+        <div class="spec-actions">
+          <span class="surface-tag light">LIGHT</span>
+          <button class="code-toggle" type="button">&lt;/&gt; CODE</button>
+        </div>
+      </div>
+      <div class="spec-stage">
+        <div class="flex-wrap">
+          <button class="action" type="button">DEFAULT ORANGE</button>
+          <button class="action dark" type="button">DARK ACTION</button>
+          <button class="action acid" type="button">ACID ACTION</button>
+          <button class="action danger" type="button">DANGER ACTION</button>
+          <button class="action pine-btn" type="button">PINE SURFACE</button>
+          <button class="action" type="button" disabled>DISABLED</button>
+        </div>
+      </div>
+      <div class="code-drawer">
+        <div class="code-bar"><span>HTML</span><button class="copy-code-btn" type="button">COPY</button></div>
+        <pre>&lt;button class="action"&gt;LOG IN&lt;/button&gt;
+&lt;button class="action dark"&gt;BOOK RIDE&lt;/button&gt;
+&lt;button class="action acid"&gt;ACCEPT&lt;/button&gt;
+&lt;button class="action danger"&gt;CANCEL RIDE&lt;/button&gt;
+&lt;button class="action pine-btn"&gt;NAVIGATE&lt;/button&gt;
+&lt;button class="action" disabled&gt;DISABLED&lt;/button&gt;</pre>
+      </div>
+    </article>
+
+    <!-- Outline & Split Row -->
+    <article class="specimen">
+      <div class="spec-head">
+        <div class="spec-meta">
+          <span class="spec-title">Outline Buttons &amp; Split Row</span>
+          <span class="spec-classes">.outline &middot; .active &middot; .sm &middot; .light &middot; .btnrow</span>
+        </div>
+        <div class="spec-actions">
+          <span class="surface-tag mixed">MIXED</span>
+          <button class="code-toggle" type="button">&lt;/&gt; CODE</button>
+        </div>
+      </div>
+      <div class="spec-stage stack">
+        <div class="flex-wrap">
+          <button class="outline" type="button">OUTLINE</button>
+          <button class="outline active" type="button">ACTIVE CHIP</button>
+          <button class="outline sm" type="button">SMALL CHIP</button>
+        </div>
+        <div style="background:var(--night);padding:12px">
+          <button class="outline light" type="button">DARK SURFACE OUTLINE</button>
+        </div>
+        <div class="btnrow">
+          <button class="outline" type="button">BACK</button>
+          <button class="action dark" type="button">NEXT &#8599;</button>
+        </div>
+      </div>
+      <div class="code-drawer">
+        <div class="code-bar"><span>HTML</span><button class="copy-code-btn" type="button">COPY</button></div>
+        <pre>&lt;div class="btnrow"&gt;
+  &lt;button class="outline"&gt;BACK&lt;/button&gt;
+  &lt;button class="action dark"&gt;NEXT&lt;/button&gt;
+&lt;/div&gt;</pre>
+      </div>
+    </article>
+
+    <!-- Circular & Icon Buttons -->
+    <article class="specimen">
+      <div class="spec-head">
+        <div class="spec-meta">
+          <span class="spec-title">Circular &amp; Icon Buttons</span>
+          <span class="spec-classes">.ridefab &middot; .hero-circle &middot; .call-circle &middot; .gps-btn &middot; .back-btn</span>
+        </div>
+        <div class="spec-actions">
+          <span class="surface-tag light">LIGHT</span>
+          <button class="code-toggle" type="button">&lt;/&gt; CODE</button>
+        </div>
+      </div>
+      <div class="spec-stage flex-wrap" style="gap:18px">
+        <button class="ridefab" type="button" aria-label="Book ride"><svg viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></button>
+        <button class="hero-circle" type="button" aria-label="Back"><svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button>
+        <button class="hero-circle saved save-toggle" type="button" aria-label="Toggle Save"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button>
+        <button class="call-circle" type="button" aria-label="Call"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button>
+        <button class="gps-btn" type="button" aria-label="GPS"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/></svg></button>
+        <button class="back-btn" style="margin:0" type="button" aria-label="Back"><svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button>
+      </div>
+      <div class="code-drawer">
+        <div class="code-bar"><span>HTML</span><button class="copy-code-btn" type="button">COPY</button></div>
+        <pre>&lt;button class="ridefab"&gt;&lt;svg ...&gt;&lt;/svg&gt;&lt;/button&gt;
+&lt;button class="hero-circle saved"&gt;&lt;svg ...&gt;&lt;/svg&gt;&lt;/button&gt;
+&lt;button class="call-circle"&gt;&lt;svg ...&gt;&lt;/svg&gt;&lt;/button&gt;
+&lt;button class="gps-btn"&gt;&lt;svg ...&gt;&lt;/svg&gt;&lt;/button&gt;</pre>
+      </div>
+    </article>
+
+    <!-- Interactive Chips, Toggle, Segmented & Stars -->
+    <article class="specimen">
+      <div class="spec-head">
+        <div class="spec-meta">
+          <span class="spec-title">Filter Chips, Toggle, Segmented &amp; Stars</span>
+          <span class="spec-classes">.chiprow &middot; .togglerow &middot; .seg-grid &middot; .chip-group &middot; .star-row</span>
+        </div>
+        <div class="spec-actions">
+          <span class="surface-tag light">LIGHT</span>
+          <button class="code-toggle" type="button">&lt;/&gt; CODE</button>
+        </div>
+      </div>
+      <div class="spec-stage stack">
+        <div class="chiprow" id="kitChips">
+          <button class="outline sm active" type="button">ALL</button>
+          <button class="outline sm" type="button">FOOD</button>
+          <button class="outline sm" type="button">STAYS</button>
+          <button class="outline sm" type="button">HOTELS</button>
+          <button class="outline sm" type="button">SPOTS</button>
+          <button class="outline sm" type="button">ACTIVITY</button>
+        </div>
+
+        <div class="togglerow" id="kitToggle">
+          <div><strong id="kitToggleTitle">You're online</strong><small id="kitToggleSub">Receiving ride requests</small></div>
+          <div class="toggleswitch on" id="kitToggleSwitch"><div class="knob"></div></div>
+        </div>
+
+        <div class="seg-grid" id="kitSeg">
+          <button type="button" class="seg-opt active"><div class="seg-top"><strong>3 PASSENGERS</strong><span class="seg-dot"></span></div><small>STANDARD AUTO</small></button>
+          <button type="button" class="seg-opt"><div class="seg-top"><strong>5 PASSENGERS</strong><span class="seg-dot"></span></div><small>LARGE AUTO</small></button>
+        </div>
+
+        <div class="flex-wrap" style="justify-content:space-between">
+          <div class="chip-group" id="kitSexChips" style="width:150px">
+            <button type="button" class="chip-btn">M</button>
+            <button type="button" class="chip-btn active">F</button>
+            <button type="button" class="chip-btn">O</button>
+          </div>
+          <div class="star-row" id="kitStars">
+            <button type="button" class="star-btn on" data-val="1"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+            <button type="button" class="star-btn on" data-val="2"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+            <button type="button" class="star-btn on" data-val="3"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+            <button type="button" class="star-btn on" data-val="4"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+            <button type="button" class="star-btn" data-val="5"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+          </div>
+        </div>
+      </div>
+      <div class="code-drawer">
+        <div class="code-bar"><span>HTML</span><button class="copy-code-btn" type="button">COPY</button></div>
+        <pre>&lt;div class="togglerow"&gt;
+  &lt;div&gt;&lt;strong&gt;You're online&lt;/strong&gt;&lt;small&gt;Receiving ride requests&lt;/small&gt;&lt;/div&gt;
+  &lt;div class="toggleswitch on"&gt;&lt;div class="knob"&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;/div&gt;</pre>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<!-- ========================================================================
+     4. FORMS, INPUTS, UPLOADS & OTP
+     ======================================================================== -->
+<section class="section-block" data-cat="forms">
+  <div class="section-header">
+    <h2>4. Forms, Inputs, Uploads &amp; OTP</h2>
+    <span>Underline fields &middot; inline validation &middot; uploads &middot; 4-digit OTP</span>
+  </div>
+  <div class="kit-grid">
+
+    <!-- Underline Inputs & Select -->
+    <article class="specimen">
+      <div class="spec-head">
+        <div class="spec-meta">
+          <span class="spec-title">Underline Inputs, Password &amp; Select</span>
+          <span class="spec-classes">.field &middot; .input-wrap &middot; .pwd-toggle &middot; .sec-divider</span>
+        </div>
+        <div class="spec-actions">
+          <span class="surface-tag light">LIGHT</span>
+          <button class="code-toggle" type="button">&lt;/&gt; CODE</button>
+        </div>
+      </div>
+      <div class="spec-stage">
+        <div class="field-row">
+          <div class="field"><label for="k-name">FIRST NAME <span class="req">*</span></label><div class="input-wrap"><input id="k-name" type="text" placeholder="Anjali"></div></div>
+          <div class="field"><label for="k-phone">PHONE <span class="req">*</span></label><div class="input-wrap"><input id="k-phone" type="tel" placeholder="+91 98xxx xxxxx"></div></div>
+        </div>
+        <div class="field">
+          <label for="k-pass">PASSWORD <span class="req">*</span></label>
+          <div class="input-wrap">
+            <input id="k-pass" type="password" value="exitkerala26">
+            <button type="button" class="icon-btn pwd-toggle" data-target="k-pass" aria-label="Toggle password"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          </div>
+        </div>
+        <div class="sec-divider">STAND SELECTION</div>
+        <div class="field-row">
+          <div class="field">
+            <label for="k-sel">DISTRICT <span class="req">*</span></label>
+            <div class="input-wrap">
+              <select id="k-sel"><option>Kannur</option><option>Kozhikode</option><option>Alappuzha</option></select>
+              <span class="select-chev"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="k-dis">HOME STAND (DISABLED)</label>
+            <div class="input-wrap">
+              <select id="k-dis" disabled><option>Select Stand</option></select>
+              <span class="select-chev"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="code-drawer">
+        <div class="code-bar"><span>HTML</span><button class="copy-code-btn" type="button">COPY</button></div>
+        <pre>&lt;div class="field"&gt;
+  &lt;label&gt;PHONE NUMBER &lt;span class="req"&gt;*&lt;/span&gt;&lt;/label&gt;
+  &lt;div class="input-wrap"&gt;&lt;input type="tel" placeholder="+91 98xxx xxxxx"&gt;&lt;/div&gt;
+&lt;/div&gt;</pre>
+      </div>
+    </article>
+
+    <!-- Validation, Textarea & Step Progress -->
+    <article class="specimen">
+      <div class="spec-head">
+        <div class="spec-meta">
+          <span class="spec-title">Validation, Textarea &amp; 4-Step Progress</span>
+          <span class="spec-classes">.fieldwrap.err &middot; .fieldwrap.ok &middot; .review-area &middot; .stepdots</span>
+        </div>
+        <div class="spec-actions">
+          <span class="surface-tag light">LIGHT</span>
+          <button class="code-toggle" type="button">&lt;/&gt; CODE</button>
+        </div>
+      </div>
+      <div class="spec-stage stack">
+        <div>
+          <div class="stepdots" id="kitSteps"><span class="done"></span><span class="active"></span><span></span><span></span></div>
+          <div class="flex-wrap" style="justify-content:space-between">
+            <span class="kicker" id="kitStepLabel">STEP 02 OF 04</span>
+            <div class="flex-wrap" style="gap:6px">
+              <button class="outline sm" id="stepPrev" type="button">PREV</button>
+              <button class="outline sm" id="stepNext" type="button">NEXT</button>
+            </div>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="fieldwrap err"><span class="lbl">Phone number</span><div class="val">98765</div><span class="errtxt">Enter a valid 10-digit number</span></div>
+          <div class="fieldwrap ok"><span class="lbl">Password</span><div class="val">&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;</div><span class="oktxt">Looks good</span></div>
+        </div>
+        <textarea class="review-area" placeholder="Share what stood out, for the next traveller…"></textarea>
+      </div>
+      <div class="code-drawer">
+        <div class="code-bar"><span>HTML</span><button class="copy-code-btn" type="button">COPY</button></div>
+        <pre>&lt;div class="stepdots"&gt;&lt;span class="done"&gt;&lt;/span&gt;&lt;span class="active"&gt;&lt;/span&gt;&lt;span&gt;&lt;/span&gt;&lt;span&gt;&lt;/span&gt;&lt;/div&gt;
+&lt;div class="fieldwrap err"&gt;&lt;span class="lbl"&gt;Phone&lt;/span&gt;&lt;div class="val"&gt;98765&lt;/div&gt;&lt;span class="errtxt"&gt;Invalid number&lt;/span&gt;&lt;/div&gt;</pre>
+      </div>
+    </article>
+
+    <!-- Upload Slots -->
+    <article class="specimen">
+      <div class="spec-head">
+        <div class="spec-meta">
+          <span class="spec-title">Profile &amp; Document Upload Slots</span>
+          <span class="spec-classes">.upload-slot &middot; .avatar-preview &middot; .doc-card &middot; .uploaded</span>
+        </div>
+        <div class="spec-actions">
+          <span class="surface-tag light">LIGHT</span>
+          <button class="code-toggle" type="button">&lt;/&gt; CODE</button>
+        </div>
+      </div>
+      <div class="spec-stage">
+        <button type="button" class="upload-slot" id="kitPhotoSlot">
+          <div class="avatar-preview" id="kitAvatarPrev">A</div>
+          <div class="upload-info"><strong id="kitPhotoTitle">Select profile photo</strong><small id="kitPhotoSub">OPTIONAL &middot; TAP TO TOGGLE</small></div>
+          <div class="upload-icon" id="kitPhotoIcon"><svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div>
+        </button>
+        <button type="button" class="upload-slot doc-card uploaded" data-empty="Tap to upload driver photo" data-done="driver_rajesh.jpg &middot; 420 KB &middot; &#10003;">
+          <div class="upload-info"><strong>DRIVER PHOTO <span style="color:var(--orange)">*</span></strong><small>driver_rajesh.jpg &middot; 420 KB &middot; &#10003;</small></div>
+          <div class="upload-icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+        </button>
+        <button type="button" class="upload-slot doc-card" data-empty="Tap to upload front photo" data-done="dl_kl13_front.jpg &middot; 610 KB &middot; &#10003;">
+          <div class="upload-info"><strong>DRIVING LICENSE <span style="color:var(--orange)">*</span></strong><small>Tap to upload front photo</small></div>
+          <div class="upload-icon"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+        </button>
+      </div>
+      <div class="code-drawer">
+        <div class="code-bar"><span>HTML</span><button class="copy-code-btn" type="button">COPY</button></div>
+        <pre>&lt;button class="upload-slot uploaded"&gt;
+  &lt;div class="upload-info"&gt;&lt;strong&gt;DRIVER PHOTO&lt;/strong&gt;&lt;small&gt;driver_rajesh.jpg &amp;middot; 420 KB&lt;/small&gt;&lt;/div&gt;
+  &lt;div class="upload-icon"&gt;&lt;svg ...&gt;&lt;/svg&gt;&lt;/div&gt;
+&lt;/button&gt;</pre>
+      </div>
+    </article>
+
+    <!-- 4-Digit OTP Inputs -->
+    <article class="specimen">
+      <div class="spec-head">
+        <div class="spec-meta">
+          <span class="spec-title">4-Digit OTP Inputs (Dark &amp; Light)</span>
+          <span class="spec-classes">.otprow / .otp-box &middot; .otpwrap / .otpbox-light</span>
+        </div>
+        <div class="spec-actions">
+          <span class="surface-tag mixed">MIXED</span>
+          <button class="code-toggle" type="button">&lt;/&gt; CODE</button>
+        </div>
+      </div>
+      <div class="spec-stage pad-0">
+        <div style="background:var(--night);padding:18px">
+          <div class="kicker role" style="text-align:center;margin-bottom:8px">DARK SURFACE (INTERACTIVE KEYBOARD)</div>
+          <div class="otprow" id="kitOtp">
+            <input class="otp-box filled" maxlength="1" inputmode="numeric" value="4" aria-label="OTP 1">
+            <input class="otp-box filled" maxlength="1" inputmode="numeric" value="8" aria-label="OTP 2">
+            <input class="otp-box on filled" maxlength="1" inputmode="numeric" value="2" aria-label="OTP 3">
+            <input class="otp-box" maxlength="1" inputmode="numeric" placeholder="·" aria-label="OTP 4">
+          </div>
+        </div>
+        <div style="padding:18px;background:var(--chalk)">
+          <div class="kicker" style="text-align:center;margin-bottom:8px">LIGHT SURFACE (FILLED / ACTIVE / EMPTY)</div>
+          <div class="otpwrap">
+            <div class="otpbox-light filled">4</div>
+            <div class="otpbox-light filled">8</div>
+            <div class="otpbox-light active">2</div>
+            <div class="otpbox-light">&middot;</div>
+          </div>
+        </div>
+      </div>
+      <div class="code-drawer">
+        <div class="code-bar"><span>HTML</span><button class="copy-code-btn" type="button">COPY</button></div>
+        <pre>&lt;div class="otprow"&gt;
+  &lt;input class="otp-box filled" maxlength="1" value="4"&gt;
+  &lt;input class="otp-box on" maxlength="1" value="8"&gt;
+&lt;/div&gt;</pre>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<!-- ========================================================================
+     5. STATUS BARS, HEADERS & NAVIGATION
+     ======================================================================== -->
+<section class="section-block" data-cat="headers">
+  <div class="section-header">
+    <h2>5. Status Bars, Headers &amp; Navigation</h2>
+    <span>Mobile status bars &middot; bottom navigation &middot; screen headers</span>
+  </div>
+  <div class="kit-grid">
+
+    <!-- Status Bars & Bottom Nav -->
+    <article class="specimen">
+      <div class="spec-head">
+        <div class="spec-meta">
+          <span class="spec-title">Status Bars &amp; Interactive Bottom Nav</span>
+          <span class="spec-classes">.status (.dark/.sky/.orange/.chalk) &middot; .nav</span>
+        </div>
+        <div class="spec-actions">
+          <span class="surface-tag light">LIGHT</span>
+          <button class="code-toggle" type="button">&lt;/&gt; CODE</button>
+        </div>
+      </div>
+      <div class="spec-stage stack">
+        <div class="stack" style="gap:6px">
+          <div class="status dark"><span>9:41</span><span class="st-icons"><svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg><svg viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="1"/></svg></span></div>
+          <div class="status sky"><span>9:41</span><span class="st-icons"><svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg><svg viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="1"/></svg></span></div>
+          <div class="status orange"><span>9:41</span><span class="st-icons"><svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg><svg viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="1"/></svg></span></div>
+          <div class="status chalk"><span>9:41</span><span class="st-icons"><svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg><svg viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="1"/></svg></span></div>
+        </div>
+        <div>
+          <div class="kicker" style="margin-bottom:6px">PASSENGER 5-TAB BAR</div>
+          <nav class="nav interactive-nav" style="border:1px solid var(--line)">
+            <button class="active" type="button"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>HOME</button>
+            <button type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>EXPLORE</button>
+            <button type="button"><svg viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>RIDES</button>
+            <button type="button"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>SAVED</button>
+            <button type="button"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>YOU</button>
+          </nav>
+        </div>
+        <div>
+          <div class="kicker" style="margin-bottom:6px">DRIVER 3-TAB BAR</div>
+          <nav class="nav interactive-nav" style="border:1px solid var(--line)">
+            <button class="active" type="button"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>HOME</button>
+            <button type="button"><svg viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>RIDES</button>
+            <button type="button"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>YOU</button>
+          </nav>
+        </div>
+      </div>
+      <div class="code-drawer">
+        <div class="code-bar"><span>HTML</span><button class="copy-code-btn" type="button">COPY</button></div>
+        <pre>&lt;nav class="nav"&gt;
+  &lt;button class="active"&gt;&lt;svg ...&gt;&lt;/svg&gt;HOME&lt;/button&gt;
+  &lt;button&gt;&lt;svg ...&gt;&lt;/svg&gt;RIDES&lt;/button&gt;
+  &lt;button&gt;&lt;svg ...&gt;&lt;/svg&gt;YOU&lt;/button&gt;
+&lt;/nav&gt;</pre>
+      </div>
+    </article>
+
+    <!-- Screen Header Blocks -->
+    <article class="specimen">
+      <div class="spec-head">
+        <div class="spec-meta">
+          <span class="spec-title">Screen Header Blocks (350px Mobile Scale)</span>
+          <span class="spec-classes">.authhead &middot; .explorehead &middot; .servicehead &middot; .completehead &middot; .profiletop</span>
+        </div>
+        <div class="spec-actions">
+          <span class="surface-tag mixed">MIXED</span>
+          <button class="code-toggle" type="button">&lt;/&gt; CODE</button>
+        </div>
+      </div>
+      <div class="spec-stage mobile-center">
+        <div class="stack" style="width:100%;max-width:350px;gap:14px">
+          <div class="authhead">
+            <button class="back-btn" type="button" aria-label="Back"><svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button>
+            <div class="kicker role">SIGN IN / PASSENGER ACCESS</div>
+            <h2>Welcome<br>back.</h2>
+          </div>
+          <div class="explorehead">
+            <div class="kicker acid">THE LOCAL INDEX / 01&ndash;04</div>
+            <h2>What are<br>you after?</h2>
+            <div class="searchbar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span style="color:#5b6a62">Search places, food, stays&hellip;</span></div>
+          </div>
+          <div class="servicehead">
+            <div class="kicker">THE NEIGHBOURHOOD GUIDE</div>
+            <h2>Good places.<br>Good people.</h2>
+            <p>Local kitchens, small stays, and spots worth the detour.</p>
+          </div>
+          <div class="completehead">
+            <div class="kicker dark">&#10003; CODE VERIFIED</div>
+            <div class="fare tnum">&#8377;85</div>
+            <p>PAY DRIVER IN CASH</p>
+          </div>
+          <div class="profiletop">
+            <div class="avatar">A</div>
+            <div class="kicker dark">YOUR PROFILE</div>
+            <h2>Anjali Menon</h2>
+            <p class="tnum">+91 94002 23456 &middot; 24 &middot; F</p>
+          </div>
+        </div>
+      </div>
+      <div class="code-drawer">
+        <div class="code-bar"><span>HTML</span><button class="copy-code-btn" type="button">COPY</button></div>
+        <pre>&lt;div class="completehead"&gt;
+  &lt;div class="kicker dark"&gt;&amp;#10003; CODE VERIFIED&lt;/div&gt;
+  &lt;div class="fare tnum"&gt;&amp;#8377;85&lt;/div&gt;
+  &lt;p&gt;PAY DRIVER IN CASH&lt;/p&gt;
+&lt;/div&gt;</pre>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<!-- ========================================================================
+     6. BADGES, PILLS & STATUS INDICATORS
+     ======================================================================== -->
+<section class="section-block" data-cat="controls">
+  <div class="section-header">
+    <h2>6. Badges, Pills &amp; Status Indicators</h2>
+    <span>Ride states &middot; live indicators &middot; spec metadata</span>
+  </div>
+  <div class="kit-grid cols-1">
+    <article class="specimen">
+      <div class="spec-head">
+        <div class="spec-meta">
+          <span class="spec-title">All Badges &amp; Status Pills</span>
+          <span class="spec-classes">.pill-status &middot; .badge-new &middot; .hero-pill &middot; .urgent-pill &middot; .timer-pill &middot; .live-dot &middot; .src-badge &middot; .status-pill</span>
+        </div>
+        <div class="spec-actions">
+          <span class="surface-tag light">LIGHT</span>
+          <button class="code-toggle" type="button">&lt;/&gt; CODE</button>
+        </div>
+      </div>
+      <div class="spec-stage stack">
+        <div class="flex-wrap">
+          <span class="pill-status completed">COMPLETED</span>
+          <span class="pill-status cancelled">CANCELLED</span>
+          <span class="pill-status timedout">TIMED OUT</span>
+          <span class="badge-new">NEW</span>
+          <span class="hero-pill">TOURIST SPOT</span>
+          <span class="urgent-pill">18S LEFT</span>
+          <span class="timer-pill tnum">00:24</span>
+          <span style="display:inline-flex;align-items:center;gap:8px;background:var(--night);color:var(--chalk);padding:5px 10px;font:9.5px var(--mono)"><span class="live-dot"></span>ONLINE</span>
+        </div>
+        <div class="flex-wrap">
+          <span class="src-badge b-passenger">PASSENGER</span>
+          <span class="src-badge b-driver">DRIVER</span>
+          <span class="src-badge b-states">STATES</span>
+          <span class="status-pill final">FINAL</span>
+          <span class="status-pill refined">REFINED</span>
+          <span class="status-pill new">NEW</span>
+        </div>
+      </div>
+      <div class="code-drawer">
+        <div class="code-bar"><span>HTML</span><button class="copy-code-btn" type="button">COPY</button></div>
+        <pre>&lt;span class="pill-status completed"&gt;COMPLETED&lt;/span&gt;
+&lt;span class="pill-status cancelled"&gt;CANCELLED&lt;/span&gt;
+&lt;span class="pill-status timedout"&gt;TIMED OUT&lt;/span&gt;
+&lt;span class="timer-pill tnum"&gt;00:24&lt;/span&gt;
+&lt;span class="live-dot"&gt;&lt;/span&gt;</pre>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ========================================================================
+     7. DISCOVER, HISTORY & PROFILE CARDS
+     ======================================================================== -->
+<section class="section-block" data-cat="discover">
+  <div class="section-header">
+    <h2>7. Discover, History &amp; Profile Cards</h2>
+    <span>Places &middot; ratings &middot; ride history &middot; driver queue</span>
+  </div>
+  <div class="kit-grid">
+
+    <!-- Category Rows & Nearby Promo -->
+    <article class="specimen">
+      <div class="spec-head">
+        <div class="spec-meta">
+          <span class="spec-title">Category Index Rows &amp; Nearby Promo</span>
+          <span class="spec-classes">.cat &middot; .nearby-card &middot; .ridefab</span>
+        </div>
+        <div class="spec-actions">
+          <span class="surface-tag light">LIGHT</span>
+          <button class="code-toggle" type="button">&lt;/&gt; CODE</button>
+        </div>
+      </div>
+      <div class="spec-stage stack">
+        <div>
+          <div class="cat"><span class="num">01</span><strong>Places to see</strong><small class="tnum">7 FOUND</small><svg viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></div>
+          <div class="cat"><span class="num">02</span><strong>Eat &amp; drink</strong><small class="tnum">10 FOUND</small><svg viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></div>
+        </div>
+        <div class="nearby-card">
+          <div style="flex:1"><b>Need a ride?</b><p>Chelimparamba Stand &middot; 2 drivers ready</p></div>
+          <button class="ridefab" type="button" aria-label="Book ride"><svg viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></button>
+        </div>
+      </div>
+      <div class="code-drawer">
+        <div class="code-bar"><span>HTML</span><button class="copy-code-btn" type="button">COPY</button></div>
+        <pre>&lt;div class="nearby-card"&gt;
+  &lt;div style="flex:1"&gt;&lt;b&gt;Need a ride?&lt;/b&gt;&lt;p&gt;Chelimparamba Stand &amp;middot; 2 drivers ready&lt;/p&gt;&lt;/div&gt;
+  &lt;button class="ridefab"&gt;&lt;svg ...&gt;&lt;/svg&gt;&lt;/button&gt;
+&lt;/div&gt;</pre>
+      </div>
+    </article>
+
+    <!-- Place Listing, Action Tiles & Reviews -->
+    <article class="specimen">
+      <div class="spec-head">
+        <div class="spec-meta">
+          <span class="spec-title">Place Listing, Action Tiles &amp; Reviews</span>
+          <span class="spec-classes">.listingrow &middot; .action-pair &middot; .ratesummary &middot; .review-preview &middot; .review-card</span>
+        </div>
+        <div class="spec-actions">
+          <span class="surface-tag light">LIGHT</span>
+          <button class="code-toggle" type="button">&lt;/&gt; CODE</button>
+        </div>
+      </div>
+      <div class="spec-stage stack">
+        <div class="listingrow">
+          <img src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=400&q=80" onerror="this.src='https://placehold.co/94x90/DCE8E3/071D19?text=Place'" alt="The Local Table">
+          <div><small>RESTAURANT</small><h3>The Local Table</h3><div class="meta-line tnum"><span>&#9733; 4.5</span><span>&middot;</span><span class="badge-new">NEW</span><span>&middot;</span><span>980 m</span></div></div>
+        </div>
+        <div class="action-pair">
+          <button type="button" class="action-tile"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg><div><b>Call</b><small class="tnum">96567 68850</small></div></button>
+          <button type="button" class="action-tile"><svg viewBox="0 0 24 24"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg><div><b>Directions</b><small class="tnum">1.0 km away</small></div></button>
+        </div>
+        <div class="ratesummary">
+          <div><span class="score tnum">4.5 &#9733;</span> <span style="font:9px var(--mono);color:var(--muted);margin-left:6px">27 REVIEWS</span></div>
+          <span class="rate-link">RATE PLACE &#8599;</span>
+        </div>
+        <div class="review-preview">
+          <div class="review-preview-top"><strong>Anjali M.</strong><span style="color:var(--orange)">&#9733; 5</span></div>
+          <p>"Quiet early morning views, easy auto ride up."</p>
+        </div>
+        <div class="review-card">
+          <div class="review-card-top"><strong>Anil K.</strong><span class="tnum">02/12/2026</span></div>
+          <div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9734; 4</div>
+          <p>Polite driver and clean auto.</p>
+        </div>
+      </div>
+      <div class="code-drawer">
+        <div class="code-bar"><span>HTML</span><button class="copy-code-btn" type="button">COPY</button></div>
+        <pre>&lt;div class="listingrow"&gt;
+  &lt;img src="..." alt="The Local Table"&gt;
+  &lt;div&gt;&lt;small&gt;RESTAURANT&lt;/small&gt;&lt;h3&gt;The Local Table&lt;/h3&gt;&lt;div class="meta-line tnum"&gt;&amp;#9733; 4.5 &amp;middot; 980 m&lt;/div&gt;&lt;/div&gt;
+&lt;/div&gt;</pre>
+      </div>
+    </article>
+
+    <!-- Ride History & Stats/Facts -->
+    <article class="specimen">
+      <div class="spec-head">
+        <div class="spec-meta">
+          <span class="spec-title">Ride History Cards, Stats &amp; Fact Rows</span>
+          <span class="spec-classes">.ridecard &middot; .statsrow &middot; .factrow</span>
+        </div>
+        <div class="spec-actions">
+          <span class="surface-tag light">LIGHT</span>
+          <button class="code-toggle" type="button">&lt;/&gt; CODE</button>
+        </div>
+      </div>
+      <div class="spec-stage stack">
+        <div>
+          <div class="ridecard">
+            <div class="meta"><small class="tnum">06/12/2026 &middot; 10:23</small><strong>Alleppey Backwaters</strong><span class="rate-cta">RATE DRIVER &#8599;</span></div>
+            <div class="right"><span class="pill-status completed">COMPLETED</span><div class="fare tnum">&#8377;85</div></div>
+          </div>
+          <div class="ridecard">
+            <div class="meta"><small class="tnum">02/12/2026 &middot; 18:20</small><strong>Bus Stand</strong></div>
+            <div class="right"><span class="pill-status cancelled">CANCELLED</span></div>
+          </div>
+          <div class="ridecard">
+            <div class="meta"><small class="tnum">28/11/2026 &middot; 08:12</small><strong>Fort Kochi</strong></div>
+            <div class="right"><span class="pill-status timedout">TIMED OUT</span></div>
+          </div>
+        </div>
+        <div class="statsrow tnum">
+          <div><b>&#9733; 4.8</b><small>Rating</small></div>
+          <div><b>112</b><small>Ratings</small></div>
+        </div>
+        <div class="factrow tnum">
+          <div><b>&#8377;85</b><small>Fare</small></div>
+          <div><b>6.4 km</b><small>Distance</small></div>
+          <div><b>Completed</b><small>Status</small></div>
+        </div>
+      </div>
+      <div class="code-drawer">
+        <div class="code-bar"><span>HTML</span><button class="copy-code-btn" type="button">COPY</button></div>
+        <pre>&lt;div class="factrow tnum"&gt;
+  &lt;div&gt;&lt;b&gt;&amp;#8377;85&lt;/b&gt;&lt;small&gt;Fare&lt;/small&gt;&lt;/div&gt;
+  &lt;div&gt;&lt;b&gt;6.4 km&lt;/b&gt;&lt;small&gt;Distance&lt;/small&gt;&lt;/div&gt;
+  &lt;div&gt;&lt;b&gt;Completed&lt;/b&gt;&lt;small&gt;Status&lt;/small&gt;&lt;/div&gt;
+&lt;/div&gt;</pre>
+      </div>
+    </article>
+
+    <!-- Profile Menu, Queue & Geofence -->
+    <article class="specimen">
+      <div class="spec-head">
+        <div class="spec-meta">
+          <span class="spec-title">Profile Menu, Queue Banner &amp; Geofence</span>
+          <span class="spec-classes">.profilemenu / .mrow &middot; .queue-active-card &middot; .geofence-note</span>
+        </div>
+        <div class="spec-actions">
+          <span class="surface-tag light">LIGHT</span>
+          <button class="code-toggle" type="button">&lt;/&gt; CODE</button>
+        </div>
+      </div>
+      <div class="spec-stage stack">
+        <div class="profilemenu">
+          <div class="mrow">Ratings &amp; reviews <span class="tnum">&#9733; 4.8 &#8599;</span></div>
+          <div class="mrow">Home stand <span style="color:var(--muted)">Chelimparamba</span></div>
+          <div class="mrow danger">Log out <span>&#8599;</span></div>
+        </div>
+        <div class="queue-active-card">
+          <span class="live-dot"></span>
+          <div><strong>IN STAND QUEUE</strong><small>Ready for nearby requests &middot; Heartbeat active</small></div>
+        </div>
+        <div class="geofence-note">
+          <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span>Must be inside Chelimparamba Stand to go online.</span>
+        </div>
+      </div>
+      <div class="code-drawer">
+        <div class="code-bar"><span>HTML</span><button class="copy-code-btn" type="button">COPY</button></div>
+        <pre>&lt;div class="queue-active-card"&gt;
+  &lt;span class="live-dot"&gt;&lt;/span&gt;
+  &lt;div&gt;&lt;strong&gt;IN STAND QUEUE&lt;/strong&gt;&lt;small&gt;Heartbeat active&lt;/small&gt;&lt;/div&gt;
+&lt;/div&gt;</pre>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<!-- ========================================================================
+     8. RIDE & DISPATCH COMPONENTS (DARK SURFACE)
+     ======================================================================== -->
+<section class="section-block" data-cat="ride">
+  <div class="section-header">
+    <h2>8. Ride &amp; Dispatch Components (Dark Surface)</h2>
+    <span>Toggle Passenger / Driver mode above to see role accents swap</span>
+  </div>
+  <div class="kit-grid">
+
+    <!-- Route Rail, Standbox & Fare Strip -->
+    <article class="specimen">
+      <div class="spec-head">
+        <div class="spec-meta">
+          <span class="spec-title">Route Rail, Stand Box &amp; Fare Strip</span>
+          <span class="spec-classes">.tripline &middot; .tripfield &middot; .standbox &middot; .fare-strip</span>
+        </div>
+        <div class="spec-actions">
+          <span class="surface-tag dark">DARK</span>
+          <button class="code-toggle" type="button">&lt;/&gt; CODE</button>
+        </div>
+      </div>
+      <div class="spec-stage dark stack">
+        <div class="tripline">
+          <div class="tripfield"><small>YOUR PICKUP</small><b>Current location</b></div>
+          <div class="tripfield"><small>YOUR DESTINATION</small><b>Alleppey Backwaters</b></div>
+        </div>
+        <div class="standbox">
+          <div><strong>Chelimparamba Stand</strong><small class="tnum">944 m AWAY &middot; 2 DRIVERS ONLINE</small></div>
+          <span class="live-dot"></span>
+        </div>
+        <div class="fare-strip tnum"><span>BASE &#8377;30</span><span>&#8377;10 / KM</span><span>CASH ONLY</span></div>
+      </div>
+      <div class="code-drawer">
+        <div class="code-bar"><span>HTML</span><button class="copy-code-btn" type="button">COPY</button></div>
+        <pre>&lt;div class="tripline"&gt;
+  &lt;div class="tripfield"&gt;&lt;small&gt;YOUR PICKUP&lt;/small&gt;&lt;b&gt;Current location&lt;/b&gt;&lt;/div&gt;
+  &lt;div class="tripfield"&gt;&lt;small&gt;YOUR DESTINATION&lt;/small&gt;&lt;b&gt;Alleppey Backwaters&lt;/b&gt;&lt;/div&gt;
+&lt;/div&gt;</pre>
+      </div>
+    </article>
+
+    <!-- Route Mapbox & Metric Pair -->
+    <article class="specimen">
+      <div class="spec-head">
+        <div class="spec-meta">
+          <span class="spec-title">Route Preview Mapbox &amp; Metric Pair</span>
+          <span class="spec-classes">.mapbox &middot; .map-legend &middot; .pair &middot; .countdownbar</span>
+        </div>
+        <div class="spec-actions">
+          <span class="surface-tag dark">DARK</span>
+          <button class="code-toggle" type="button">&lt;/&gt; CODE</button>
+        </div>
+      </div>
+      <div class="spec-stage dark stack">
+        <div class="mapbox">
+          <svg viewBox="0 0 220 96"><g stroke="#1b4d3f" stroke-width="1" fill="none"><path d="M0 24H220M0 56H220M0 80H220M55 0V96M110 0V96M165 0V96"/></g><path d="M26 70 Q64 66 92 46" stroke="#D7F36A" stroke-dasharray="5 4" fill="none" stroke-width="2.5" stroke-linecap="round"/><path d="M92 46 Q145 14 194 24" stroke="#FF6847" fill="none" stroke-width="2.8" stroke-linecap="round"/><circle cx="26" cy="70" r="4.5" fill="#D7F36A"/><circle cx="92" cy="46" r="4.5" fill="#fff" stroke="#071D19" stroke-width="2"/><circle cx="194" cy="24" r="5" fill="#FF6847"/></svg>
+          <div class="map-legend"><span><b style="color:var(--acid)">---</b> TO PICKUP</span><span><b style="color:var(--orange)">&mdash;</b> TO DESTINATION</span></div>
+        </div>
+        <div class="pair tnum">
+          <div><b>&#8377;85</b><small>Estimated fare</small></div>
+          <div><b>6.4 km</b><small>Total trip</small></div>
+        </div>
+        <div>
+          <div class="countdownbar"><div class="fill"></div></div>
+          <div class="tnum" style="text-align:center;font:9.5px var(--mono);color:#a6b9ad;margin-top:6px">18s to respond</div>
+        </div>
+      </div>
+      <div class="code-drawer">
+        <div class="code-bar"><span>HTML</span><button class="copy-code-btn" type="button">COPY</button></div>
+        <pre>&lt;div class="pair tnum"&gt;
+  &lt;div&gt;&lt;b&gt;&amp;#8377;85&lt;/b&gt;&lt;small&gt;Estimated fare&lt;/small&gt;&lt;/div&gt;
+  &lt;div&gt;&lt;b&gt;6.4 km&lt;/b&gt;&lt;small&gt;Total trip&lt;/small&gt;&lt;/div&gt;
+&lt;/div&gt;</pre>
+      </div>
+    </article>
+
+    <!-- Driver / Passenger Cards -->
+    <article class="specimen">
+      <div class="spec-head">
+        <div class="spec-meta">
+          <span class="spec-title">Driver / Passenger Cards (Dark, Call &amp; Light)</span>
+          <span class="spec-classes">.drivercard &middot; .drivercard.light &middot; .call-circle</span>
+        </div>
+        <div class="spec-actions">
+          <span class="surface-tag mixed">MIXED</span>
+          <button class="code-toggle" type="button">&lt;/&gt; CODE</button>
+        </div>
+      </div>
+      <div class="spec-stage dark stack">
+        <div class="drivercard">
+          <div class="avatar">R</div>
+          <div class="info"><strong>Rajesh K.</strong><small>KL-13 AB 4521 &middot; 3 SEATS</small></div>
+          <div class="rating tnum">&#9733; 4.8 (112)</div>
+        </div>
+        <div class="drivercard">
+          <div class="avatar">A</div>
+          <div class="info"><strong>Anjali</strong><small>0.4 KM AWAY &middot; TO ALLEPPEY</small></div>
+          <button class="call-circle" type="button" aria-label="Call"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button>
+        </div>
+        <div class="drivercard light">
+          <div class="avatar">R</div>
+          <div class="info"><strong>Rajesh K.</strong><small>KL-13 AB 4521 &middot; 3 SEATS</small></div>
+          <div class="rating tnum">&#9733; 4.8</div>
+        </div>
+      </div>
+      <div class="code-drawer">
+        <div class="code-bar"><span>HTML</span><button class="copy-code-btn" type="button">COPY</button></div>
+        <pre>&lt;div class="drivercard"&gt;
+  &lt;div class="avatar"&gt;R&lt;/div&gt;
+  &lt;div class="info"&gt;&lt;strong&gt;Rajesh K.&lt;/strong&gt;&lt;small&gt;KL-13 AB 4521&lt;/small&gt;&lt;/div&gt;
+  &lt;div class="rating tnum"&gt;&amp;#9733; 4.8&lt;/div&gt;
+&lt;/div&gt;</pre>
+      </div>
+    </article>
+
+    <!-- Boarding Ticket & Wait Panel -->
+    <article class="specimen">
+      <div class="spec-head">
+        <div class="spec-meta">
+          <span class="spec-title">Boarding Code Ticket &amp; Searching Wait Panel</span>
+          <span class="spec-classes">.ticket &middot; .waitpanel &middot; .pulse &middot; .timer-pill</span>
+        </div>
+        <div class="spec-actions">
+          <span class="surface-tag dark">DARK</span>
+          <button class="code-toggle" type="button">&lt;/&gt; CODE</button>
+        </div>
+      </div>
+      <div class="spec-stage dark stack">
+        <div class="ticket">
+          <div><b>SHARE THIS CODE</b><small>DRIVER WILL ASK FOR IT ON ARRIVAL</small></div>
+          <div class="code tnum">4821</div>
+        </div>
+        <div class="waitpanel">
+          <div class="pulse"><svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></div>
+          <h3>Finding you a driver.</h3>
+          <p>Checking drivers at Chelimparamba Stand.</p>
+          <div class="timer-pill tnum" id="kitWaitTimer">00:24</div>
+        </div>
+      </div>
+      <div class="code-drawer">
+        <div class="code-bar"><span>HTML</span><button class="copy-code-btn" type="button">COPY</button></div>
+        <pre>&lt;div class="ticket"&gt;
+  &lt;div&gt;&lt;b&gt;SHARE THIS CODE&lt;/b&gt;&lt;small&gt;DRIVER WILL ASK FOR IT&lt;/small&gt;&lt;/div&gt;
+  &lt;div class="code tnum"&gt;4821&lt;/div&gt;
+&lt;/div&gt;</pre>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<!-- ========================================================================
+     9. SYSTEM STATES, DIALOGS & FEEDBACK
+     ======================================================================== -->
+<section class="section-block" data-cat="states">
+  <div class="section-header">
+    <h2>9. System States, Dialogs &amp; Feedback</h2>
+    <span>Skeletons &middot; banners &middot; dialogs &middot; toasts &middot; full-screen states</span>
+  </div>
+  <div class="kit-grid">
+
+    <!-- Skeletons & Image Fallbacks -->
+    <article class="specimen">
+      <div class="spec-head">
+        <div class="spec-meta">
+          <span class="spec-title">Skeleton Loading &amp; Image Fallback</span>
+          <span class="spec-classes">.skelrow &middot; .skel &middot; .imgstates</span>
+        </div>
+        <div class="spec-actions">
+          <span class="surface-tag light">LIGHT</span>
+          <button class="code-toggle" type="button">&lt;/&gt; CODE</button>
+        </div>
+      </div>
+      <div class="spec-stage stack">
+        <div>
+          <div class="skelrow"><div class="skel thumb"></div><div style="flex:1"><div class="skel line" style="width:40%"></div><div class="skel line" style="width:85%"></div><div class="skel line" style="width:55%"></div></div></div>
+          <div class="skelrow"><div class="skel thumb"></div><div style="flex:1"><div class="skel line" style="width:35%"></div><div class="skel line" style="width:75%"></div></div></div>
+        </div>
+        <div class="imgstates">
+          <div class="cell skel">loading&hellip;</div>
+          <div class="cell" style="background:#F2F0ED;border:1px solid var(--line)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8a948c" stroke-width="1.8"><line x1="2" y1="2" x2="22" y2="22"/><path d="M10.41 10.41a2 2 0 1 1-2.83-2.83"/><path d="M21 15V5a2 2 0 0 0-2-2H9"/><path d="M3.59 3.59A2 2 0 0 0 3 5v14a2 2 0 0 0 2 2h14"/></svg>failed to load</div>
+        </div>
+      </div>
+      <div class="code-drawer">
+        <div class="code-bar"><span>HTML</span><button class="copy-code-btn" type="button">COPY</button></div>
+        <pre>&lt;div class="skelrow"&gt;
+  &lt;div class="skel thumb"&gt;&lt;/div&gt;
+  &lt;div style="flex:1"&gt;&lt;div class="skel line" style="width:40%"&gt;&lt;/div&gt;&lt;div class="skel line" style="width:85%"&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;/div&gt;</pre>
+      </div>
+    </article>
+
+    <!-- System Banners & Toasts -->
+    <article class="specimen">
+      <div class="spec-head">
+        <div class="spec-meta">
+          <span class="spec-title">System Banners &amp; Toasts</span>
+          <span class="spec-classes">.banner.offline &middot; .banner.fg &middot; .toastwrap &middot; .phone-toast</span>
+        </div>
+        <div class="spec-actions">
+          <span class="surface-tag light">LIGHT</span>
+          <button class="code-toggle" type="button">&lt;/&gt; CODE</button>
+        </div>
+      </div>
+      <div class="spec-stage stack">
+        <div class="banner offline"><svg viewBox="0 0 24 24"><line x1="1" y1="1" x2="23" y2="23"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/><path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg><span>You're offline.</span></div>
+        <div class="banner fg"><svg viewBox="0 0 24 24"><path d="M4 16V10l3-5h9l4 5v6H4z"/><circle cx="7.5" cy="17.5" r="2"/><circle cx="16.5" cy="17.5" r="2"/></svg><span style="flex:1">Rajesh accepted your ride</span><span style="font:10px var(--mono)">&#8599;</span></div>
+        <div class="toastwrap"><svg width="15" height="15" viewBox="0 0 24 24" fill="#FF6847" stroke="#FF6847" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><b>Rating submitted</b></div>
+        <div class="phone-toast"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span>Passenger account ready to submit.</span></div>
+        <button class="action dark" id="triggerToastBtn" type="button" style="width:100%">TRIGGER LIVE TOAST</button>
+      </div>
+      <div class="code-drawer">
+        <div class="code-bar"><span>HTML</span><button class="copy-code-btn" type="button">COPY</button></div>
+        <pre>&lt;div class="banner offline"&gt;&lt;svg ...&gt;&lt;/svg&gt;&lt;span&gt;You're offline.&lt;/span&gt;&lt;/div&gt;
+&lt;div class="banner fg"&gt;&lt;svg ...&gt;&lt;/svg&gt;&lt;span&gt;Rajesh accepted your ride&lt;/span&gt;&lt;/div&gt;</pre>
+      </div>
+    </article>
+
+    <!-- Modal Dialogs -->
+    <article class="specimen span-2">
+      <div class="spec-head">
+        <div class="spec-meta">
+          <span class="spec-title">Modal Dialogs (Danger, Neutral &amp; Session Expired)</span>
+          <span class="spec-classes">.dimbg &middot; .dialog &middot; .d-icon</span>
+        </div>
+        <div class="spec-actions">
+          <span class="surface-tag dark">OVERLAY</span>
+          <button class="code-toggle" type="button">&lt;/&gt; CODE</button>
+        </div>
+      </div>
+      <div class="spec-stage pad-0">
+        <div class="dimbg" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px">
+          <div class="dialog">
+            <div class="d-icon danger"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+            <h3>Cancel this ride?</h3>
+            <p>Rajesh K. will be notified and this ride will end.</p>
+            <div class="row"><button class="outline" type="button">KEEP RIDE</button><button class="action danger" type="button">CANCEL RIDE</button></div>
+          </div>
+          <div class="dialog">
+            <div class="d-icon"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></div>
+            <h3>Log out?</h3>
+            <p>You can log back in any time with your phone number.</p>
+            <div class="row"><button class="outline" type="button">STAY LOGGED IN</button><button class="action dark" type="button">LOG OUT</button></div>
+          </div>
+          <div class="dialog">
+            <div class="d-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+            <h3>Session expired.</h3>
+            <p>Please log in again to continue.</p>
+            <div class="row"><button class="outline" type="button">CANCEL</button><button class="action dark" type="button">LOG IN</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="code-drawer">
+        <div class="code-bar"><span>HTML</span><button class="copy-code-btn" type="button">COPY</button></div>
+        <pre>&lt;div class="dimbg"&gt;
+  &lt;div class="dialog"&gt;
+    &lt;h3&gt;Cancel this ride?&lt;/h3&gt;
+    &lt;p&gt;Rajesh K. will be notified and this ride will end.&lt;/p&gt;
+    &lt;div class="row"&gt;&lt;button class="outline"&gt;KEEP RIDE&lt;/button&gt;&lt;button class="action danger"&gt;CANCEL RIDE&lt;/button&gt;&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</pre>
+      </div>
+    </article>
+
+    <!-- Full-Screen Message States -->
+    <article class="specimen span-2">
+      <div class="spec-head">
+        <div class="spec-meta">
+          <span class="spec-title">Full-Screen Message Blocks (Light &amp; Dark)</span>
+          <span class="spec-classes">.fullmsg &middot; .fullmsg.dark &middot; .fm-icon</span>
+        </div>
+        <div class="spec-actions">
+          <span class="surface-tag mixed">MIXED</span>
+          <button class="code-toggle" type="button">&lt;/&gt; CODE</button>
+        </div>
+      </div>
+      <div class="spec-stage pad-0" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
+        <div class="fullmsg">
+          <div class="fm-icon"><svg viewBox="0 0 24 24"><path d="M4 16V10l3-5h9l4 5v6H4z"/><circle cx="7.5" cy="17.5" r="2"/><circle cx="16.5" cy="17.5" r="2"/></svg></div>
+          <h3>No rides yet.</h3>
+          <p>Request your first ride and it'll show up here.</p>
+          <button class="action dark" type="button">REQUEST A RIDE</button>
+        </div>
+        <div class="fullmsg dark">
+          <div class="fm-icon"><svg viewBox="0 0 24 24"><path d="M5 22h14M5 2h14M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/></svg></div>
+          <h3>Under review.</h3>
+          <p>Your application is being reviewed. Check back here to see when it's approved.</p>
+          <button class="outline light" type="button">CHECK STATUS</button>
+        </div>
+      </div>
+      <div class="code-drawer">
+        <div class="code-bar"><span>HTML</span><button class="copy-code-btn" type="button">COPY</button></div>
+        <pre>&lt;div class="fullmsg dark"&gt;
+  &lt;div class="fm-icon"&gt;&lt;svg ...&gt;&lt;/svg&gt;&lt;/div&gt;
+  &lt;h3&gt;Under review.&lt;/h3&gt;
+  &lt;p&gt;Your application is being reviewed.&lt;/p&gt;
+  &lt;button class="outline light"&gt;CHECK STATUS&lt;/button&gt;
+&lt;/div&gt;</pre>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<p class="footer">exit &mdash; DESIGN SYSTEM &amp; COMPONENT KIT. Extracted verbatim from exit Passenger &amp; Driver apps + System States.</p>
+</main>
+
+<!-- GLOBAL LIVE TOAST -->
+<div id="kitToast" role="status" aria-live="polite">
+  <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+  <span id="kitToastMsg">Copied to clipboard</span>
+</div>
+
+<script>
+(function() {
+  /* 1. Toast & Clipboard Helper (iframe-safe) */
+  const toastEl = document.getElementById('kitToast');
+  const toastMsg = document.getElementById('kitToastMsg');
+  let toastTimer;
+
+  function showKitToast(msg) {
+    toastMsg.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+  }
+
+  function copyText(text, label) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      showKitToast(label || 'Copied to clipboard');
+    } catch (e) {
+      showKitToast('Copy failed');
+    }
+    document.body.removeChild(ta);
+  }
+
+  /* 2. Category Filter Pills */
+  const filterBtns = document.querySelectorAll('#filterGroup .f-btn');
+  const sections = document.querySelectorAll('.section-block');
+  filterBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      filterBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const mode = btn.dataset.filter;
+      sections.forEach(sec => {
+        sec.classList.toggle('hidden', mode !== 'all' && sec.dataset.cat !== mode);
+      });
+    });
+  });
+
+  /* 3. Role Accent Switcher (Passenger Acid vs Driver Orange) */
+  const kitRoot = document.getElementById('kitRoot');
+  const roleBtns = document.querySelectorAll('#roleSwitcher .role-btn');
+  roleBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      roleBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const isDriver = btn.dataset.role === 'driver';
+      kitRoot.classList.toggle('driver-mode', isDriver);
+      document.body.classList.toggle('driver-mode', isDriver);
+      document.getElementById('roleValAccent').textContent = isDriver ? 'var(--orange) #FF6847' : 'var(--acid) #D7F36A';
+      document.getElementById('roleValOn').textContent = isDriver ? '#15221D' : 'var(--night) #071D19';
+      document.getElementById('roleValTop').textContent = isDriver ? 'var(--orange)' : 'var(--acid)';
+      document.getElementById('roleValBot').textContent = isDriver ? 'var(--acid)' : 'var(--orange)';
+      showKitToast(isDriver ? 'Switched to Driver Mode (Orange)' : 'Switched to Passenger Mode (Acid)');
+    });
+  });
+
+  /* 4. Copyable Color Swatches */
+  document.querySelectorAll('.swatch').forEach(sw => {
+    sw.addEventListener('click', () => {
+      copyText(sw.dataset.copy, `Copied ${sw.dataset.copy}`);
+    });
+  });
+
+  /* 5. Inline Code Drawers & Copy Code */
+  document.querySelectorAll('.specimen').forEach(card => {
+    const toggle = card.querySelector('.code-toggle');
+    const drawer = card.querySelector('.code-drawer');
+    const copyBtn = card.querySelector('.copy-code-btn');
+    if (toggle && drawer) {
+      toggle.addEventListener('click', () => {
+        const open = drawer.classList.toggle('open');
+        toggle.classList.toggle('open', open);
+      });
+    }
+    if (copyBtn && drawer) {
+      copyBtn.addEventListener('click', () => {
+        const code = drawer.querySelector('pre').textContent;
+        copyText(code, 'Code snippet copied');
+      });
+    }
+  });
+
+  /* 6. Interactive Controls (Chips, Toggle, Segmented, Sex, Stars, Heart, Nav) */
+  document.querySelectorAll('#kitChips .outline').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#kitChips .outline').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+
+  let online = true;
+  document.getElementById('kitToggle').addEventListener('click', () => {
+    online = !online;
+    document.getElementById('kitToggleSwitch').classList.toggle('on', online);
+    document.getElementById('kitToggleTitle').textContent = online ? "You're online" : "Go online";
+    document.getElementById('kitToggleSub').textContent = online ? "Receiving ride requests" : "Join the queue to receive rides";
+  });
+
+  document.querySelectorAll('#kitSeg .seg-opt').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#kitSeg .seg-opt').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+
+  document.querySelectorAll('#kitSexChips .chip-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#kitSexChips .chip-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+
+  const starBtns = document.querySelectorAll('#kitStars .star-btn');
+  starBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const val = Number(btn.dataset.val);
+      starBtns.forEach(s => s.classList.toggle('on', Number(s.dataset.val) <= val));
+    });
+  });
+
+  document.querySelectorAll('.save-toggle').forEach(btn => {
+    btn.addEventListener('click', () => btn.classList.toggle('saved'));
+  });
+
+  document.querySelectorAll('.interactive-nav').forEach(nav => {
+    const btns = nav.querySelectorAll('button');
+    btns.forEach(b => {
+      b.addEventListener('click', () => {
+        btns.forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+      });
+    });
+  });
+
+  /* 7. Password Toggle, 4-Step Progress, Upload Slots, OTP & Wait Timer */
+  const SVG_EYE = '<svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const SVG_EYE_OFF = '<svg viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+  const SVG_CHECK = '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>';
+  const SVG_UPLOAD = '<svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>';
+  const SVG_CAMERA = '<svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
+
+  document.querySelectorAll('.pwd-toggle').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const inp = document.getElementById(btn.dataset.target);
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      btn.innerHTML = show ? SVG_EYE_OFF : SVG_EYE;
+    });
+  });
+
+  let curStep = 2;
+  const stepSpans = document.querySelectorAll('#kitSteps span');
+  function renderSteps() {
+    stepSpans.forEach((sp, i) => {
+      sp.className = i + 1 < curStep ? 'done' : (i + 1 === curStep ? 'active' : '');
+    });
+    document.getElementById('kitStepLabel').textContent = `STEP 0${curStep} OF 04`;
+  }
+  document.getElementById('stepPrev').addEventListener('click', () => { if (curStep > 1) { curStep--; renderSteps(); } });
+  document.getElementById('stepNext').addEventListener('click', () => { if (curStep < 4) { curStep++; renderSteps(); } });
+
+  let photoUp = false;
+  document.getElementById('kitPhotoSlot').addEventListener('click', () => {
+    photoUp = !photoUp;
+    document.getElementById('kitPhotoSlot').classList.toggle('uploaded', photoUp);
+    document.getElementById('kitPhotoTitle').textContent = photoUp ? 'profile_anjali.jpg' : 'Select profile photo';
+    document.getElementById('kitPhotoSub').innerHTML = photoUp ? 'UPLOADED &middot; &#10003;' : 'OPTIONAL &middot; TAP TO TOGGLE';
+    document.getElementById('kitPhotoIcon').innerHTML = photoUp ? SVG_CHECK : SVG_CAMERA;
+    document.getElementById('kitAvatarPrev').innerHTML = photoUp ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>' : 'A';
+  });
+
+  document.querySelectorAll('.doc-card').forEach(card => {
+    card.addEventListener('click', () => {
+      const up = card.classList.toggle('uploaded');
+      card.querySelector('small').innerHTML = up ? card.dataset.done : card.dataset.empty;
+      card.querySelector('.upload-icon').innerHTML = up ? SVG_CHECK : SVG_UPLOAD;
+    });
+  });
+
+  const otpBoxes = Array.from(document.querySelectorAll('#kitOtp .otp-box'));
+  otpBoxes.forEach((inp, i) => {
+    inp.addEventListener('input', () => {
+      inp.value = inp.value.replace(/\D/g, '').slice(-1);
+      inp.classList.toggle('filled', Boolean(inp.value));
+      if (inp.value && i < otpBoxes.length - 1) otpBoxes[i + 1].focus();
+    });
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'Backspace' && !inp.value && i > 0) {
+        otpBoxes[i - 1].focus();
+        otpBoxes[i - 1].value = '';
+        otpBoxes[i - 1].classList.remove('filled');
+      }
+    });
+  });
+
+  let sec = 24;
+  const waitEl = document.getElementById('kitWaitTimer');
+  setInterval(() => {
+    sec = (sec + 1) % 3600;
+    waitEl.textContent = `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+  }, 1000);
+
+  document.getElementById('triggerToastBtn').addEventListener('click', () => {
+    showKitToast('Rating submitted · Live exit toast');
+  });
+})();
+</script>
+</body>
+</html>

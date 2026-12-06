@@ -1,0 +1,2365 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>exit — Refined Final Screens (50)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ==========================================================================
+   1. UNIFIED EXIT DESIGN TOKENS
+   ========================================================================== */
+:root{
+  --night:#071D19;
+  --pine:#0D3028;
+  --pine-surface:#123B30;
+  --chalk:#F7F9F8;
+  --soft:#EAF0ED;
+  --white:#FFFFFF;
+  --acid:#D7F36A;
+  --orange:#FF6847;
+  --sky:#A8D8E8;
+  --ink:#10231F;
+  --muted:#78847C;
+  --line:#DCE3DF;
+  --danger:#D8392A;
+  --success:#4C9A6C;
+  --amber-bg:#F5E8C8;
+  --amber-text:#6B4D0E;
+  --mono:'DM Mono',monospace;
+  --sans:'DM Sans',sans-serif;
+  --display:'Space Grotesk',sans-serif;
+
+  /* Default Role Accent = Passenger (Acid) */
+  --role-accent:var(--acid);
+  --role-on-accent:var(--night);
+  --rail-top:var(--acid);
+  --rail-bot:var(--orange);
+}
+.driver-mode{
+  --role-accent:var(--orange);
+  --role-on-accent:#15221D;
+  --rail-top:var(--orange);
+  --rail-bot:var(--acid);
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#EEF2F0;color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.tnum{font-variant-numeric:tabular-nums}
+
+/* ==========================================================================
+   2. STICKY TOP FILTER BAR
+   ========================================================================== */
+.topbar{
+  position:sticky;top:0;z-index:100;
+  background:var(--night);color:var(--chalk);
+  border-bottom:1px solid #163b32;
+  padding:12px 28px;
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;
+}
+.top-left{display:flex;flex-direction:column;gap:3px}
+.top-brand{font:700 15px var(--display);letter-spacing:-.04em;color:var(--white);display:flex;align-items:center;gap:6px}
+.top-brand span{color:var(--orange)}
+.top-summary{font:10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#a6b9ad}
+.top-summary b{color:var(--acid);font-weight:500}
+.top-summary .ed{color:var(--orange)}
+
+.filter-group{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.f-btn{
+  border:1px solid #2c4e44;background:transparent;color:#cfe0d6;
+  padding:7px 11px;font:10px var(--mono);letter-spacing:.06em;text-transform:uppercase;
+  border-radius:2px;transition:all .12s ease;
+}
+.f-btn:hover{border-color:var(--acid);color:var(--white)}
+.f-btn.active{background:var(--acid);color:var(--night);border-color:var(--acid);font-weight:700}
+.f-btn.ref-btn.active{background:var(--orange);color:#111f1b;border-color:var(--orange);font-weight:700}
+
+/* ==========================================================================
+   3. BOARD LAYOUT & UNIFORM UNIT HEADERS
+   ========================================================================== */
+.shell{max-width:1540px;margin:auto;padding:22px 34px 90px}
+.section-block{margin-top:46px}
+.section-block:first-of-type{margin-top:14px}
+.section-header{
+  margin:0 0 20px;padding-bottom:10px;border-bottom:2px solid var(--night);
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:10px;
+}
+.section-header h2{font:700 24px/1 var(--display);letter-spacing:-.045em;margin:0;color:var(--night)}
+.section-header span{font:10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#53635a}
+.board{display:grid;grid-template-columns:repeat(3,minmax(260px,1fr));gap:36px 28px;align-items:start}
+
+.unit{min-width:0}
+.unit.hidden{display:none !important}
+.unithead{
+  display:flex;flex-direction:column;gap:4px;
+  margin:0 0 11px;padding:0 4px;
+}
+.unithead-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.unithead-left{display:flex;align-items:center;gap:7px;min-width:0}
+.unithead-left b{
+  color:#0b2b23;font:700 13px var(--display);letter-spacing:.01em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.api-tag{
+  font:9.5px var(--mono);color:#5d6f66;letter-spacing:.02em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.src-badge{
+  font:700 8.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;
+  padding:3px 6px;border-radius:2px;flex:none;
+}
+.src-badge.b-passenger{background:#DCEAE2;color:#071D19}
+.src-badge.b-driver{background:#FFE2DA;color:#8A2A15}
+.src-badge.b-states{background:#DFEAEE;color:#1B3B46}
+
+.status-pill{
+  font:700 8.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;
+  padding:3px 7px;border-radius:2px;flex:none;
+}
+.status-pill.final{background:#E3F2C4;color:#274B12;border:1px solid #C5DF8B}
+.status-pill.refined{background:#FF6847;color:#111F1B}
+.status-pill.new{background:#071D19;color:#D7F36A}
+
+.empty-msg{
+  display:none;text-align:center;padding:56px 20px;margin:30px 0;
+  font:12px var(--mono);color:#53635a;background:#F8FAF9;border:1px dashed var(--line);
+}
+
+/* ==========================================================================
+   4. PHONE FRAMES & EDGE-TO-EDGE STATUS BARS
+   ========================================================================== */
+.phone{
+  width:min(100%,350px);height:730px;margin:auto;background:var(--chalk);
+  border:7px solid #101916;border-radius:36px;overflow:hidden;position:relative;
+  box-shadow:0 25px 60px #14251e30;
+}
+.phone:before{
+  content:"";position:absolute;z-index:25;top:7px;left:50%;transform:translateX(-50%);
+  height:16px;width:82px;background:#101916;border-radius:12px;
+}
+.state-phone{
+  width:min(100%,340px);height:620px;margin:auto;background:var(--chalk);
+  border:7px solid #101916;border-radius:32px;overflow:hidden;position:relative;
+  box-shadow:0 22px 50px #14251e2a;
+}
+.state-phone:before{
+  content:"";position:absolute;z-index:25;top:7px;left:50%;transform:translateX(-50%);
+  height:14px;width:70px;background:#101916;border-radius:10px;
+}
+.miniframe{
+  width:min(100%,340px);height:240px;margin:auto;background:var(--chalk);
+  border:5px solid #101916;border-radius:22px;overflow:hidden;position:relative;
+  box-shadow:0 18px 40px #14251e26;
+}
+
+.status{
+  height:30px;display:flex;justify-content:space-between;align-items:center;
+  padding:8px 18px 0;font:10px var(--mono);position:relative;z-index:10;
+}
+.status.dark{background:var(--night);color:var(--white)}
+.status.sky{background:var(--sky);color:var(--night)}
+.status.orange{background:var(--orange);color:var(--night)}
+.status.chalk{background:var(--chalk);color:var(--ink)}
+.status.overlay{position:absolute;left:0;right:0;top:0;background:transparent;color:var(--white)}
+.status.overlay-dark{position:absolute;left:0;right:0;top:0;background:transparent;color:var(--ink)}
+.st-icons{display:flex;align-items:center;gap:5px}
+.st-icons svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2}
+
+.view{height:calc(100% - 30px);position:relative;overflow:hidden}
+.view.full{height:100%}
+.scroll{height:100%;overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column}
+.scroll::-webkit-scrollbar{display:none}
+.scroll.has-nav{padding-bottom:84px}
+
+/* ==========================================================================
+   5. UNIFIED TYPOGRAPHY, BUTTONS & NAVIGATION
+   ========================================================================== */
+.kicker{font:10px var(--mono);letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}
+.kicker.role{color:var(--role-accent)}
+.kicker.acid{color:var(--acid)}
+.kicker.orange{color:var(--orange)}
+.kicker.dark{color:#2c4a46}
+
+.action{
+  min-height:48px;border:0;background:var(--orange);color:#111f1b;
+  padding:13px 16px;font:700 11px var(--mono);letter-spacing:.07em;text-transform:uppercase;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:0;
+  transition:opacity .12s ease;
+}
+.action.dark{background:var(--night);color:var(--chalk)}
+.action.acid{background:var(--acid);color:var(--night)}
+.action.danger{background:var(--danger);color:#FBEAE6}
+.action.pine-btn{background:var(--pine-surface);color:var(--chalk);border:1.5px solid #5c766c}
+.action:disabled{background:#D1D9D4;color:#7e8c84;cursor:not-allowed}
+
+.outline{
+  min-height:46px;background:transparent;border:1.5px solid #98a39a;color:var(--night);
+  padding:11px 14px;font:700 10px var(--mono);letter-spacing:.06em;text-transform:uppercase;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:0;
+}
+.outline.light{border-color:#5c766c;color:var(--chalk)}
+.outline.active{background:var(--night);color:var(--chalk);border-color:var(--night)}
+.outline.sm{min-height:36px;padding:7px 11px;font-size:9.5px}
+
+.btnrow{display:flex;gap:10px}
+.btnrow .outline{flex:.9}
+.btnrow .action{flex:1.6}
+
+.back-btn{
+  border:0;background:transparent;color:inherit;padding:4px 4px 4px 0;margin:0 0 10px;
+  display:inline-flex;align-items:center;opacity:.9;
+}
+.back-btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* Unified Bottom Nav */
+.nav{
+  position:absolute;z-index:15;bottom:0;left:0;right:0;height:70px;
+  background:#F8FAF9F2;backdrop-filter:blur(12px);border-top:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-around;
+}
+.nav button{
+  border:0;background:none;color:#79847b;font:8.5px var(--mono);letter-spacing:.05em;
+  display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 4px;min-width:48px;
+}
+.nav button svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
+.nav button.active{color:var(--night);font-weight:700}
+.nav button.active svg{color:var(--orange)}
+
+/* ==========================================================================
+   6. AUTH & REGISTRATION COMPONENTS
+   ========================================================================== */
+.splashhero{height:100%;position:relative;overflow:hidden;background:var(--night)}
+.splashhero img{width:100%;height:100%;object-fit:cover;filter:saturate(.72)}
+.splashhero:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#071d19f5 12%,#071d1975 55%,#071d1930 100%)}
+.splashcopy{position:absolute;z-index:3;left:20px;right:20px;bottom:28px;color:var(--white)}
+.splashcopy h1{font:700 54px/.86 var(--display);letter-spacing:-.08em;margin:10px 0 8px}
+.splashcopy p{font-size:11.5px;color:#dfe7e1;max-width:260px;line-height:1.6;margin:0 0 20px}
+.splashcopy .action,.splashcopy .outline{width:100%;margin-bottom:9px}
+
+.authhead{background:var(--night);color:var(--chalk);padding:14px 18px 24px;flex:none}
+.authhead h2{font:700 36px/.9 var(--display);letter-spacing:-.07em;margin:10px 0 0;color:var(--white)}
+.authform{padding:20px 18px 26px;flex:1;display:flex;flex-direction:column}
+
+.stepdots{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 20px}
+.stepdots span{height:4px;background:var(--line)}
+.stepdots span.done{background:var(--night)}
+.stepdots span.active{background:var(--orange)}
+
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field{margin:0 0 18px}
+.field label{font:9.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:6px}
+.field label .req{color:var(--orange)}
+.input-wrap{position:relative;display:flex;align-items:center;border-bottom:1.5px solid var(--line);transition:border-color .15s ease}
+.input-wrap:focus-within{border-bottom-color:var(--night)}
+.driver-mode .input-wrap:focus-within{border-bottom-color:var(--orange)}
+.input-wrap input,.input-wrap select{
+  width:100%;border:0;background:transparent;padding:7px 2px 8px;
+  font:500 16px var(--display);color:var(--ink);outline:none;appearance:none;-webkit-appearance:none;
+}
+.input-wrap input::placeholder,.input-wrap select.is-placeholder{color:#a7b0aa;font-weight:400}
+.input-wrap select:disabled{color:#b7c0ba;cursor:not-allowed}
+.icon-btn{border:0;background:transparent;color:var(--muted);padding:4px 2px 4px 8px;display:grid;place-items:center;flex:none}
+.icon-btn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.select-chev{position:absolute;right:2px;pointer-events:none;color:var(--muted);display:grid;place-items:center}
+.select-chev svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}
+
+.sec-divider{display:flex;align-items:center;gap:10px;margin:2px 0 14px;font:9px var(--mono);letter-spacing:.11em;text-transform:uppercase;color:var(--muted)}
+.sec-divider:after{content:"";flex:1;height:1px;background:var(--line)}
+
+.chip-group{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:2px}
+.chip-btn{height:36px;border:1.5px solid var(--line);background:var(--white);color:var(--ink);font:700 11px var(--mono);border-radius:1px}
+.chip-btn.active{background:var(--night);color:var(--chalk);border-color:var(--night)}
+
+.upload-slot{
+  width:100%;border:1.5px dashed #98a89f;background:var(--white);padding:12px 13px;
+  display:flex;align-items:center;gap:12px;text-align:left;border-radius:1px;margin-bottom:12px;transition:all .15s ease;
+}
+.upload-slot.uploaded{border-color:var(--success);background:#F2F8F4}
+.avatar-preview{
+  width:38px;height:38px;border-radius:50%;background:var(--night);color:var(--acid);
+  display:grid;place-items:center;font:700 14px var(--display);flex:none;
+}
+.upload-slot.uploaded .avatar-preview{background:var(--success);color:var(--white)}
+.upload-info{flex:1;min-width:0}
+.upload-info strong{display:block;font:600 13px var(--display);color:var(--night);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.upload-info small{display:block;font:9px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+.upload-slot.uploaded .upload-info small{color:var(--success);font-weight:500}
+.upload-icon{width:30px;height:30px;border:1px solid var(--line);background:var(--chalk);color:var(--night);display:grid;place-items:center;flex:none}
+.upload-slot.uploaded .upload-icon{border-color:var(--success);background:var(--success);color:var(--white)}
+.upload-icon svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2}
+
+.seg-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.seg-opt{border:1.5px solid var(--line);background:var(--white);padding:13px 12px;text-align:left;border-radius:1px}
+.seg-opt .seg-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.seg-opt strong{font:700 12.5px var(--display);color:var(--night)}
+.seg-opt .seg-dot{width:8px;height:8px;border-radius:50%;border:1.5px solid #b5c0ba}
+.seg-opt small{display:block;font:8.5px var(--mono);letter-spacing:.06em;color:var(--muted)}
+.seg-opt.active{background:var(--night);border-color:var(--night)}
+.seg-opt.active strong{color:var(--white)}
+.seg-opt.active small{color:#a6b9ad}
+.seg-opt.active .seg-dot{border-color:var(--orange);background:var(--orange)}
+
+.helper-note{font:9px/1.55 var(--mono);letter-spacing:.04em;color:var(--muted);margin:2px 0 16px}
+.authswitch{text-align:center;font:10.5px var(--mono);color:#67756b;margin-top:16px}
+.authswitch b{color:var(--orange);font-weight:600}
+
+.phone-toast{
+  position:absolute;left:14px;right:14px;bottom:16px;z-index:30;
+  background:var(--night);color:var(--white);padding:12px 14px;display:flex;align-items:center;gap:9px;
+  font:11px var(--sans);border-left:3px solid var(--role-accent);box-shadow:0 12px 26px #071d1945;
+  opacity:0;transform:translateY(10px);pointer-events:none;transition:all .18s ease;
+}
+.phone-toast.show{opacity:1;transform:translateY(0)}
+.phone-toast svg{width:15px;height:15px;stroke:var(--role-accent);fill:none;stroke-width:2.5;flex:none}
+
+/* ==========================================================================
+   7. DISCOVER, PLACES & RATINGS
+   ========================================================================== */
+.explorehead{padding:18px 18px 14px;background:var(--night);color:var(--chalk)}
+.explorehead h2{font:700 38px/.9 var(--display);letter-spacing:-.07em;margin:10px 0 16px;max-width:250px;color:var(--white)}
+.searchbar{background:#F8FAF9;color:#142820;padding:12px 14px;display:flex;gap:10px;align-items:center;font-size:12px}
+.searchbar svg{width:16px;height:16px;stroke:var(--orange);fill:none;stroke-width:2;flex:none}
+.categorylist{padding:4px 18px 0}
+.cat{display:flex;align-items:center;border-bottom:1px solid var(--line);padding:14px 0;gap:12px}
+.cat .num{font:11px var(--mono);color:var(--orange);width:22px}
+.cat strong{font:600 20px var(--display);letter-spacing:-.04em;flex:1;color:var(--night)}
+.cat small{font:9px var(--mono);color:var(--muted)}
+.cat svg{width:16px;height:16px;stroke:#6f7d73;fill:none;stroke-width:2}
+
+.nearby-card{margin:16px 18px;background:var(--sky);padding:15px;display:flex;align-items:center;gap:14px}
+.nearby-card b{font:700 21px/.95 var(--display);letter-spacing:-.05em;display:block;color:var(--night)}
+.nearby-card p{font-size:10px;line-height:1.45;color:#2c4a46;margin:6px 0 0}
+.ridefab{
+  width:62px;height:62px;border-radius:50%;border:0;flex:none;
+  background:linear-gradient(180deg,#ff8c6f 0%,var(--orange) 60%);color:var(--night);
+  display:grid;place-items:center;box-shadow:0 4px 0 #b8401f,0 10px 18px #7a2a1235;
+}
+.ridefab svg{width:24px;height:24px;stroke:var(--night);fill:none;stroke-width:2.3}
+
+.servicehead{background:var(--orange);padding:10px 18px 18px;color:var(--night)}
+.servicehead .kicker{color:#522d22}
+.servicehead h2{font:700 36px/.9 var(--display);letter-spacing:-.07em;margin:8px 0 6px}
+.servicehead p{font-size:10.5px;max-width:240px;line-height:1.45;margin:0;color:#4f3028}
+.chiprow{padding:14px 16px 2px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.chiprow::-webkit-scrollbar{display:none}
+.chiprow .outline{flex:none}
+.listing{padding:10px 16px 0}
+.listingrow{display:grid;grid-template-columns:94px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
+.listingrow img{width:94px;height:90px;object-fit:cover;filter:saturate(.78);background:#DCE8E3}
+.listingrow small{font:9px var(--mono);color:var(--orange);text-transform:uppercase;letter-spacing:.06em}
+.listingrow h3{font:600 18px/.98 var(--display);letter-spacing:-.04em;margin:5px 0 6px;color:var(--night)}
+.listingrow .meta-line{font:10px var(--mono);color:#46554d;display:flex;align-items:center;gap:6px}
+.badge-new{background:var(--acid);color:var(--night);padding:2px 5px;font:700 8px var(--mono);letter-spacing:.06em}
+
+.detailhero{height:260px;position:relative;background:#285343;flex:none}
+.detailhero img{width:100%;height:100%;object-fit:cover;filter:saturate(.76)}
+.detailhero:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#071d19e8 6%,transparent 70%)}
+.hero-actions{position:absolute;z-index:5;top:36px;left:14px;right:14px;display:flex;justify-content:space-between}
+.hero-circle{
+  width:38px;height:38px;border-radius:50%;border:0;background:#071d19b8;backdrop-filter:blur(6px);
+  color:var(--white);display:grid;place-items:center;
+}
+.hero-circle svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
+.hero-circle.saved svg{fill:var(--orange);stroke:var(--orange)}
+.hero-copy{position:absolute;z-index:3;bottom:16px;left:16px;right:16px}
+.hero-pill{display:inline-block;background:var(--acid);color:var(--night);padding:4px 7px;font:700 8.5px var(--mono);letter-spacing:.09em;margin-bottom:8px}
+.hero-copy h2{color:var(--white);font:700 34px/.88 var(--display);letter-spacing:-.06em;margin:0}
+
+.detailtext{padding:16px 18px}
+.detailtext p{font-size:12px;line-height:1.65;color:#526158;margin:8px 0 14px}
+.action-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}
+.action-tile{
+  border:1px solid var(--line);background:var(--white);padding:11px 12px;
+  display:flex;align-items:center;gap:9px;text-align:left;
+}
+.action-tile svg{width:16px;height:16px;stroke:var(--orange);fill:none;stroke-width:2;flex:none}
+.action-tile b{display:block;font:600 12.5px var(--display);color:var(--night)}
+.action-tile small{display:block;font:8.5px var(--mono);color:var(--muted)}
+.ratesummary{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.ratesummary .score{font:700 26px var(--display);color:var(--night)}
+.ratesummary .rate-link{font:700 9.5px var(--mono);color:var(--orange);letter-spacing:.06em}
+.review-preview{background:var(--white);border:1px solid var(--line);padding:11px 12px;margin:0 0 14px}
+.review-preview-top{display:flex;justify-content:space-between;align-items:center;font:9.5px var(--mono);color:var(--muted);margin-bottom:5px}
+.review-preview-top strong{color:var(--night);font:600 12px var(--display)}
+.review-preview p{margin:0;font-size:11px;line-height:1.5;color:#4d5c54}
+
+.star-row{display:flex;gap:8px;justify-content:center;margin:8px 0 16px}
+.star-btn{border:0;background:none;padding:3px;color:#d2dbd5}
+.star-btn.on{color:var(--orange)}
+.star-btn svg{width:28px;height:28px;fill:currentColor}
+.review-area{
+  width:100%;border:1px solid var(--line);background:var(--white);padding:11px 12px;
+  font:11.5px var(--sans);color:var(--ink);min-height:66px;resize:none;outline:none;margin-bottom:14px;
+}
+
+/* ==========================================================================
+   8. RIDE & DISPATCH BLOCKS (UNIFIED FOR PASSENGER + DRIVER)
+   ========================================================================== */
+.ridepage{background:var(--night);color:var(--chalk);min-height:100%;padding:18px 17px 26px;flex:1;display:flex;flex-direction:column}
+.ridepage h2{font:700 36px/.88 var(--display);letter-spacing:-.075em;margin:10px 0 16px;color:var(--white)}
+.ridepage h2 em{font-style:normal;color:var(--role-accent)}
+
+.tripline{border-left:1px solid #668075;margin:0 0 14px 8px;padding:0 0 0 17px;position:relative}
+.tripline:before,.tripline:after{content:"";position:absolute;left:-5px;width:9px;height:9px;border:2px solid var(--rail-top);background:var(--night);border-radius:50%}
+.tripline:before{top:7px}
+.tripline:after{bottom:7px;border-color:var(--rail-bot)}
+.tripfield{padding:8px 0 11px;border-bottom:1px solid #315148}
+.tripfield:last-child{border-bottom:0;padding-bottom:6px}
+.tripfield small{font:9px var(--mono);color:#91a49a;display:block;margin-bottom:4px;text-transform:uppercase}
+.tripfield b{font:500 14px var(--display);color:var(--white)}
+
+.standbox{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--pine-surface);padding:13px;margin:12px 0}
+.standbox strong{font:600 13.5px var(--display);color:var(--white);display:block}
+.standbox small{font:9px var(--mono);color:#a6b9ad;display:block;margin-top:2px}
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--acid);flex:none;box-shadow:0 0 0 4px rgba(215,243,106,.22)}
+
+.fare-strip{
+  border-top:1px solid #24463c;padding:10px 2px 0;margin-top:4px;
+  display:flex;justify-content:space-between;font:9.5px var(--mono);color:#9ab0a4;
+}
+
+.mapbox{height:150px;background:var(--pine-surface);margin:0 0 12px;display:grid;place-items:center;position:relative;overflow:hidden}
+.mapbox.tall{height:190px}
+.mapbox svg{width:100%;height:100%}
+.map-legend{
+  position:absolute;bottom:7px;left:8px;right:8px;display:flex;justify-content:space-between;
+  font:8.5px var(--mono);color:#cfe0d6;background:#071d19b5;padding:4px 8px;
+}
+
+.pair{display:flex;gap:10px;margin:0 0 14px}
+.pair div{flex:1;background:var(--pine-surface);padding:12px 13px}
+.pair b{font:700 28px/.9 var(--display);color:var(--acid);display:block}
+.pair div+div b{color:var(--white)}
+.pair small{font:9px var(--mono);color:#a6b9ad;text-transform:uppercase;display:block;margin-top:6px}
+
+.drivercard{display:flex;gap:12px;align-items:center;background:var(--pine-surface);padding:14px;margin:12px 0}
+.drivercard .avatar{
+  width:46px;height:46px;border-radius:50%;background:var(--role-accent);color:var(--role-on-accent);
+  display:grid;place-items:center;font:700 17px var(--display);flex:none;
+}
+.drivercard .info{flex:1;min-width:0}
+.drivercard strong{font:600 15.5px var(--display);color:var(--white);display:block}
+.drivercard small{font:9px var(--mono);color:#a6b9ad}
+.drivercard .rating{font:10px var(--mono);color:var(--acid);white-space:nowrap}
+.drivercard.light{background:var(--white);border:1px solid var(--line);margin:0 0 14px}
+.drivercard.light .avatar{background:var(--night);color:var(--acid)}
+.drivercard.light strong{color:var(--night)}
+.drivercard.light small{color:var(--muted)}
+.drivercard.light .rating{color:#b3822a}
+.call-circle{
+  width:38px;height:38px;border-radius:50%;border:1px solid #5c766c;background:var(--night);
+  color:var(--acid);display:grid;place-items:center;flex:none;
+}
+.call-circle svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}
+
+.ticket{margin:12px 0 0;border:1.5px dashed #718a7d;padding:13px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ticket b{font:600 13px var(--display);color:var(--white);display:block}
+.ticket small{display:block;font:8.5px var(--mono);color:#a5b8ad;margin-top:3px}
+.ticket .code{font:700 28px var(--display);letter-spacing:.22em;color:var(--acid)}
+
+.waitpanel{margin:14px -17px 0;background:var(--pine-surface);padding:22px 17px;text-align:center}
+.waitpanel .pulse{
+  width:54px;height:54px;border-radius:50%;border:2px solid var(--acid);margin:0 auto 12px;
+  display:grid;place-items:center;color:var(--acid);
+}
+.waitpanel .pulse svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2}
+.waitpanel h3{font:700 23px/.95 var(--display);color:var(--white);margin:0 0 6px}
+.waitpanel p{font-size:10.5px;line-height:1.55;color:#a6b9ad;max-width:230px;margin:0 auto 10px}
+.timer-pill{display:inline-block;background:var(--night);color:var(--acid);padding:4px 11px;font:700 14px var(--mono);letter-spacing:.08em}
+
+.countdownbar{height:5px;background:#315148;margin:0 0 12px;overflow:hidden}
+.countdownbar .fill{height:100%;background:var(--orange);width:60%}
+.urgent-pill{background:var(--orange);color:#111f1b;padding:3px 8px;font:700 10px var(--mono);letter-spacing:.06em}
+
+.otprow{display:flex;gap:9px;justify-content:center;padding:12px 0 4px}
+.otp-box{
+  width:42px;height:50px;border:1.5px solid #315148;background:transparent;color:var(--white);
+  text-align:center;font:700 19px var(--display);outline:none;border-radius:0;caret-color:var(--orange);
+}
+.otp-box:focus,.otp-box.on{border-color:var(--orange)}
+.otp-box.filled{border-color:#789488}
+.helplink{text-align:center;font:10px var(--mono);color:#91a49a;margin-top:14px;text-decoration:underline}
+.helplink.red{color:#ff9b8c}
+
+/* Map Destination Picker (P9) */
+.mapview{position:absolute;inset:0;background:var(--soft);overflow:hidden}
+.mapview>svg{width:100%;height:100%;position:absolute;inset:0}
+.map-float-top{position:absolute;z-index:6;top:36px;left:12px;right:12px;background:var(--white);box-shadow:0 8px 24px #0a1f1a28}
+.map-search-row{display:flex;align-items:center;gap:8px;padding:10px 12px}
+.map-search-row input{border:0;outline:none;flex:1;font:500 13px var(--sans);color:var(--night);min-width:0}
+.map-sug{padding:9px 12px;border-top:1px solid #E5ECE8}
+.map-sug b{font:700 12.5px var(--display);color:var(--night);display:block}
+.map-sug small{font:8.5px var(--mono);color:var(--muted);letter-spacing:.05em}
+.centerpin{position:absolute;z-index:4;left:50%;top:54%;transform:translate(-50%,-100%);width:30px;height:30px}
+.gps-btn{
+  position:absolute;z-index:5;right:14px;bottom:192px;width:40px;height:40px;border-radius:50%;
+  border:1px solid var(--line);background:var(--white);color:var(--night);display:grid;place-items:center;
+  box-shadow:0 4px 12px #071d1924;
+}
+.gps-btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
+.mapconfirm{
+  position:absolute;z-index:5;bottom:0;left:0;right:0;background:var(--chalk);
+  padding:20px 17px 22px;clip-path:polygon(0 7%,100% 0,100% 100%,0 100%);
+}
+
+/* ==========================================================================
+   9. HEADERS, HISTORY, PROFILE & DRIVER HOME
+   ========================================================================== */
+.completehead{background:var(--sky);padding:16px 18px 24px;text-align:center}
+.completehead .kicker{color:#2c4a46}
+.completehead .fare{font:700 52px/.9 var(--display);color:var(--night);margin:8px 0}
+.completehead p{font:9.5px var(--mono);color:#3d5551;margin:0;letter-spacing:.04em}
+.statsrow{display:flex;gap:10px;margin:0 0 16px}
+.statsrow div{flex:1;background:var(--white);border:1px solid var(--line);padding:12px;text-align:center}
+.statsrow b{font:700 19px var(--display);display:block;color:var(--night)}
+.statsrow small{font:8.5px var(--mono);color:var(--muted);text-transform:uppercase}
+
+.listhead{padding:14px 18px 10px}
+.listhead h2{font:700 34px/.92 var(--display);letter-spacing:-.06em;margin:8px 0 0;color:var(--night)}
+.ridecard{display:flex;justify-content:space-between;align-items:flex-start;padding:14px 18px;border-bottom:1px solid var(--line);gap:10px}
+.ridecard .meta small{font:9px var(--mono);color:var(--muted);display:block;margin-bottom:4px}
+.ridecard .meta strong{font:600 15px var(--display);color:var(--night);display:block}
+.ridecard .meta .rate-cta{display:inline-block;margin-top:6px;font:700 9px var(--mono);color:var(--orange);letter-spacing:.06em}
+.ridecard .right{text-align:right;flex:none}
+.pill-status{display:inline-block;font:700 8px var(--mono);padding:4px 7px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px}
+.pill-status.completed{background:#DCE3DF;color:#3d4d44}
+.pill-status.cancelled{background:#F3D8D2;color:#8a3b28}
+.pill-status.timedout{background:var(--amber-bg);color:var(--amber-text)}
+.ridecard .fare{font:11px var(--mono);color:#46554d}
+
+.factrow{display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid var(--line);padding:11px 0;margin:0 0 14px}
+.factrow b{font:700 16px var(--display);display:block;color:var(--night)}
+.factrow small{font:8px var(--mono);color:var(--muted);text-transform:uppercase}
+
+.profiletop{background:var(--sky);padding:14px 18px 22px}
+.profiletop .avatar{
+  width:60px;height:60px;border-radius:50%;background:var(--night);color:var(--role-accent);
+  display:grid;place-items:center;font:700 22px var(--display);margin-bottom:12px;
+}
+.profiletop h2{font:700 32px/.9 var(--display);letter-spacing:-.06em;margin:4px 0 6px;color:var(--night)}
+.profiletop p{font:9.5px var(--mono);color:#3d5551;margin:0}
+.profilemenu{padding:6px 18px}
+.profilemenu .mrow{display:flex;justify-content:space-between;align-items:center;padding:15px 0;border-bottom:1px solid var(--line);font:600 15px var(--display);color:var(--night)}
+.profilemenu .mrow span{font:10.5px var(--mono);color:var(--orange);display:inline-flex;align-items:center;gap:4px}
+.profilemenu .mrow.danger{color:var(--danger)}
+.profilemenu .mrow.danger span{color:var(--danger)}
+
+/* Driver Home */
+.homehead{padding:16px 18px 8px}
+.homehead h2{font:700 34px/.9 var(--display);letter-spacing:-.06em;margin:8px 0 0;color:var(--night)}
+.togglerow{
+  display:flex;justify-content:space-between;align-items:center;margin:14px 18px;
+  background:var(--white);border:1px solid var(--line);padding:14px;cursor:pointer;
+}
+.togglerow strong{font:600 15px var(--display);color:var(--night);display:block}
+.togglerow small{font:9px var(--mono);color:var(--muted);display:block;margin-top:2px}
+.toggleswitch{width:46px;height:26px;border-radius:14px;background:#DCE3DF;position:relative;flex:none;transition:background .15s ease}
+.toggleswitch.on{background:var(--acid)}
+.toggleswitch .knob{width:20px;height:20px;border-radius:50%;background:var(--white);position:absolute;top:3px;left:3px;transition:left .15s ease}
+.toggleswitch.on .knob{left:23px;background:var(--night)}
+.queue-active-card{
+  margin:0 18px 16px;background:var(--night);color:var(--chalk);padding:16px;
+  display:flex;align-items:center;gap:12px;
+}
+.queue-active-card strong{font:700 13px var(--mono);letter-spacing:.07em;color:var(--acid);display:block}
+.queue-active-card small{font:10.5px var(--sans);color:#a6b9ad;display:block;margin-top:3px}
+.geofence-note{
+  margin:0 18px 16px;background:#F0F4F2;border:1px solid var(--line);padding:11px 13px;
+  display:flex;align-items:center;gap:9px;font:10.5px var(--sans);color:#4d5c54;
+}
+.geofence-note svg{width:16px;height:16px;stroke:var(--orange);fill:none;stroke-width:2;flex:none}
+
+/* Driver Review Cards (D16) */
+.review-card{padding:14px 18px;border-bottom:1px solid var(--line)}
+.review-card-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.review-card-top strong{font:600 14px var(--display);color:var(--night)}
+.review-card-top span{font:9px var(--mono);color:var(--muted)}
+.review-stars{color:var(--orange);font:700 11px var(--mono);margin-bottom:5px;letter-spacing:1px}
+.review-card p{margin:0;font-size:12px;line-height:1.5;color:#4d5c54}
+
+/* ==========================================================================
+   10. FULL MESSAGE & SYSTEM STATES
+   ========================================================================== */
+.fullmsg{
+  height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:28px;background:var(--chalk);color:var(--ink);
+}
+.fullmsg.dark{background:var(--night);color:var(--chalk)}
+.fullmsg .fm-icon{
+  width:52px;height:52px;border-radius:50%;background:var(--soft);color:var(--night);
+  display:grid;place-items:center;margin-bottom:16px;
+}
+.fullmsg.dark .fm-icon{background:var(--pine-surface);color:var(--role-accent)}
+.fullmsg .fm-icon svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
+.fullmsg h3{font:700 26px/1 var(--display);letter-spacing:-.04em;margin:0 0 9px;color:var(--night)}
+.fullmsg.dark h3{color:var(--white)}
+.fullmsg p{font-size:12px;color:#5b6a62;max-width:235px;line-height:1.6;margin:0 0 22px}
+.fullmsg.dark p{color:#a6b9ad}
+.fullmsg .action,.fullmsg .outline{width:100%;max-width:230px;margin-bottom:9px}
+
+/* Miniframe States */
+.contextlabel{padding:12px 14px 0}
+.skelrow{display:flex;gap:10px;padding:9px 14px;align-items:center}
+.skel{background:linear-gradient(90deg,#E6ECE8 0%,#F4F7F5 50%,#E6ECE8 100%);background-size:200% 100%;animation:shimmer 1.3s infinite;border-radius:2px}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.skel.thumb{width:56px;height:52px;flex:none}
+.skel.line{height:10px;margin:5px 0}
+.imgstates{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px}
+.imgstates .cell{height:88px;border-radius:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:8.5px var(--mono);color:var(--muted)}
+.banner{position:absolute;top:0;left:0;right:0;z-index:6;display:flex;align-items:center;gap:9px;padding:11px 14px;font:600 11px var(--sans)}
+.banner.offline{background:#3a2420;color:#f0d2c8}
+.banner.fg{background:var(--night);color:var(--acid)}
+.banner svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;flex:none}
+.bgcontext{position:absolute;inset:0;opacity:.5;padding-top:42px}
+.dimbg{position:absolute;inset:0;background:#0a1512cc;display:flex;align-items:center;justify-content:center;padding:16px}
+.dialog{background:var(--white);width:100%;padding:18px;text-align:center;border-radius:2px}
+.dialog .d-icon{width:34px;height:34px;margin:0 auto 8px;display:grid;place-items:center;color:var(--night)}
+.dialog .d-icon.danger{color:var(--danger)}
+.dialog .d-icon svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2}
+.dialog h3{font:700 18px var(--display);letter-spacing:-.03em;margin:0 0 6px;color:var(--night)}
+.dialog p{font-size:11px;color:#5b6a62;margin:0 0 16px;line-height:1.5}
+.dialog .row{display:flex;gap:8px}
+.dialog .row>*{flex:1;min-height:40px}
+.toastwrap{position:absolute;left:12px;right:12px;bottom:14px;z-index:6;background:var(--night);color:var(--white);padding:12px 14px;display:flex;align-items:center;gap:9px;border-radius:2px;font-size:11.5px}
+.fieldstack{padding:16px 18px}
+.fieldwrap{margin-bottom:16px}
+.fieldwrap .lbl{font:9px var(--mono);text-transform:uppercase;color:var(--muted);display:block;margin-bottom:6px}
+.fieldwrap .val{border-bottom:1.5px solid var(--line);padding:7px 2px;font:15px var(--display);color:var(--ink)}
+.fieldwrap.err .val{border-color:var(--danger)}
+.fieldwrap.ok .val{border-color:var(--success)}
+.fieldwrap .errtxt{font:9px var(--mono);color:var(--danger);margin-top:5px;display:block}
+.fieldwrap .oktxt{font:9px var(--mono);color:var(--success);margin-top:5px;display:block}
+.otpwrap{display:flex;gap:9px;justify-content:center;padding:24px 16px 8px}
+.otpbox-light{width:38px;height:46px;border:1.5px solid var(--line);display:grid;place-items:center;font:700 18px var(--display);color:var(--night)}
+.otpbox-light.filled{border-color:var(--night)}
+.otpbox-light.active{border-color:var(--orange);box-shadow:0 0 0 3px #ff684722}
+
+.footer{max-width:900px;text-align:center;margin:60px auto 0;color:#56665b;font:10px/1.8 var(--mono)}
+
+@media(max-width:1050px){.board{grid-template-columns:repeat(2,minmax(250px,1fr))}}
+@media(max-width:620px){
+  .topbar{padding:10px 14px}
+  .shell{padding:18px 12px 60px}
+  .board{grid-template-columns:1fr;gap:28px}
+}
+</style>
+</head>
+<body>
+
+<!-- STICKY TOP FILTER BAR -->
+<header class="topbar">
+  <div class="top-left">
+    <div class="top-brand">exit<span>&#9679;</span> / REFINED SCREENS (50)</div>
+    <div class="top-summary"><b>50</b> TOTAL &middot; <b>19</b> PASSENGER &middot; <b>16</b> DRIVER &middot; <b>15</b> STATES &middot; <span class="ed">API_REFERENCE ALIGNED</span></div>
+  </div>
+  <div class="filter-group" id="filterGroup">
+    <button class="f-btn active" data-filter="all">All (50)</button>
+    <button class="f-btn" data-filter="passenger">Passenger (19)</button>
+    <button class="f-btn" data-filter="driver">Driver (16)</button>
+    <button class="f-btn" data-filter="states">States (15)</button>
+    <button class="f-btn ref-btn" data-filter="changed">Refined / New</button>
+  </div>
+</header>
+
+<main class="shell">
+<div class="empty-msg" id="emptyMsg">No screens match this filter.</div>
+
+<!-- ========================================================================
+     SECTION 1: PASSENGER APP — ENTRY & AUTH (3)
+     ======================================================================== -->
+<section class="section-block" data-cat="passenger">
+  <div class="section-header">
+    <h2>1. Passenger App &mdash; Entry &amp; Auth</h2>
+    <span>3 screens</span>
+  </div>
+  <div class="board">
+
+    <!-- 1. P1 / Welcome -->
+    <div class="unit" data-cat="passenger" data-status="final">
+      <div class="unithead">
+        <div class="unithead-top"><div class="unithead-left"><span class="src-badge b-passenger">PASSENGER</span><b>P1 / Welcome</b></div><span class="status-pill final">FINAL</span></div>
+        <div class="api-tag">&mdash;</div>
+      </div>
+      <div class="phone">
+        <div class="status overlay"><span>9:41</span><span class="st-icons"><svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg><svg viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="1"/></svg></span></div>
+        <div class="view full">
+          <div class="splashhero">
+            <img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=900&q=85" alt="Kerala coast">
+            <div class="splashcopy">
+              <div class="kicker acid">EXIT / KERALA</div>
+              <h1>exit</h1>
+              <p>Local places, honest directions, and a fair ride to get there.</p>
+              <button class="action acid">LOG IN</button>
+              <button class="outline light">CREATE ACCOUNT</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. P2 / Log in -->
+    <div class="unit" data-cat="passenger" data-status="refined">
+      <div class="unithead">
+        <div class="unithead-top"><div class="unithead-left"><span class="src-badge b-passenger">PASSENGER</span><b>P2 / Log in</b></div><span class="status-pill refined">REFINED</span></div>
+        <div class="api-tag">POST /api/v1/users/login/</div>
+      </div>
+      <div class="phone">
+        <div class="status dark"><span>9:41</span><span class="st-icons"><svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg><svg viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="1"/></svg></span></div>
+        <div class="view">
+          <div class="scroll">
+            <div class="authhead">
+              <button class="back-btn" type="button" aria-label="Back"><svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button>
+              <div class="kicker acid">SIGN IN / PASSENGER ACCESS</div>
+              <h2>Welcome<br>back.</h2>
+            </div>
+            <form class="authform" onsubmit="return false">
+              <div class="field">
+                <label for="p2-phone">PHONE NUMBER</label>
+                <div class="input-wrap"><input id="p2-phone" type="tel" placeholder="+91 98xxx xxxxx"></div>
+              </div>
+              <div class="field">
+                <label for="p2-pass">PASSWORD</label>
+                <div class="input-wrap">
+                  <input id="p2-pass" type="password" placeholder="••••••••">
+                  <button type="button" class="icon-btn pwd-toggle" data-target="p2-pass" aria-label="Toggle password"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                </div>
+              </div>
+              <div style="margin-top:auto">
+                <button type="button" class="action dark" style="width:100%">LOG IN <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></button>
+                <div class="authswitch">New to exit? <b>Create an account</b></div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. P3 / Create account -->
+    <div class="unit" data-cat="passenger" data-status="refined">
+      <div class="unithead">
+        <div class="unithead-top"><div class="unithead-left"><span class="src-badge b-passenger">PASSENGER</span><b>P3 / Create account</b></div><span class="status-pill refined">REFINED</span></div>
+        <div class="api-tag">POST /api/v1/users/register/passenger/</div>
+      </div>
+      <div class="phone">
+        <div class="status dark"><span>9:41</span><span class="st-icons"><svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg><svg viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="1"/></svg></span></div>
+        <div class="view">
+          <div class="scroll">
+            <div class="authhead">
+              <button class="back-btn" type="button" aria-label="Back"><svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button>
+              <div class="kicker acid">EXIT / NEW PASSENGER</div>
+              <h2>Create your<br>account.</h2>
+            </div>
+            <form class="authform" onsubmit="return false">
+              <div class="field-row">
+                <div class="field"><label for="p3-fname">FIRST NAME <span class="req">*</span></label><div class="input-wrap"><input id="p3-fname" type="text" placeholder="Anjali"></div></div>
+                <div class="field"><label for="p3-lname">LAST NAME</label><div class="input-wrap"><input id="p3-lname" type="text" placeholder="Menon"></div></div>
+              </div>
+              <div class="field"><label for="p3-phone">PHONE NUMBER <span class="req">*</span></label><div class="input-wrap"><input id="p3-phone" type="tel" placeholder="+91 98xxx xxxxx"></div></div>
+              <div class="field">
+                <label for="p3-pass">PASSWORD <span class="req">*</span></label>
+                <div class="input-wrap">
+                  <input id="p3-pass" type="password" placeholder="••••••••">
+                  <button type="button" class="icon-btn pwd-toggle" data-target="p3-pass" aria-label="Toggle password"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                </div>
+              </div>
+              <div class="sec-divider">OPTIONAL PROFILE DETAILS</div>
+              <div class="field-row">
+                <div class="field"><label for="p3-age">AGE</label><div class="input-wrap"><input id="p3-age" type="number" placeholder="24"></div></div>
+                <div class="field">
+                  <label>SEX</label>
+                  <div class="chip-group" id="sexChips">
+                    <button type="button" class="chip-btn" data-sex="M">M</button>
+                    <button type="button" class="chip-btn active" data-sex="F">F</button>
+                    <button type="button" class="chip-btn" data-sex="O">O</button>
+                  </div>
+                </div>
+              </div>
+              <div class="field" style="margin-bottom:14px">
+                <label>PROFILE PHOTO (OPTIONAL)</label>
+                <button type="button" class="upload-slot" id="pPhotoSlot" style="margin-bottom:0">
+                  <div class="avatar-preview" id="pAvatarPreview">A</div>
+                  <div class="upload-info"><strong id="pPhotoTitle">Select profile photo</strong><small id="pPhotoSub">OPTIONAL &middot; TAP TO PREVIEW</small></div>
+                  <div class="upload-icon" id="pPhotoIcon"><svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div>
+                </button>
+              </div>
+              <button type="button" class="action dark" id="pSubmitBtn" style="width:100%">CREATE ACCOUNT <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></button>
+              <div class="authswitch">Already have an account? <b>Log in</b></div>
+            </form>
+          </div>
+          <div class="phone-toast" id="toast-p3"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span>Passenger account ready to submit.</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ========================================================================
+     SECTION 2: PASSENGER APP — DISCOVER (4)
+     ======================================================================== -->
+<section class="section-block" data-cat="passenger">
+  <div class="section-header">
+    <h2>2. Passenger App &mdash; Discover</h2>
+    <span>4 screens</span>
+  </div>
+  <div class="board">
+
+    <!-- 4. P4 / Explore -->
+    <div class="unit" data-cat="passenger" data-status="refined">
+      <div class="unithead">
+        <div class="unithead-top"><div class="unithead-left"><span class="src-badge b-passenger">PASSENGER</span><b>P4 / Explore</b></div><span class="status-pill refined">REFINED</span></div>
+        <div class="api-tag">GET /categories/counts &middot; GET /stands/nearby/</div>
+      </div>
+      <div class="phone">
+        <div class="status dark"><span>9:41</span><span class="st-icons"><svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg><svg viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="1"/></svg></span></div>
+        <div class="view">
+          <div class="scroll has-nav">
+            <div class="explorehead">
+              <div class="kicker acid">THE LOCAL INDEX / 01&ndash;04</div>
+              <h2>What are<br>you after?</h2>
+              <div class="searchbar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span style="color:#5b6a62">Search places, food, stays&hellip;</span><svg style="margin-left:auto;stroke:#10231F" viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></div>
+            </div>
+            <div class="categorylist">
+              <div class="cat"><span class="num">01</span><strong>Places to see</strong><small class="tnum">7 FOUND</small><svg viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></div>
+              <div class="cat"><span class="num">02</span><strong>Eat &amp; drink</strong><small class="tnum">10 FOUND</small><svg viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></div>
+              <div class="cat"><span class="num">03</span><strong>Stay local</strong><small class="tnum">6 FOUND</small><svg viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></div>
+              <div class="cat"><span class="num">04</span><strong>Things to do</strong><small class="tnum">4 FOUND</small><svg viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></div>
+            </div>
+            <div class="nearby-card">
+              <div style="flex:1"><b>Need a ride?</b><p>Chelimparamba Stand &middot; 2 drivers ready</p></div>
+              <button class="ridefab" aria-label="Book a ride"><svg viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></button>
+            </div>
+          </div>
+          <nav class="nav">
+            <button class="active"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>HOME</button>
+            <button><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>EXPLORE</button>
+            <button><svg viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>RIDES</button>
+            <button><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>SAVED</button>
+            <button><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>YOU</button>
+          </nav>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. P5 / Category listing -->
+    <div class="unit" data-cat="passenger" data-status="refined">
+      <div class="unithead">
+        <div class="unithead-top"><div class="unithead-left"><span class="src-badge b-passenger">PASSENGER</span><b>P5 / Category listing</b></div><span class="status-pill refined">REFINED</span></div>
+        <div class="api-tag">GET /places/?filter=ALL|FOOD|STAY|HOTELS|SPOTS|ACTIVITY</div>
+      </div>
+      <div class="phone">
+        <div class="status orange"><span>9:41</span><span class="st-icons"><svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg><svg viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="1"/></svg></span></div>
+        <div class="view">
+          <div class="scroll has-nav">
+            <div class="servicehead">
+              <button class="back-btn" type="button" aria-label="Back"><svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button>
+              <div class="kicker">THE NEIGHBOURHOOD GUIDE</div>
+              <h2>Good places.<br>Good people.</h2>
+              <p>Local kitchens, small stays, and spots worth the detour.</p>
+            </div>
+            <div class="chiprow" id="catChips">
+              <button class="outline sm active">ALL</button>
+              <button class="outline sm">FOOD</button>
+              <button class="outline sm">STAYS</button>
+              <button class="outline sm">HOTELS</button>
+              <button class="outline sm">SPOTS</button>
+              <button class="outline sm">ACTIVITY</button>
+            </div>
+            <div class="listing">
+              <div class="listingrow">
+                <img src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=400&q=80" alt="The Local Table">
+                <div><small>RESTAURANT</small><h3>The Local Table</h3><div class="meta-line tnum"><span>&#9733; 4.5</span><span>&middot;</span><span>980 m</span></div></div>
+              </div>
+              <div class="listingrow">
+                <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=400&q=80" alt="Vibe Nest">
+                <div><small>RESTAURANT</small><h3>Vibe Nest</h3><div class="meta-line tnum"><span class="badge-new">NEW</span><span>&middot;</span><span>1.2 km</span></div></div>
+              </div>
+              <div class="listingrow">
+                <img src="https://images.unsplash.com/photo-1445019980597-93fa8acb246c?auto=format&fit=crop&w=400&q=80" alt="House by the Palms">
+                <div><small>HOMESTAY</small><h3>House by the Palms</h3><div class="meta-line tnum"><span>&#9733; 4.1</span><span>&middot;</span><span>2.4 km</span></div></div>
+              </div>
+            </div>
+          </div>
+          <nav class="nav">
+            <button><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>HOME</button>
+            <button class="active"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>EXPLORE</button>
+            <button><svg viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>RIDES</button>
+            <button><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>SAVED</button>
+            <button><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>YOU</button>
+          </nav>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. P6 / Place detail -->
+    <div class="unit" data-cat="passenger" data-status="refined">
+      <div class="unithead">
+        <div class="unithead-top"><div class="unithead-left"><span class="src-badge b-passenger">PASSENGER</span><b>P6 / Place detail</b></div><span class="status-pill refined">REFINED</span></div>
+        <div class="api-tag">GET /place/{uuid} &middot; GET /tourism/ratings/</div>
+      </div>
+      <div class="phone">
+        <div class="status overlay"><span>9:41</span><span class="st-icons"><svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg><svg viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="1"/></svg></span></div>
+        <div class="view full">
+          <div class="scroll has-nav">
+            <div class="detailhero">
+              <img src="https://images.unsplash.com/photo-1518509562904-e7ef99cdcc86?auto=format&fit=crop&w=900&q=85" alt="Paithalmala View Point">
+              <div class="hero-actions">
+                <button class="hero-circle" type="button" aria-label="Back"><svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button>
+                <button class="hero-circle save-toggle" type="button" aria-label="Save place"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button>
+              </div>
+              <div class="hero-copy">
+                <span class="hero-pill">TOURIST SPOT</span>
+                <h2>Paithalmala<br>View Point</h2>
+              </div>
+            </div>
+            <div class="detailtext">
+              <div class="kicker">3HW6+F98, CHEMPERI, KERALA 670632</div>
+              <p>A quieter hilltop ridge overlooking the valley: misty early mornings, clear trails, and an easy auto ride to the base.</p>
+              <div class="action-pair">
+                <button type="button" class="action-tile"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg><div><b>Call</b><small class="tnum">96567 68850</small></div></button>
+                <button type="button" class="action-tile"><svg viewBox="0 0 24 24"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg><div><b>Directions</b><small class="tnum">1.0 km away</small></div></button>
+              </div>
+              <div class="ratesummary">
+                <div><span class="score tnum">4.5 &#9733;</span> <span style="font:9px var(--mono);color:var(--muted);margin-left:6px">27 REVIEWS</span></div>
+                <span class="rate-link">RATE PLACE &#8599;</span>
+              </div>
+              <div class="review-preview">
+                <div class="review-preview-top"><strong>Anjali M.</strong><span style="color:var(--orange)">&#9733; 5</span></div>
+                <p>"Quiet early morning views, easy auto ride up."</p>
+              </div>
+              <button class="action dark" style="width:100%">BOOK A RIDE HERE <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></button>
+            </div>
+          </div>
+          <nav class="nav">
+            <button><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>HOME</button>
+            <button class="active"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>EXPLORE</button>
+            <button><svg viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>RIDES</button>
+            <button><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>SAVED</button>
+            <button><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>YOU</button>
+          </nav>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7. P7 / Rate a place -->
+    <div class="unit" data-cat="passenger" data-status="final">
+      <div class="unithead">
+        <div class="unithead-top"><div class="unithead-left"><span class="src-badge b-passenger">PASSENGER</span><b>P7 / Rate a place</b></div><span class="status-pill final">FINAL</span></div>
+        <div class="api-tag">POST /api/v1/tourism/ratings/</div>
+      </div>
+      <div class="phone">
+        <div class="status sky"><span>9:41</span><span class="st-icons"><svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg><svg viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="1"/></svg></span></div>
+        <div class="view">
+          <div class="scroll">
+            <div class="completehead" style="text-align:left">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <div class="kicker dark">RATE PLACE / THE LOCAL TABLE</div>
+                <button class="back-btn" style="margin:0;padding:0;color:var(--night)" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+              </div>
+              <h2 style="font:700 30px/.95 var(--display);letter-spacing:-.05em;margin:10px 0 0;color:var(--night)">How was it?</h2>
+            </div>
+            <div style="padding:20px 18px">
+              <div class="star-row" data-star-group="p7">
+                <button type="button" class="star-btn on" data-val="1"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+                <button type="button" class="star-btn on" data-val="2"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+                <button type="button" class="star-btn on" data-val="3"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+                <button type="button" class="star-btn on" data-val="4"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+                <button type="button" class="star-btn" data-val="5"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+              </div>
+              <div class="field" style="margin-bottom:8px"><label>ADD A NOTE (OPTIONAL)</label></div>
+              <textarea class="review-area" placeholder="Share what stood out, for the next traveller…"></textarea>
+              <button class="action dark" style="width:100%">SUBMIT RATING <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></button>
+              <div class="helplink" style="color:var(--muted)">Not now</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ========================================================================
+     SECTION 3: PASSENGER APP — RIDE FLOW (8)
+     ======================================================================== -->
+<section class="section-block" data-cat="passenger">
+  <div class="section-header">
+    <h2>3. Passenger App &mdash; Ride Flow</h2>
+    <span>8 screens</span>
+  </div>
+  <div class="board">
+
+    <!-- 8. P8 / Request a ride -->
+    <div class="unit" data-cat="passenger" data-status="refined">
+      <div class="unithead">
+        <div class="unithead-top"><div class="unithead-left"><span class="src-badge b-passenger">PASSENGER</span><b>P8 / Request a ride</b></div><span class="status-pill refined">REFINED</span></div>
+        <div class="api-tag">GET /stands/nearby/ &middot; GET /rides/fare-config/</div>
+      </div>
+      <div class="phone">
+        <div class="status dark"><span>9:41</span><span class="st-icons"><svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg><svg viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="1"/></svg></span></div>
+        <div class="view">
+          <div class="scroll has-nav" style="background:var(--night)">
+            <div class="ridepage">
+              <div class="kicker role">LOCAL MOBILITY / LIVE DISPATCH</div>
+              <h2>Move with<br>the <em>locals.</em></h2>
+              <div class="tripline">
+                <div class="tripfield"><small>YOUR PICKUP</small><b>Current location</b></div>
+                <div class="tripfield"><small>YOUR DESTINATION</small><b style="color:#91a49a">Choose a place or address</b></div>
+              </div>
+              <button class="action acid" style="width:100%">CHOOSE DESTINATION <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></button>
+              <div class="standbox">
+                <div><strong>Chelimparamba Stand</strong><small class="tnum">944 m AWAY &middot; 2 DRIVERS ONLINE</small></div>
+                <span class="live-dot" title="Online"></span>
+              </div>
+              <div class="fare-strip tnum"><span>BASE &#8377;30</span><span>&#8377;10 / KM</span><span>CASH ONLY</span></div>
+            </div>
+          </div>
+          <nav class="nav">
+            <button><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>HOME</button>
+            <button><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>EXPLORE</button>
+            <button class="active"><svg viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>RIDES</button>
+            <button><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>SAVED</button>
+            <button><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>YOU</button>
+          </nav>
+        </div>
+      </div>
+    </div>
+
+    <!-- 9. P9 / Choose destination -->
+    <div class="unit" data-cat="passenger" data-status="refined">
+      <div class="unithead">
+        <div class="unithead-top"><div class="unithead-left"><span class="src-badge b-passenger">PASSENGER</span><b>P9 / Choose destination</b></div><span class="status-pill refined">REFINED</span></div>
+        <div class="api-tag">GET /geo/suggest</div>
+      </div>
+      <div class="phone">
+        <div class="status overlay-dark"><span>9:41</span><span class="st-icons"><svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg><svg viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="1"/></svg></span></div>
+        <div class="view full">
+          <div class="mapview">
+            <svg viewBox="0 0 340 700" preserveAspectRatio="xMidYMid slice">
+              <rect width="340" height="700" fill="#EAF0ED"/>
+              <path d="M-30 80Q70 110 95 180T175 270T220 400T365 520L365 700L-30 700Z" fill="#C8E2E8"/>
+              <g fill="none" stroke="#fffdf3" stroke-width="13"><path d="M-20 180L360 260M30 -20L90 740M-20 480L360 350M220 -20L170 740M-20 620L360 540"/></g>
+              <g fill="none" stroke="#b7c4ae" stroke-width="2"><path d="M-20 180L360 260M30 -20L90 740M-20 480L360 350M220 -20L170 740M-20 620L360 540"/></g>
+              <g fill="#c9d9bd"><path d="M20 280l55-35 35 35-20 45-70-10zM220 430l65-30 30 50-55 35z"/></g>
+            </svg>
+            <div class="map-float-top">
+              <div class="map-search-row">
+                <button class="icon-btn" style="padding:0" type="button" aria-label="Back"><svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button>
+                <input type="text" value="Alleppey" aria-label="Search destination">
+                <button class="icon-btn" style="padding:0" type="button" aria-label="Clear"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+              </div>
+              <div class="map-sug"><b>Alleppey Backwaters</b><small>ALLEPPEY, ALAPPUZHA</small></div>
+              <div class="map-sug"><b>Alleppey Beach</b><small>ALLEPPEY, ALAPPUZHA</small></div>
+            </div>
+            <svg class="centerpin" viewBox="0 0 30 30"><path d="M15 2C8 2 3 7 3 14c0 10 12 14 12 14s12-4 12-14c0-7-5-12-12-12z" fill="#FF6847"/><circle cx="15" cy="14" r="5" fill="#071D19"/></svg>
+            <button class="gps-btn" type="button" aria-label="Recenter GPS"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/></svg></button>
+            <div class="mapconfirm">
+              <div class="kicker orange">SELECTED DESTINATION</div>
+              <div class="field" style="margin:6px 0 8px"><div class="input-wrap"><input type="text" value="Alleppey Backwaters"></div></div>
+              <p class="helper-note" style="margin:0 0 12px">Drag map to adjust pin</p>
+              <button class="action dark" style="width:100%">SEE PRICE <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 10. P10 / Ride estimate -->
+    <div class="unit" data-cat="passenger" data-status="new">
+      <div class="unithead">
+        <div class="unithead-top"><div class="unithead-left"><span class="src-badge b-passenger">PASSENGER</span><b>P10 / Ride estimate</b></div><span class="status-pill new">NEW</span></div>
+        <div class="api-tag">POST /api/v1/rides/estimate/</div>
+      </div>
+      <div class="phone">
+        <div class="status dark"><span>9:41</span><span class="st-icons"><svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg><svg viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="1"/></svg></span></div>
+        <div class="view">
+          <div class="scroll" style="background:var(--night)">
+            <div class="ridepage">
+              <button class="back-btn" type="button" aria-label="Back"><svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button>
+              <div class="kicker role">LOCAL MOBILITY / FARE ESTIMATE</div>
+              <h2>Ready<br>to <em>go.</em></h2>
+              <div class="mapbox">
+                <svg viewBox="0 0 220 96"><g stroke="#1b4d3f" stroke-width="1" fill="none"><path d="M0 24H220M0 56H220M0 80H220M55 0V96M110 0V96M165 0V96"/></g><path d="M26 70 Q64 66 92 46" stroke="#D7F36A" stroke-dasharray="5 4" fill="none" stroke-width="2.5" stroke-linecap="round"/><path d="M92 46 Q145 14 194 24" stroke="#FF6847" fill="none" stroke-width="2.8" stroke-linecap="round"/><circle cx="26" cy="70" r="4.5" fill="#D7F36A"/><circle cx="92" cy="46" r="4.5" fill="#fff" stroke="#071D19" stroke-width="2"/><circle cx="194" cy="24" r="5" fill="#FF6847"/></svg>
+                <div class="map-legend"><span><b style="color:var(--acid)">---</b> TO PICKUP</span><span><b style="color:var(--orange)">&mdash;</b> TO DESTINATION</span></div>
+              </div>
+              <div class="tripline">
+                <div class="tripfield"><small>YOUR PICKUP</small><b>Current location</b></div>
+                <div class="tripfield"><small>YOUR DESTINATION</small><b>Alleppey Backwaters</b></div>
+              </div>
+              <div class="pair tnum">
+                <div><b>&#8377;85</b><small>Estimated fare</small></div>
+                <div><b>6.4 km</b><small>Total trip</small></div>
+              </div>
+              <div class="standbox" style="margin:0 0 14px">
+                <div><strong>Chelimparamba Stand</strong><small class="tnum">1.0 KM PICKUP &middot; PAY DRIVER IN CASH</small></div>
+              </div>
+              <button class="action acid" style="width:100%">BOOK RIDE <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></button>
+              <div class="helplink tnum" style="text-decoration:none;color:#a6b9ad">Estimate valid for 01:42</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 11. P11 / Waiting for driver -->
+    <div class="unit" data-cat="passenger" data-status="refined">
+      <div class="unithead">
+        <div class="unithead-top"><div class="unithead-left"><span class="src-badge b-passenger">PASSENGER</span><b>P11 / Waiting for driver</b></div><span class="status-pill refined">REFINED</span></div>
+        <div class="api-tag">POST /rides/request/ &middot; GET /rides/{id}/</div>
+      </div>
+      <div class="phone">
+        <div class="status dark"><span>9:41</span><span class="st-icons"><svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg><svg viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="1"/></svg></span></div>
+        <div class="view">
+          <div class="scroll has-nav" style="background:var(--night)">
+            <div class="ridepage">
+              <div class="kicker role">LOCAL MOBILITY / FINDING A DRIVER</div>
+              <h2>Looking for<br>your <em>auto.</em></h2>
+              <div class="tripline">
+                <div class="tripfield"><small>YOUR PICKUP</small><b>Current location</b></div>
+                <div class="tripfield"><small class="tnum">YOUR DESTINATION &middot; 6.4 KM &middot; &#8377;85</small><b>Alleppey Backwaters</b></div>
+              </div>
+              <div class="waitpanel">
+                <div class="pulse"><svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></div>
+                <h3>Finding you a driver.</h3>
+                <p>Checking drivers at Chelimparamba Stand.</p>
+                <div class="timer-pill tnum" id="waitTimer">00:24</div>
+              </div>
+              <button class="action danger" style="width:100%;margin-top:16px">CANCEL REQUEST</button>
+            </div>
+          </div>
+          <nav class="nav">
+            <button><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>HOME</button>
+            <button><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>EXPLORE</button>
+            <button class="active"><svg viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>RIDES</button>
+            <button><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>SAVED</button>
+            <button><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>YOU</button>
+          </nav>
+        </div>
+      </div>
+    </div>
+
+    <!-- 12. P12 / Driver assigned -->
+    <div class="unit" data-cat="passenger" data-status="refined">
+      <div class="unithead">
+        <div class="unithead-top"><div class="unithead-left"><span class="src-badge b-passenger">PASSENGER</span><b>P12 / Driver assigned</b></div><span class="status-pill refined">REFINED</span></div>
+        <div class="api-tag">GET /api/v1/rides/{id}/ (ACCEPTED)</div>
+      </div>
+      <div class="phone">
+        <div class="status dark"><span>9:41</span><span class="st-icons"><svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg><svg viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="1"/></svg></span></div>
+        <div class="view">
+          <div class="scroll has-nav" style="background:var(--night)">
+            <div class="ridepage">
+              <div class="kicker role">LOCAL MOBILITY / ON THE WAY</div>
+              <h2>Your driver<br>is <em>coming.</em></h2>
+              <div class="drivercard">
+                <div class="avatar">R</div>
+                <div class="info"><strong>Rajesh K.</strong><small>KL-13 AB 4521 &middot; 3 SEATS</small></div>
+                <div class="rating tnum">&#9733; 4.8 (112)</div>
+              </div>
+              <div class="standbox" style="margin:6px 0 12px">
+                <div><strong>Alleppey Backwaters &middot; &#8377;85 Cash</strong><small class="tnum">0.4 KM PICKUP DISTANCE</small></div>
+              </div>
+              <div class="ticket">
+                <div><b>SHARE THIS CODE</b><small>DRIVER WILL ASK FOR IT ON ARRIVAL</small></div>
+                <div class="code tnum">4821</div>
+              </div>
+              <button class="outline light" style="width:100%;margin-top:14px">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                CALL DRIVER
+              </button>
+              <button class="action danger" style="width:100%;margin-top:10px">CANCEL RIDE</button>
+            </div>
+          </div>
+          <nav class="nav">
+            <button><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>HOME</button>
+            <button><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>EXPLORE</button>
+            <button class="active"><svg viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>RIDES</button>
+            <button><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>SAVED</button>
+            <button><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>YOU</button>
+          </nav>
+        </div>
+      </div>
+    </div>
+
+    <!-- 13. P13 / Code verified -->
+    <div class="unit" data-cat="passenger" data-status="refined">
+      <div class="unithead">
+        <div class="unithead-top"><div class="unithead-left"><span class="src-badge b-passenger">PASSENGER</span><b>P13 / Code verified</b></div><span class="status-pill refined">REFINED</span></div>
+        <div class="api-tag">GET /api/v1/rides/{id}/ (COMPLETED)</div>
+      </div>
+      <div class="phone">
+        <div class="status sky"><span>9:41</span><span class="st-icons"><svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg><svg viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="1"/></svg></span></div>
+        <div class="view">
+          <div class="scroll has-nav">
+            <div class="completehead">
+              <div class="kicker dark">&#10003; CODE VERIFIED</div>
+              <div class="fare tnum">&#8377;85</div>
+              <p>PAY DRIVER IN CASH</p>
+            </div>
+            <div style="padding:14px 18px">
+              <div style="text-align:center;font:600 13px var(--display);color:var(--night);margin-bottom:12px">Your pickup &rarr; Alleppey Backwaters</div>
+              <div class="statsrow tnum" style="margin:0 0 12px">
+                <div><b>6.4 km</b><small>Distance</small></div>
+                <div><b>Cash</b><small>Payment</small></div>
+              </div>
+              <div class="drivercard light">
+                <div class="avatar">R</div>
+                <div class="info"><strong>Rajesh K.</strong><small>KL-13 AB 4521 &middot; 3 SEATS</small></div>
+                <div class="rating tnum">&#9733; 4.8</div>
+              </div>
+              <button class="action dark" style="width:100%;margin-bottom:9px">DONE <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></button>
+              <button class="outline" style="width:100%">RATE DRIVER &#8599;</button>
+            </div>
+          </div>
+          <nav class="nav">
+            <button><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>HOME</button>
+            <button><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>EXPLORE</button>
+            <button class="active"><svg viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>RIDES</button>
+            <button><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>SAVED</button>
+            <button><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>YOU</button>
+          </nav>
+        </div>
+      </div>
+    </div>
+
+    <!-- 14. P14 / No driver -->
+    <div class="unit" data-cat="passenger" data-status="final">
+      <div class="unithead">
+        <div class="unithead-top"><div class="unithead-left"><span class="src-badge b-passenger">PASSENGER</span><b>P14 / No driver</b></div><span class="status-pill final">FINAL</span></div>
+        <div class="api-tag">TIMED_OUT / 503 NO_DRIVERS_AVAILABLE</div>
+      </div>
+      <div class="phone">
+        <div class="status chalk"><span>9:41</span><span class="st-icons"><svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg><svg viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="1"/></svg></span></div>
+        <div class="view">
+          <div class="fullmsg">
+            <div class="fm-icon"><svg viewBox="0 0 24 24"><path d="M4 16V10l3-5h9l4 5v6H4z"/><circle cx="7.5" cy="17.5" r="2"/><circle cx="16.5" cy="17.5" r="2"/></svg></div>
+            <h3>No driver<br>available.</h3>
+            <p>Every nearby driver was busy or declined. Try again in a moment.</p>
+            <button class="action dark">TRY AGAIN</button>
+            <button class="outline">HOME</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 15. P15 / Driver cancelled -->
+    <div class="unit" data-cat="passenger" data-status="final">
+      <div class="unithead">
+        <div class="unithead-top"><div class="unithead-left"><span class="src-badge b-passenger">PASSENGER</span><b>P15 / Driver cancelled</b></div><span class="status-pill final">FINAL</span></div>
+        <div class="api-tag">CANCELLED (by DRIVER)</div>
+      </div>
+      <div class="phone">
+        <div class="status chalk"><span>9:41</span><span class="st-icons"><svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg><svg viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="1"/></svg></span></div>
+        <div class="view">
+          <div class="fullmsg">
+            <div class="fm-icon" style="color:var(--orange)"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+            <h3>Rajesh had<br>to cancel.</h3>
+            <p>Nothing was charged. You can request another driver.</p>
+            <button class="action dark">FIND ANOTHER DRIVER</button>
+            <button class="outline">HOME</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ========================================================================
+     SECTION 4: PASSENGER APP — RIDES, SAVED & PROFILE (4)
+     ======================================================================== -->
+<section class="section-block" data-cat="passenger">
+  <div class="section-header">
+    <h2>4. Passenger App &mdash; Rides, Saved &amp; Profile</h2>
+    <span>4 screens</span>
+  </div>
+  <div class="board">
+
+    <!-- 16. P16 / Your rides -->
+    <div class="unit" data-cat="passenger" data-status="refined">
+      <div class="unithead">
+        <div class="unithead-top"><div class="unithead-left"><span class="src-badge b-passenger">PASSENGER</span><b>P16 / Your rides</b></div><span class="status-pill refined">REFINED</span></div>
+        <div class="api-tag">GET /api/v1/rides/history/?page=1</div>
+      </div>
+      <div class="phone">
+        <div class="status chalk"><span>9:41</span><span class="st-icons"><svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg><svg viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="1"/></svg></span></div>
+        <div class="view">
+          <div class="scroll has-nav">
+            <div class="listhead"><div class="kicker">RIDE HISTORY</div><h2>Your<br>journeys.</h2></div>
+            <div class="ridecard">
+              <div class="meta"><small class="tnum">06/12/2026 &middot; 10:23</small><strong>Alleppey Backwaters</strong><span class="rate-cta">RATE DRIVER &#8599;</span></div>
+              <div class="right"><span class="pill-status completed">COMPLETED</span><div class="fare tnum">&#8377;85</div></div>
+            </div>
+            <div class="ridecard">
+              <div class="meta"><small class="tnum">02/12/2026 &middot; 18:20</small><strong>Bus Stand</strong></div>
+              <div class="right"><span class="pill-status cancelled">CANCELLED</span></div>
+            </div>
+            <div class="ridecard">
+              <div class="meta"><small class="tnum">28/11/2026 &middot; 08:12</small><strong>Fort Kochi</strong></div>
+              <div class="right"><span class="pill-status timedout">TIMED OUT</span></div>
+            </div>
+          </div>
+          <nav class="nav">
+            <button><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>HOME</button>
+            <button><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>EXPLORE</button>
+            <button class="active"><svg viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>RIDES</button>
+            <button><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>SAVED</button>
+            <button><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>YOU</button>
+          </nav>
+        </div>
+      </div>
+    </div>
+
+    <!-- 17. P17 / Ride detail -->
+    <div class="unit" data-cat="passenger" data-status="refined">
+      <div class="unithead">
+        <div class="unithead-top"><div class="unithead-left"><span class="src-badge b-passenger">PASSENGER</span><b>P17 / Ride detail</b></div><span class="status-pill refined">REFINED</span></div>
+        <div class="api-tag">GET /rides/{id}/ &middot; POST/PUT /drivers/ratings/</div>
+      </div>
+      <div class="phone">
+        <div class="status chalk"><span>9:41</span><span class="st-icons"><svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg><svg viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="1"/></svg></span></div>
+        <div class="view">
+          <div class="scroll has-nav">
+            <div class="listhead">
+              <button class="back-btn" type="button" aria-label="Back"><svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button>
+              <div class="kicker tnum">06/12/2026 &middot; 10:23</div>
+              <h2 style="font-size:28px">To Alleppey<br>Backwaters</h2>
+            </div>
+            <div style="padding:8px 18px">
+              <div class="factrow tnum">
+                <div><b>&#8377;85</b><small>Fare</small></div>
+                <div><b>6.4 km</b><small>Distance</small></div>
+                <div><b>Completed</b><small>Status</small></div>
+              </div>
+              <div class="drivercard light">
+                <div class="avatar">R</div>
+                <div class="info"><strong>Rajesh K.</strong><small>KL-13 AB 4521</small></div>
+                <div class="rating tnum">&#9733; 4.8</div>
+              </div>
+              <div class="kicker">RATE YOUR DRIVER</div>
+              <div class="star-row" data-star-group="p17" style="justify-content:flex-start;margin:8px 0 12px">
+                <button type="button" class="star-btn on" data-val="1"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+                <button type="button" class="star-btn on" data-val="2"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+                <button type="button" class="star-btn on" data-val="3"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+                <button type="button" class="star-btn on" data-val="4"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+                <button type="button" class="star-btn" data-val="5"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+              </div>
+              <div class="field" style="margin-bottom:14px"><label>ADD A NOTE (OPTIONAL)</label><div class="input-wrap"><input type="text" placeholder="Smooth ride"></div></div>
+              <button class="action dark" style="width:100%">SUBMIT RATING <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></button>
+            </div>
+          </div>
+          <nav class="nav">
+            <button><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>HOME</button>
+            <button><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>EXPLORE</button>
+            <button class="active"><svg viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>RIDES</button>
+            <button><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>SAVED</button>
+            <button><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>YOU</button>
+          </nav>
+        </div>
+      </div>
+    </div>
+
+    <!-- 18. P18 / Saved places -->
+    <div class="unit" data-cat="passenger" data-status="new">
+      <div class="unithead">
+        <div class="unithead-top"><div class="unithead-left"><span class="src-badge b-passenger">PASSENGER</span><b>P18 / Saved places</b></div><span class="status-pill new">NEW</span></div>
+        <div class="api-tag">GET /saved &middot; DELETE /tourism/places/{uuid}/save/</div>
+      </div>
+      <div class="phone">
+        <div class="status chalk"><span>9:41</span><span class="st-icons"><svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg><svg viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="1"/></svg></span></div>
+        <div class="view">
+          <div class="scroll has-nav">
+            <div class="listhead"><div class="kicker">YOUR SAVED PLACES</div><h2>Saved.</h2></div>
+            <div class="listing">
+              <div class="listingrow" style="grid-template-columns:82px 1fr auto">
+                <img style="width:82px;height:78px" src="https://images.unsplash.com/photo-1518509562904-e7ef99cdcc86?auto=format&fit=crop&w=400&q=80" alt="Paithalmala">
+                <div><small>TOURIST SPOT</small><h3>Paithalmala View Point</h3><div class="meta-line tnum">&#9733; 4.5</div></div>
+                <button class="icon-btn save-toggle saved" type="button" aria-label="Unsave" style="color:var(--orange)"><svg viewBox="0 0 24 24" style="fill:currentColor"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button>
+              </div>
+              <div class="listingrow" style="grid-template-columns:82px 1fr auto">
+                <img style="width:82px;height:78px" src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=400&q=80" alt="The Local Table">
+                <div><small>RESTAURANT</small><h3>The Local Table</h3><div class="meta-line tnum">&#9733; 4.5</div></div>
+                <button class="icon-btn save-toggle saved" type="button" aria-label="Unsave" style="color:var(--orange)"><svg viewBox="0 0 24 24" style="fill:currentColor"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button>
+              </div>
+            </div>
+          </div>
+          <nav class="nav">
+            <button><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>HOME</button>
+            <button><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>EXPLORE</button>
+            <button><svg viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>RIDES</button>
+            <button class="active"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>SAVED</button>
+            <button><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>YOU</button>
+          </nav>
+        </div>
+      </div>
+    </div>
+
+    <!-- 19. P19 / Profile -->
+    <div class="unit" data-cat="passenger" data-status="refined">
+      <div class="unithead">
+        <div class="unithead-top"><div class="unithead-left"><span class="src-badge b-passenger">PASSENGER</span><b>P19 / Profile</b></div><span class="status-pill refined">REFINED</span></div>
+        <div class="api-tag">GET /users/profile/ &middot; POST /auth/logout/</div>
+      </div>
+      <div class="phone">
+        <div class="status sky"><span>9:41</span><span class="st-icons"><svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg><svg viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="1"/></svg></span></div>
+        <div class="view">
+          <div class="scroll has-nav">
+            <div class="profiletop">
+              <div class="avatar">A</div>
+              <div class="kicker dark">YOUR PROFILE</div>
+              <h2>Anjali<br>Menon</h2>
+              <p class="tnum">+91 94002 23456 &middot; 24 &middot; F</p>
+            </div>
+            <div class="profilemenu">
+              <div class="mrow">Your rides <span>&#8599;</span></div>
+              <div class="mrow">Saved places <span>&#8599;</span></div>
+              <div class="mrow danger">Log out <span>&#8599;</span></div>
+            </div>
+          </div>
+          <nav class="nav">
+            <button><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>HOME</button>
+            <button><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>EXPLORE</button>
+            <button><svg viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>RIDES</button>
+            <button><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>SAVED</button>
+            <button class="active"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>YOU</button>
+          </nav>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ========================================================================
+     SECTION 5: DRIVER APP — ENTRY, REGISTRATION & APPROVAL (7)
+     ======================================================================== -->
+<section class="section-block driver-mode" data-cat="driver">
+  <div class="section-header">
+    <h2>5. Driver App &mdash; Entry, Registration &amp; Approval</h2>
+    <span>7 screens</span>
+  </div>
+  <div class="board">
+
+    <!-- 20. D1 / Driver welcome -->
+    <div class="unit" data-cat="driver" data-status="refined">
+      <div class="unithead">
+        <div class="unithead-top"><div class="unithead-left"><span class="src-badge b-driver">DRIVER</span><b>D1 / Driver welcome</b></div><span class="status-pill refined">REFINED</span></div>
+        <div class="api-tag">&mdash;</div>
+      </div>
+      <div class="phone">
+        <div class="status dark"><span>9:41</span><span class="st-icons"><svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg><svg viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="1"/></svg></span></div>
+        <div class="view">
+          <div class="fullmsg dark">
+            <div class="fm-icon"><svg viewBox="0 0 24 24"><path d="M4 16V10l3-5h9l4 5v6H4z"/><circle cx="7.5" cy="17.5" r="2"/><circle cx="16.5" cy="17.5" r="2"/></svg></div>
+            <h3>Drive with<br>the locals.</h3>
+            <p>Join your stand, pick up nearby riders, and collect fare directly.</p>
+            <button class="action">LOG IN</button>
+            <button class="outline light">REGISTER AS A DRIVER</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 21. D2 / Driver login -->
+    <div class="unit" data-cat="driver" data-status="refined">
+      <div class="unithead">
+        <div class="unithead-top"><div class="unithead-left"><span class="src-badge b-driver">DRIVER</span><b>D2 / Driver login</b></div><span class="status-pill refined">REFINED</span></div>
+        <div class="api-tag">POST /api/v1/drivers/login/</div>
+      </div>
+      <div class="phone">
+        <div class="status dark"><span>9:41</span><span class="st-icons"><svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg><svg viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="1"/></svg></span></div>
+        <div class="view">
+          <div class="scroll">
+            <div class="authhead">
+              <button class="back-btn" type="button" aria-label="Back"><svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button>
+              <div class="kicker orange">SIGN IN / DRIVER ACCESS</div>
+              <h2>Welcome<br>back.</h2>
+            </div>
+            <form class="authform" onsubmit="return false">
+              <div class="field"><label for="d2-phone">PHONE NUMBER</label><div class="input-wrap"><input id="d2-phone" type="tel" placeholder="+91 98xxx xxxxx"></div></div>
+              <div class="field">
+                <label for="d2-pass">PASSWORD</label>
+                <div class="input-wrap">
+                  <input id="d2-pass" type="password" placeholder="••••••••">
+                  <button type="button" class="icon-btn pwd-toggle" data-target="d2-pass" aria-label="Toggle password"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                </div>
+              </div>
+              <div style="margin-top:auto">
+                <button type="button" class="action dark" style="width:100%">LOG IN <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></button>
+                <div class="authswitch">New driver? <b>Register</b></div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 22. D3 / Register Step 1 -->
+    <div class="unit" data-cat="driver" data-status="refined">
+      <div class="unithead">
+        <div class="unithead-top"><div class="unithead-left"><span class="src-badge b-driver">DRIVER</span><b>D3 / Register Step 1 &mdash; Personal</b></div><span class="status-pill refined">REFINED</span></div>
+        <div class="api-tag">POST /api/v1/drivers/register/</div>
+      </div>
+      <div class="phone">
+        <div class="status dark"><span>9:41</span><span class="st-icons"><svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg><svg viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="1"/></svg></span></div>
+        <div class="view">
+          <div class="scroll">
+            <div class="authhead">
+              <button class="back-btn" type="button" aria-label="Back"><svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button>
+              <div class="kicker orange">EXIT DRIVER / STEP 01 OF 04</div>
+              <h2>Personal<br>details.</h2>
+            </div>
+            <form class="authform" onsubmit="return false">
+              <div class="stepdots"><span class="active"></span><span></span><span></span><span></span></div>
+              <div class="field"><label for="d3-fname">FIRST NAME <span class="req">*</span></label><div class="input-wrap"><input id="d3-fname" type="text" placeholder="Rajesh"></div></div>
+              <div class="field"><label for="d3-lname">LAST NAME</label><div class="input-wrap"><input id="d3-lname" type="text" placeholder="Kumar"></div></div>
+              <div class="field"><label for="d3-phone">PHONE NUMBER <span class="req">*</span></label><div class="input-wrap"><input id="d3-phone" type="tel" placeholder="+91 98xxx xxxxx"></div></div>
+              <div class="field">
+                <label for="d3-pass">PASSWORD <span class="req">*</span></label>
+                <div class="input-wrap">
+                  <input id="d3-pass" type="password" placeholder="••••••••">
+                  <button type="button" class="icon-btn pwd-toggle" data-target="d3-pass" aria-label="Toggle password"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                </div>
+              </div>
+              <div style="margin-top:auto">
+                <button type="button" class="action dark" style="width:100%">NEXT <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></button>
+                <div class="authswitch">Already a driver? <b>Log in</b></div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 23. D4 / Register Step 2 -->
+    <div class="unit" data-cat="driver" data-status="refined">
+      <div class="unithead">
+        <div class="unithead-top"><div class="unithead-left"><span class="src-badge b-driver">DRIVER</span><b>D4 / Register Step 2 &mdash; Vehicle &amp; License</b></div><span class="status-pill refined">REFINED</span></div>
+        <div class="api-tag">POST /api/v1/drivers/register/</div>
+      </div>
+      <div class="phone">
+        <div class="status dark"><span>9:41</span><span class="st-icons"><svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg><svg viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="1"/></svg></span></div>
+        <div class="view">
+          <div class="scroll">
+            <div class="authhead">
+              <button class="back-btn" type="button" aria-label="Back"><svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button>
+              <div class="kicker orange">EXIT DRIVER / STEP 02 OF 04</div>
+              <h2>Vehicle &amp;<br>license.</h2>
+            </div>
+            <form class="authform" onsubmit="return false">
+              <div class="stepdots"><span class="done"></span><span class="active"></span><span></span><span></span></div>
+              <div class="field"><label for="d4-veh">VEHICLE NUMBER <span class="req">*</span></label><div class="input-wrap"><input id="d4-veh" type="text" placeholder="KL-13 AB 4521" style="text-transform:uppercase"></div></div>
+              <div class="field"><label for="d4-lic">LICENSE NUMBER <span class="req">*</span></label><div class="input-wrap"><input id="d4-lic" type="text" placeholder="KL13 20210004821" style="text-transform:uppercase"></div></div>
+              <div class="field">
+                <label>VEHICLE CAPACITY <span class="req">*</span></label>
+                <div class="seg-grid" id="capacityGroup">
+                  <button type="button" class="seg-opt active" data-cap="3"><div class="seg-top"><strong>3 PASSENGERS</strong><span class="seg-dot"></span></div><small>STANDARD AUTO</small></button>
+                  <button type="button" class="seg-opt" data-cap="5"><div class="seg-top"><strong>5 PASSENGERS</strong><span class="seg-dot"></span></div><small>LARGE AUTO</small></button>
+                </div>
+              </div>
+              <div class="btnrow" style="margin-top:auto">
+                <button type="button" class="outline">BACK</button>
+                <button type="button" class="action dark">NEXT <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 24. D5 / Register Step 3 -->
+    <div class="unit" data-cat="driver" data-status="refined">
+      <div class="unithead">
+        <div class="unithead-top"><div class="unithead-left"><span class="src-badge b-driver">DRIVER</span><b>D5 / Register Step 3 &mdash; Required Documents</b></div><span class="status-pill refined">REFINED</span></div>
+        <div class="api-tag">POST /api/v1/drivers/register/</div>
+      </div>
+      <div class="phone">
+        <div class="status dark"><span>9:41</span><span class="st-icons"><svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg><svg viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="1"/></svg></span></div>
+        <div class="view">
+          <div class="scroll">
+            <div class="authhead">
+              <button class="back-btn" type="button" aria-label="Back"><svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button>
+              <div class="kicker orange">EXIT DRIVER / STEP 03 OF 04</div>
+              <h2>Required<br>documents.</h2>
+            </div>
+            <div class="authform">
+              <div class="stepdots"><span class="done"></span><span class="done"></span><span class="active"></span><span></span></div>
+              <button type="button" class="upload-slot doc-card uploaded" data-empty-sub="Tap to upload driver photo" data-done-sub="driver_rajesh.jpg &middot; 420 KB &middot; &#10003;">
+                <div class="upload-info"><strong>DRIVER PHOTO <span style="color:var(--orange)">*</span></strong><small>driver_rajesh.jpg &middot; 420 KB &middot; &#10003;</small></div>
+                <div class="upload-icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+              </button>
+              <button type="button" class="upload-slot doc-card" data-empty-sub="Tap to upload front photo" data-done-sub="dl_kl13_front.jpg &middot; 610 KB &middot; &#10003;">
+                <div class="upload-info"><strong>DRIVING LICENSE <span style="color:var(--orange)">*</span></strong><small>Tap to upload front photo</small></div>
+                <div class="upload-icon"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+              </button>
+              <button type="button" class="upload-slot doc-card" data-empty-sub="Tap to upload auto photo" data-done-sub="auto_kl13ab4521.jpg &middot; 540 KB &middot; &#10003;">
+                <div class="upload-info"><strong>VEHICLE PHOTO <span style="color:var(--orange)">*</span></strong><small>Tap to upload auto photo</small></div>
+                <div class="upload-icon"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+              </button>
+              <p class="helper-note">All 3 documents are required for stand approval. Tap any card to toggle.</p>
+              <div class="btnrow" style="margin-top:auto">
+                <button type="button" class="outline">BACK</button>
+                <button type="button" class="action dark">NEXT <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 25. D6 / Register Step 4 -->
+    <div class="unit" data-cat="driver" data-status="refined">
+      <div class="unithead">
+        <div class="unithead-top"><div class="unithead-left"><span class="src-badge b-driver">DRIVER</span><b>D6 / Register Step 4 &mdash; Home Stand</b></div><span class="status-pill refined">REFINED</span></div>
+        <div class="api-tag">GET /stands/states &middot; /districts &middot; /stands</div>
+      </div>
+      <div class="phone">
+        <div class="status dark"><span>9:41</span><span class="st-icons"><svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg><svg viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="1"/></svg></span></div>
+        <div class="view">
+          <div class="scroll">
+            <div class="authhead">
+              <button class="back-btn" type="button" aria-label="Back"><svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button>
+              <div class="kicker orange">EXIT DRIVER / STEP 04 OF 04</div>
+              <h2>Home<br>stand.</h2>
+            </div>
+            <form class="authform" onsubmit="return false">
+              <div class="stepdots"><span class="done"></span><span class="done"></span><span class="done"></span><span class="active"></span></div>
+              <div class="field">
+                <label for="sel-state">STATE <span class="req">*</span></label>
+                <div class="input-wrap">
+                  <select id="sel-state"><option value="">Select State</option><option value="Kerala" selected>Kerala</option></select>
+                  <span class="select-chev"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></span>
+                </div>
+              </div>
+              <div class="field">
+                <label for="sel-district">DISTRICT <span class="req">*</span></label>
+                <div class="input-wrap">
+                  <select id="sel-district" class="is-placeholder"><option value="">Select District</option></select>
+                  <span class="select-chev"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></span>
+                </div>
+              </div>
+              <div class="field">
+                <label for="sel-stand">HOME STAND <span class="req">*</span></label>
+                <div class="input-wrap">
+                  <select id="sel-stand" class="is-placeholder" disabled><option value="">Select Stand</option></select>
+                  <span class="select-chev"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></span>
+                </div>
+              </div>
+              <p class="helper-note">Districts load after selecting a state; stands load after selecting a district.</p>
+              <div class="btnrow" style="margin-top:auto">
+                <button type="button" class="outline">BACK</button>
+                <button type="button" class="action dark" id="dCompleteBtn" disabled>COMPLETE REGISTRATION <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></button>
+              </div>
+            </form>
+          </div>
+          <div class="phone-toast" id="toast-d6"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span>Application submitted for stand approval.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 26. D7 / Application pending -->
+    <div class="unit" data-cat="driver" data-status="refined">
+      <div class="unithead">
+        <div class="unithead-top"><div class="unithead-left"><span class="src-badge b-driver">DRIVER</span><b>D7 / Application pending</b></div><span class="status-pill refined">REFINED</span></div>
+        <div class="api-tag">GET /api/v1/drivers/details/</div>
+      </div>
+      <div class="phone">
+        <div class="status dark"><span>9:41</span><span class="st-icons"><svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg><svg viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="1"/></svg></span></div>
+        <div class="view">
+          <div class="fullmsg dark">
+            <div class="fm-icon"><svg viewBox="0 0 24 24"><path d="M5 22h14M5 2h14M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/></svg></div>
+            <h3>Under review.</h3>
+            <p>Your application is being reviewed. Check back here to see when it's approved.</p>
+            <button class="outline light">CHECK STATUS</button>
+            <div class="helplink">Log out</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ========================================================================
+     SECTION 6: DRIVER APP — HOME & RIDE FLOW (6)
+     ======================================================================== -->
+<section class="section-block driver-mode" data-cat="driver">
+  <div class="section-header">
+    <h2>6. Driver App &mdash; Home &amp; Ride Flow</h2>
+    <span>6 screens</span>
+  </div>
+  <div class="board">
+
+    <!-- 27. D8 / Driver home — online -->
+    <div class="unit" data-cat="driver" data-status="refined">
+      <div class="unithead">
+        <div class="unithead-top"><div class="unithead-left"><span class="src-badge b-driver">DRIVER</span><b>D8 / Driver home &mdash; online</b></div><span class="status-pill refined">REFINED</span></div>
+        <div class="api-tag">GET /stands/driver-status/ &middot; POST /stands/leave/</div>
+      </div>
+      <div class="phone">
+        <div class="status chalk"><span>9:41</span><span class="st-icons"><svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg><svg viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="1"/></svg></span></div>
+        <div class="view">
+          <div class="scroll has-nav">
+            <div class="homehead"><div class="kicker orange">CHELIMPARAMBA STAND</div><h2>Good to see<br>you, Rajesh.</h2></div>
+            <div class="togglerow" id="d8Toggle">
+              <div><strong id="d8Title">You're online</strong><small id="d8Sub">Receiving ride requests</small></div>
+              <div class="toggleswitch on" id="d8Switch"><div class="knob"></div></div>
+            </div>
+            <div class="queue-active-card" id="d8Banner">
+              <span class="live-dot"></span>
+              <div><strong>IN STAND QUEUE</strong><small>Ready for nearby requests &middot; Heartbeat active</small></div>
+            </div>
+            <div class="statsrow tnum" style="padding:0 18px">
+              <div><b>&#9733; 4.8</b><small>Rating</small></div>
+              <div><b>112</b><small>Ratings</small></div>
+            </div>
+          </div>
+          <nav class="nav">
+            <button class="active"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>HOME</button>
+            <button><svg viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>RIDES</button>
+            <button><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>YOU</button>
+          </nav>
+        </div>
+      </div>
+    </div>
+
+    <!-- 28. D9 / Driver home — offline -->
+    <div class="unit" data-cat="driver" data-status="refined">
+      <div class="unithead">
+        <div class="unithead-top"><div class="unithead-left"><span class="src-badge b-driver">DRIVER</span><b>D9 / Driver home &mdash; offline</b></div><span class="status-pill refined">REFINED</span></div>
+        <div class="api-tag">POST /api/v1/stands/enter/</div>
+      </div>
+      <div class="phone">
+        <div class="status chalk"><span>9:41</span><span class="st-icons"><svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg><svg viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="1"/></svg></span></div>
+        <div class="view">
+          <div class="scroll has-nav">
+            <div class="homehead"><div class="kicker orange">CHELIMPARAMBA STAND</div><h2>You're<br>offline.</h2></div>
+            <div class="togglerow">
+              <div><strong>Go online</strong><small>Join the queue to receive rides</small></div>
+              <div class="toggleswitch"><div class="knob"></div></div>
+            </div>
+            <div class="geofence-note">
+              <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              <span>Must be inside Chelimparamba Stand to go online.</span>
+            </div>
+            <div class="statsrow tnum" style="padding:0 18px">
+              <div><b>&#9733; 4.8</b><small>Rating</small></div>
+              <div><b>112</b><small>Ratings</small></div>
+            </div>
+          </div>
+          <nav class="nav">
+            <button class="active"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>HOME</button>
+            <button><svg viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>RIDES</button>
+            <button><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>YOU</button>
+          </nav>
+        </div>
+      </div>
+    </div>
+
+    <!-- 29. D10 / Incoming request -->
+    <div class="unit" data-cat="driver" data-status="refined">
+      <div class="unithead">
+        <div class="unithead-top"><div class="unithead-left"><span class="src-badge b-driver">DRIVER</span><b>D10 / Incoming request</b></div><span class="status-pill refined">REFINED</span></div>
+        <div class="api-tag">FCM RIDE_REQUEST &middot; GET /rides/{id}/geometry/</div>
+      </div>
+      <div class="phone">
+        <div class="status dark"><span>9:41</span><span class="st-icons"><svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg><svg viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="1"/></svg></span></div>
+        <div class="view">
+          <div class="scroll" style="background:var(--night)">
+            <div class="ridepage">
+              <div class="kicker role" style="margin-bottom:12px">NEW RIDE REQUEST</div>
+              <div class="pair tnum">
+                <div><b>0.4 km</b><small>Pickup from you</small></div>
+                <div><b>6.4 km</b><small>Total trip</small></div>
+              </div>
+              <div class="standbox" style="margin:0 0 12px">
+                <div><small style="margin:0 0 3px">DESTINATION</small><strong style="font-size:16px">Alleppey Backwaters</strong></div>
+              </div>
+              <div class="mapbox tall">
+                <svg viewBox="0 0 220 120"><g stroke="#1b4d3f" stroke-width="1" fill="none"><path d="M0 30H220M0 64H220M0 96H220M55 0V120M110 0V120M165 0V120"/></g><path d="M26 88 Q64 82 92 58" stroke="#D7F36A" stroke-dasharray="5 4" fill="none" stroke-width="2.5" stroke-linecap="round"/><path d="M92 58 Q145 18 194 30" stroke="#FF6847" fill="none" stroke-width="2.8" stroke-linecap="round"/><circle cx="26" cy="88" r="5" fill="#D7F36A"/><circle cx="92" cy="58" r="5" fill="#fff" stroke="#071D19" stroke-width="2"/><circle cx="194" cy="30" r="5.5" fill="#FF6847"/></svg>
+                <div class="map-legend"><span><b style="color:var(--acid)">---</b> TO PICKUP</span><span><b style="color:var(--orange)">&mdash;</b> TO DESTINATION</span></div>
+              </div>
+              <div class="countdownbar" style="margin:4px 0 6px"><div class="fill"></div></div>
+              <p class="tnum" style="text-align:center;font:10px var(--mono);color:#a6b9ad;margin:0 0 14px">18s to respond</p>
+              <div class="btnrow" style="margin-top:auto">
+                <button class="action danger" style="flex:1">DECLINE</button>
+                <button class="action acid" style="flex:1.35">ACCEPT</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 30. D11 / Pickup and OTP -->
+    <div class="unit" data-cat="driver" data-status="refined">
+      <div class="unithead">
+        <div class="unithead-top"><div class="unithead-left"><span class="src-badge b-driver">DRIVER</span><b>D11 / Pickup and OTP</b></div><span class="status-pill refined">REFINED</span></div>
+        <div class="api-tag">POST /rides/{id}/accept/ &middot; POST /rides/{id}/verify-otp/</div>
+      </div>
+      <div class="phone">
+        <div class="status dark"><span>9:41</span><span class="st-icons"><svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg><svg viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="1"/></svg></span></div>
+        <div class="view">
+          <div class="scroll" style="background:var(--night)">
+            <div class="ridepage">
+              <div class="kicker role">PICKING UP</div>
+              <h2>Head to<br><em>Anjali.</em></h2>
+              <div class="drivercard" style="margin:0 0 12px">
+                <div class="avatar">A</div>
+                <div class="info"><strong>Anjali</strong><small>0.4 KM AWAY &middot; TO ALLEPPEY BACKWATERS</small></div>
+                <button class="call-circle" type="button" aria-label="Call passenger"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button>
+              </div>
+              <button class="action pine-btn" style="width:100%;margin-bottom:12px">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+                NAVIGATE TO PICKUP &#8599;
+              </button>
+              <div style="text-align:center;font:9.5px var(--mono);color:var(--acid);margin-bottom:4px" class="tnum">FARE TO COLLECT &middot; &#8377;85 CASH</div>
+              <div class="ticket">
+                <div><b>ENTER CODE FROM PASSENGER</b><small>ASK THEM TO READ IT ALOUD</small></div>
+              </div>
+              <div class="otprow" id="d11Otp">
+                <input class="otp-box filled" maxlength="1" inputmode="numeric" value="4" aria-label="OTP 1">
+                <input class="otp-box filled" maxlength="1" inputmode="numeric" value="8" aria-label="OTP 2">
+                <input class="otp-box on filled" maxlength="1" inputmode="numeric" value="2" aria-label="OTP 3">
+                <input class="otp-box" maxlength="1" inputmode="numeric" placeholder="·" aria-label="OTP 4">
+              </div>
+              <button class="action acid" style="width:100%;margin-top:12px">VERIFY CODE</button>
+              <button class="action danger" style="width:100%;margin-top:10px">CANCEL RIDE</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 31. D12 / Code verified -->
+    <div class="unit" data-cat="driver" data-status="new">
+      <div class="unithead">
+        <div class="unithead-top"><div class="unithead-left"><span class="src-badge b-driver">DRIVER</span><b>D12 / Code verified</b></div><span class="status-pill new">NEW</span></div>
+        <div class="api-tag">POST /rides/{id}/verify-otp/ (COMPLETED)</div>
+      </div>
+      <div class="phone">
+        <div class="status sky"><span>9:41</span><span class="st-icons"><svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg><svg viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="1"/></svg></span></div>
+        <div class="view">
+          <div class="scroll has-nav">
+            <div class="completehead">
+              <div class="kicker dark">&#10003; CODE VERIFIED</div>
+              <div class="fare tnum">&#8377;85</div>
+              <p>COLLECT IN CASH &middot; ALLEPPEY BACKWATERS</p>
+            </div>
+            <div style="padding:20px 18px">
+              <div class="statsrow tnum">
+                <div><b>6.4 km</b><small>Trip distance</small></div>
+                <div><b>Cash</b><small>Payment</small></div>
+              </div>
+              <button class="action dark" style="width:100%;margin-bottom:9px">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+                NAVIGATE TO DESTINATION &#8599;
+              </button>
+              <button class="outline" style="width:100%">GO HOME</button>
+            </div>
+          </div>
+          <nav class="nav">
+            <button class="active"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>HOME</button>
+            <button><svg viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>RIDES</button>
+            <button><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>YOU</button>
+          </nav>
+        </div>
+      </div>
+    </div>
+
+    <!-- 32. D13 / Passenger cancelled -->
+    <div class="unit" data-cat="driver" data-status="final">
+      <div class="unithead">
+        <div class="unithead-top"><div class="unithead-left"><span class="src-badge b-driver">DRIVER</span><b>D13 / Passenger cancelled</b></div><span class="status-pill final">FINAL</span></div>
+        <div class="api-tag">FCM RIDE_UPDATE (by PASSENGER)</div>
+      </div>
+      <div class="phone">
+        <div class="status chalk"><span>9:41</span><span class="st-icons"><svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg><svg viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="1"/></svg></span></div>
+        <div class="view">
+          <div class="fullmsg">
+            <div class="fm-icon" style="color:var(--orange)"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+            <h3>Passenger<br>cancelled.</h3>
+            <p>You're back at the front of the queue.</p>
+            <button class="action dark">OK</button>
+            <button class="outline">GO HOME</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ========================================================================
+     SECTION 7: DRIVER APP — RIDES & PROFILE (3)
+     ======================================================================== -->
+<section class="section-block driver-mode" data-cat="driver">
+  <div class="section-header">
+    <h2>7. Driver App &mdash; Rides &amp; Profile</h2>
+    <span>3 screens</span>
+  </div>
+  <div class="board">
+
+    <!-- 33. D14 / Driver rides -->
+    <div class="unit" data-cat="driver" data-status="new">
+      <div class="unithead">
+        <div class="unithead-top"><div class="unithead-left"><span class="src-badge b-driver">DRIVER</span><b>D14 / Driver rides</b></div><span class="status-pill new">NEW</span></div>
+        <div class="api-tag">GET /api/v1/rides/history/?role=driver</div>
+      </div>
+      <div class="phone">
+        <div class="status chalk"><span>9:41</span><span class="st-icons"><svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg><svg viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="1"/></svg></span></div>
+        <div class="view">
+          <div class="scroll has-nav">
+            <div class="listhead"><div class="kicker">RIDE HISTORY</div><h2>Your<br>rides.</h2></div>
+            <div class="ridecard">
+              <div class="meta"><small class="tnum">06/12/2026 &middot; 10:23</small><strong>Alleppey Backwaters &middot; Anjali</strong></div>
+              <div class="right"><span class="pill-status completed">COMPLETED</span><div class="fare tnum">&#8377;85</div></div>
+            </div>
+            <div class="ridecard">
+              <div class="meta"><small class="tnum">02/12/2026 &middot; 18:20</small><strong>Bus Stand &middot; Anil</strong></div>
+              <div class="right"><span class="pill-status cancelled">CANCELLED</span></div>
+            </div>
+          </div>
+          <nav class="nav">
+            <button><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>HOME</button>
+            <button class="active"><svg viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>RIDES</button>
+            <button><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>YOU</button>
+          </nav>
+        </div>
+      </div>
+    </div>
+
+    <!-- 34. D15 / Driver profile -->
+    <div class="unit" data-cat="driver" data-status="refined">
+      <div class="unithead">
+        <div class="unithead-top"><div class="unithead-left"><span class="src-badge b-driver">DRIVER</span><b>D15 / Driver profile</b></div><span class="status-pill refined">REFINED</span></div>
+        <div class="api-tag">GET /drivers/details/ &middot; POST /auth/logout/</div>
+      </div>
+      <div class="phone">
+        <div class="status sky"><span>9:41</span><span class="st-icons"><svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg><svg viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="1"/></svg></span></div>
+        <div class="view">
+          <div class="scroll has-nav">
+            <div class="profiletop">
+              <div class="avatar">R</div>
+              <div class="kicker dark">DRIVER PARTNER / APPROVED</div>
+              <h2>Rajesh K.</h2>
+              <p>KL-13 AB 4521 &middot; CHELIMPARAMBA STAND</p>
+            </div>
+            <div class="profilemenu">
+              <div class="mrow">Ratings &amp; reviews <span class="tnum">&#9733; 4.8 &#8599;</span></div>
+              <div class="mrow">Vehicle <span style="color:var(--muted)">KL-13 AB 4521</span></div>
+              <div class="mrow">Home stand <span style="color:var(--muted)">Chelimparamba</span></div>
+              <div class="mrow danger">Log out <span>&#8599;</span></div>
+            </div>
+          </div>
+          <nav class="nav">
+            <button><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>HOME</button>
+            <button><svg viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>RIDES</button>
+            <button class="active"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>YOU</button>
+          </nav>
+        </div>
+      </div>
+    </div>
+
+    <!-- 35. D16 / Ratings and reviews -->
+    <div class="unit" data-cat="driver" data-status="new">
+      <div class="unithead">
+        <div class="unithead-top"><div class="unithead-left"><span class="src-badge b-driver">DRIVER</span><b>D16 / Ratings and reviews</b></div><span class="status-pill new">NEW</span></div>
+        <div class="api-tag">GET /api/v1/drivers/ratings/?page=1</div>
+      </div>
+      <div class="phone">
+        <div class="status sky"><span>9:41</span><span class="st-icons"><svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg><svg viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="1"/></svg></span></div>
+        <div class="view">
+          <div class="scroll has-nav">
+            <div class="profiletop">
+              <button class="back-btn" style="color:var(--night)" type="button" aria-label="Back"><svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button>
+              <div class="kicker dark">RATINGS &amp; REVIEWS</div>
+              <h2 class="tnum" style="font-size:42px;margin:6px 0">4.8 &#9733;</h2>
+              <p class="tnum">112 RATINGS</p>
+            </div>
+            <div class="review-card">
+              <div class="review-card-top"><strong>Anjali M.</strong><span class="tnum">06/12/2026</span></div>
+              <div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9733; 5</div>
+              <p>Smooth ride and reached on time.</p>
+            </div>
+            <div class="review-card">
+              <div class="review-card-top"><strong>Anil K.</strong><span class="tnum">02/12/2026</span></div>
+              <div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9734; 4</div>
+              <p>Polite driver and clean auto.</p>
+            </div>
+          </div>
+          <nav class="nav">
+            <button><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>HOME</button>
+            <button><svg viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>RIDES</button>
+            <button class="active"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>YOU</button>
+          </nav>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ========================================================================
+     SECTION 8: SYSTEM STATES (15)
+     ======================================================================== -->
+<section class="section-block" data-cat="states">
+  <div class="section-header">
+    <h2>8. System States</h2>
+    <span>15 screens</span>
+  </div>
+  <div class="board">
+
+    <!-- 36. Skeleton loading -->
+    <div class="unit" data-cat="states" data-status="final">
+      <div class="unithead"><div class="unithead-top"><div class="unithead-left"><span class="src-badge b-states">STATES</span><b>S1 / Skeleton loading</b></div><span class="status-pill final">FINAL</span></div><div class="api-tag">Loading state</div></div>
+      <div class="miniframe">
+        <div class="contextlabel"><div class="kicker">LOADING NEARBY PLACES&hellip;</div></div>
+        <div class="skelrow"><div class="skel thumb"></div><div style="flex:1"><div class="skel line" style="width:40%"></div><div class="skel line" style="width:85%"></div><div class="skel line" style="width:55%"></div></div></div>
+        <div class="skelrow"><div class="skel thumb"></div><div style="flex:1"><div class="skel line" style="width:35%"></div><div class="skel line" style="width:75%"></div><div class="skel line" style="width:50%"></div></div></div>
+        <div class="skelrow"><div class="skel thumb"></div><div style="flex:1"><div class="skel line" style="width:45%"></div><div class="skel line" style="width:80%"></div></div></div>
+      </div>
+    </div>
+
+    <!-- 37. Image load / error -->
+    <div class="unit" data-cat="states" data-status="final">
+      <div class="unithead"><div class="unithead-top"><div class="unithead-left"><span class="src-badge b-states">STATES</span><b>S2 / Image load &amp; error</b></div><span class="status-pill final">FINAL</span></div><div class="api-tag">Coil AsyncImage fallback</div></div>
+      <div class="miniframe">
+        <div class="contextlabel"><div class="kicker">THUMBNAIL STATES</div></div>
+        <div class="imgstates">
+          <div class="cell skel">loading&hellip;</div>
+          <div class="cell" style="background:#F2F0ED;border:1px solid var(--line)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8a948c" stroke-width="1.8"><line x1="2" y1="2" x2="22" y2="22"/><path d="M10.41 10.41a2 2 0 1 1-2.83-2.83"/><path d="M21 15V5a2 2 0 0 0-2-2H9"/><path d="M3.59 3.59A2 2 0 0 0 3 5v14a2 2 0 0 0 2 2h14"/></svg>failed to load</div>
+        </div>
+        <p style="padding:0 14px;font-size:10px;color:var(--muted);line-height:1.45;margin:0">Coil placeholder + error drawable. Never leave a blank card.</p>
+      </div>
+    </div>
+
+    <!-- 38. Empty state -->
+    <div class="unit" data-cat="states" data-status="final">
+      <div class="unithead"><div class="unithead-top"><div class="unithead-left"><span class="src-badge b-states">STATES</span><b>S3 / Empty state</b></div><span class="status-pill final">FINAL</span></div><div class="api-tag">total_pages == 0</div></div>
+      <div class="state-phone"><div class="fullmsg"><div class="fm-icon"><svg viewBox="0 0 24 24"><path d="M4 16V10l3-5h9l4 5v6H4z"/><circle cx="7.5" cy="17.5" r="2"/><circle cx="16.5" cy="17.5" r="2"/></svg></div><h3>No rides yet.</h3><p>Request your first ride and it'll show up here.</p><button class="action dark">REQUEST A RIDE</button></div></div>
+    </div>
+
+    <!-- 39. Error state -->
+    <div class="unit" data-cat="states" data-status="final">
+      <div class="unithead"><div class="unithead-top"><div class="unithead-left"><span class="src-badge b-states">STATES</span><b>S4 / Error state</b></div><span class="status-pill final">FINAL</span></div><div class="api-tag">5xx / Network error</div></div>
+      <div class="state-phone"><div class="fullmsg"><div class="fm-icon" style="color:var(--orange)"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div><h3>Couldn't load this.</h3><p>Check your connection and try again.</p><button class="action dark">RETRY</button></div></div>
+    </div>
+
+    <!-- 40. Offline banner -->
+    <div class="unit" data-cat="states" data-status="final">
+      <div class="unithead"><div class="unithead-top"><div class="unithead-left"><span class="src-badge b-states">STATES</span><b>S5 / Offline banner</b></div><span class="status-pill final">FINAL</span></div><div class="api-tag">ConnectivityObserver</div></div>
+      <div class="miniframe">
+        <div class="banner offline"><svg viewBox="0 0 24 24"><line x1="1" y1="1" x2="23" y2="23"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/><path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg><span>You're offline.</span></div>
+        <div class="bgcontext"><div class="skelrow"><div class="skel thumb"></div><div style="flex:1"><div class="skel line" style="width:45%"></div><div class="skel line" style="width:75%"></div></div></div><div class="skelrow"><div class="skel thumb"></div><div style="flex:1"><div class="skel line" style="width:35%"></div><div class="skel line" style="width:70%"></div></div></div></div>
+      </div>
+    </div>
+
+    <!-- 41. Foreground notification -->
+    <div class="unit" data-cat="states" data-status="final">
+      <div class="unithead"><div class="unithead-top"><div class="unithead-left"><span class="src-badge b-states">STATES</span><b>S6 / Foreground notification</b></div><span class="status-pill final">FINAL</span></div><div class="api-tag">FCM RIDE_UPDATE</div></div>
+      <div class="miniframe">
+        <div class="banner fg"><svg viewBox="0 0 24 24"><path d="M4 16V10l3-5h9l4 5v6H4z"/><circle cx="7.5" cy="17.5" r="2"/><circle cx="16.5" cy="17.5" r="2"/></svg><span style="flex:1">Rajesh accepted your ride</span><span style="font:10px var(--mono)">&#8599;</span></div>
+        <div class="bgcontext" style="opacity:.35;padding:54px 16px"><div class="kicker">THE LOCAL INDEX</div><div style="font:700 26px var(--display);margin-top:6px">What are<br>you after?</div></div>
+      </div>
+    </div>
+
+    <!-- 42. Session expired -->
+    <div class="unit" data-cat="states" data-status="final">
+      <div class="unithead"><div class="unithead-top"><div class="unithead-left"><span class="src-badge b-states">STATES</span><b>S7 / Session expired</b></div><span class="status-pill final">FINAL</span></div><div class="api-tag">401 TOKEN_INVALID</div></div>
+      <div class="miniframe">
+        <div class="dimbg"><div class="dialog"><div class="d-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><h3>Session expired.</h3><p>Please log in again to continue.</p><div class="row"><button class="outline">CANCEL</button><button class="action dark">LOG IN</button></div></div></div>
+      </div>
+    </div>
+
+    <!-- 43. Location rationale -->
+    <div class="unit" data-cat="states" data-status="final">
+      <div class="unithead"><div class="unithead-top"><div class="unithead-left"><span class="src-badge b-states">STATES</span><b>S8 / Location rationale</b></div><span class="status-pill final">FINAL</span></div><div class="api-tag">ACCESS_FINE_LOCATION</div></div>
+      <div class="state-phone"><div class="fullmsg"><div class="fm-icon"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div><h3>Find rides<br>near you.</h3><p>exit uses your location to match you with the nearest stand and show nearby places.</p><button class="action dark">ALLOW LOCATION ACCESS</button><div class="helplink" style="color:var(--muted)">Not now</div></div></div>
+    </div>
+
+    <!-- 44. Location services off -->
+    <div class="unit" data-cat="states" data-status="final">
+      <div class="unithead"><div class="unithead-top"><div class="unithead-left"><span class="src-badge b-states">STATES</span><b>S9 / Location services off</b></div><span class="status-pill final">FINAL</span></div><div class="api-tag">GPS disabled</div></div>
+      <div class="state-phone"><div class="fullmsg"><div class="fm-icon"><svg viewBox="0 0 24 24"><line x1="2" y1="2" x2="22" y2="22"/><circle cx="12" cy="12" r="7"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/></svg></div><h3>Turn on<br>location.</h3><p>Your device's location services are off. Turn them on to request a ride.</p><button class="action dark">OPEN SETTINGS</button></div></div>
+    </div>
+
+    <!-- 45. Notification rationale -->
+    <div class="unit" data-cat="states" data-status="final">
+      <div class="unithead"><div class="unithead-top"><div class="unithead-left"><span class="src-badge b-states">STATES</span><b>S10 / Notification rationale</b></div><span class="status-pill final">FINAL</span></div><div class="api-tag">POST_NOTIFICATIONS (Android 13+)</div></div>
+      <div class="state-phone"><div class="fullmsg"><div class="fm-icon"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div><h3>Stay<br>updated.</h3><p>Get notified the moment a driver accepts your ride or arrives.</p><button class="action dark">ALLOW NOTIFICATIONS</button><div class="helplink" style="color:var(--muted)">Not now</div></div></div>
+    </div>
+
+    <!-- 46. Inline validation -->
+    <div class="unit" data-cat="states" data-status="final">
+      <div class="unithead"><div class="unithead-top"><div class="unithead-left"><span class="src-badge b-states">STATES</span><b>S11 / Inline validation</b></div><span class="status-pill final">FINAL</span></div><div class="api-tag">400 VALIDATION_ERROR</div></div>
+      <div class="miniframe">
+        <div class="fieldstack">
+          <div class="fieldwrap err"><span class="lbl">Phone number</span><div class="val">98765</div><span class="errtxt">Enter a valid 10-digit number</span></div>
+          <div class="fieldwrap ok"><span class="lbl">Password</span><div class="val">••••••••</div><span class="oktxt">Looks good</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 47. OTP / code input -->
+    <div class="unit" data-cat="states" data-status="final">
+      <div class="unithead"><div class="unithead-top"><div class="unithead-left"><span class="src-badge b-states">STATES</span><b>S12 / OTP / code input</b></div><span class="status-pill final">FINAL</span></div><div class="api-tag">400 WRONG_OTP &middot; 429 OTP_LOCKED</div></div>
+      <div class="miniframe">
+        <div class="contextlabel"><div class="kicker">ENTER CODE FROM PASSENGER</div></div>
+        <div class="otpwrap"><div class="otpbox-light filled">4</div><div class="otpbox-light filled">8</div><div class="otpbox-light active">2</div><div class="otpbox-light">&middot;</div></div>
+        <p style="text-align:center;font-size:10px;color:var(--muted);margin:6px 0 0">Auto-submits once all 4 digits are entered.</p>
+      </div>
+    </div>
+
+    <!-- 48. Danger confirmation -->
+    <div class="unit" data-cat="states" data-status="refined">
+      <div class="unithead"><div class="unithead-top"><div class="unithead-left"><span class="src-badge b-states">STATES</span><b>S13 / Danger confirmation</b></div><span class="status-pill refined">REFINED</span></div><div class="api-tag">POST /api/v1/rides/{id}/cancel/</div></div>
+      <div class="miniframe">
+        <div class="dimbg"><div class="dialog"><div class="d-icon danger"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div><h3>Cancel this ride?</h3><p>Rajesh K. will be notified and this ride will end.</p><div class="row"><button class="outline">KEEP RIDE</button><button class="action danger">CANCEL RIDE</button></div></div></div>
+      </div>
+    </div>
+
+    <!-- 49. Neutral confirmation -->
+    <div class="unit" data-cat="states" data-status="final">
+      <div class="unithead"><div class="unithead-top"><div class="unithead-left"><span class="src-badge b-states">STATES</span><b>S14 / Neutral confirmation</b></div><span class="status-pill final">FINAL</span></div><div class="api-tag">POST /api/v1/auth/logout/</div></div>
+      <div class="miniframe">
+        <div class="dimbg"><div class="dialog"><div class="d-icon"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></div><h3>Log out?</h3><p>You can log back in any time with your phone number.</p><div class="row"><button class="outline">STAY LOGGED IN</button><button class="action dark">LOG OUT</button></div></div></div>
+      </div>
+    </div>
+
+    <!-- 50. Toast / snackbar -->
+    <div class="unit" data-cat="states" data-status="refined">
+      <div class="unithead"><div class="unithead-top"><div class="unithead-left"><span class="src-badge b-states">STATES</span><b>S15 / Toast / snackbar</b></div><span class="status-pill refined">REFINED</span></div><div class="api-tag">SnackbarHost</div></div>
+      <div class="miniframe">
+        <div class="bgcontext" style="opacity:.4;padding:16px"><div class="kicker">PAITHALMALA &middot; KANNUR</div><div style="font:700 24px var(--display);margin-top:6px">Paithalmala<br>View Point</div></div>
+        <div class="toastwrap"><svg width="15" height="15" viewBox="0 0 24 24" fill="#FF6847" stroke="#FF6847" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><b>Rating submitted</b></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<p class="footer">exit &mdash; REFINED FINAL SCREENS (50). Unified Compose design system, Lucide-style SVGs, and 100% aligned with API_REFERENCE.md.</p>
+</main>
+
+<script>
+(function(){
+  /* 1. Top Filter Bar */
+  const filterBtns = Array.from(document.querySelectorAll('#filterGroup .f-btn'));
+  const units = Array.from(document.querySelectorAll('.unit'));
+  const sections = Array.from(document.querySelectorAll('.section-block'));
+  const emptyMsg = document.getElementById('emptyMsg');
+
+  function applyFilter(mode){
+    let visible = 0;
+    units.forEach(u => {
+      const cat = u.dataset.cat;
+      const st = u.dataset.status;
+      let show = false;
+      if(mode === 'all') show = true;
+      else if(mode === 'changed') show = (st === 'refined' || st === 'new');
+      else show = (cat === mode);
+      u.classList.toggle('hidden', !show);
+      if(show) visible++;
+    });
+    sections.forEach(sec => {
+      sec.style.display = sec.querySelector('.unit:not(.hidden)') ? '' : 'none';
+    });
+    emptyMsg.style.display = visible === 0 ? 'block' : 'none';
+  }
+  filterBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      filterBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      applyFilter(btn.dataset.filter);
+    });
+  });
+
+  /* 2. Password Eye Toggles */
+  const SVG_EYE = '<svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const SVG_EYE_OFF = '<svg viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+  const SVG_CHECK = '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>';
+  const SVG_UPLOAD = '<svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>';
+  const SVG_CAMERA = '<svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
+
+  document.querySelectorAll('.pwd-toggle').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const inp = document.getElementById(btn.dataset.target);
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      btn.innerHTML = show ? SVG_EYE_OFF : SVG_EYE;
+    });
+  });
+
+  function showToast(id, msg){
+    const el = document.getElementById(id);
+    if(!el) return;
+    if(msg) el.querySelector('span').textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  /* 3. P3 Passenger Registration Interactive Controls */
+  const p3Fname = document.getElementById('p3-fname');
+  const pAvatar = document.getElementById('pAvatarPreview');
+  const pPhotoSlot = document.getElementById('pPhotoSlot');
+  let pUploaded = false;
+  function syncAvatar(){
+    if(pUploaded){
+      pAvatar.innerHTML = SVG_CHECK;
+      const s = pAvatar.querySelector('svg');
+      s.style.cssText = 'width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2.5';
+    } else {
+      pAvatar.textContent = (p3Fname.value.trim() || 'A')[0].toUpperCase();
+    }
+  }
+  p3Fname.addEventListener('input', syncAvatar);
+  pPhotoSlot.addEventListener('click', () => {
+    pUploaded = !pUploaded;
+    pPhotoSlot.classList.toggle('uploaded', pUploaded);
+    document.getElementById('pPhotoTitle').textContent = pUploaded ? 'profile_anjali.jpg' : 'Select profile photo';
+    document.getElementById('pPhotoSub').innerHTML = pUploaded ? 'UPLOADED &middot; &#10003;' : 'OPTIONAL &middot; TAP TO PREVIEW';
+    document.getElementById('pPhotoIcon').innerHTML = pUploaded ? SVG_CHECK : SVG_CAMERA;
+    syncAvatar();
+  });
+  document.querySelectorAll('#sexChips .chip-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const was = btn.classList.contains('active');
+      document.querySelectorAll('#sexChips .chip-btn').forEach(b => b.classList.remove('active'));
+      if(!was) btn.classList.add('active');
+    });
+  });
+  document.getElementById('pSubmitBtn').addEventListener('click', () => showToast('toast-p3'));
+
+  /* 4. P5 Category Chips */
+  document.querySelectorAll('#catChips .outline').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#catChips .outline').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+
+  /* 5. Save Heart Toggles (P6, P18) */
+  document.querySelectorAll('.save-toggle').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const saved = btn.classList.toggle('saved');
+      const svg = btn.querySelector('svg');
+      if(svg && !btn.classList.contains('hero-circle')){
+        svg.style.fill = saved ? 'currentColor' : 'none';
+      }
+    });
+  });
+
+  /* 6. Interactive Star Ratings (P7, P17) */
+  document.querySelectorAll('.star-row').forEach(row => {
+    const stars = Array.from(row.querySelectorAll('.star-btn'));
+    stars.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const val = Number(btn.dataset.val);
+        stars.forEach(s => s.classList.toggle('on', Number(s.dataset.val) <= val));
+      });
+    });
+  });
+
+  /* 7. P11 Live Elapsed Timer */
+  let waitSec = 24;
+  const waitEl = document.getElementById('waitTimer');
+  setInterval(() => {
+    waitSec = (waitSec + 1) % 3600;
+    const m = String(Math.floor(waitSec / 60)).padStart(2, '0');
+    const s = String(waitSec % 60).padStart(2, '0');
+    waitEl.textContent = `${m}:${s}`;
+  }, 1000);
+
+  /* 8. D4 Vehicle Capacity & D5 Document Cards */
+  document.querySelectorAll('#capacityGroup .seg-opt').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#capacityGroup .seg-opt').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+  document.querySelectorAll('.doc-card').forEach(card => {
+    card.addEventListener('click', () => {
+      const up = card.classList.toggle('uploaded');
+      card.querySelector('small').innerHTML = up ? card.dataset.doneSub : card.dataset.emptySub;
+      card.querySelector('.upload-icon').innerHTML = up ? SVG_CHECK : SVG_UPLOAD;
+    });
+  });
+
+  /* 9. D6 Cascading State -> District -> Stand */
+  const STANDS = {
+    Kerala: {
+      Kannur: ['Chelimparamba Stand', 'Edathotty', 'Town Bus Stand', 'Caltex Junction Stand'],
+      Kozhikode: ['Mananchira Stand', 'Palayam Stand', 'Beach Road Stand'],
+      Alappuzha: ['Boat Jetty Stand', 'Mullakkal Stand']
+    }
+  };
+  const sState = document.getElementById('sel-state');
+  const sDist = document.getElementById('sel-district');
+  const sStand = document.getElementById('sel-stand');
+  const dComplete = document.getElementById('dCompleteBtn');
+  function syncPh(el){ el.classList.toggle('is-placeholder', !el.value); }
+  function loadDist(){
+    sDist.innerHTML = '<option value="">Select District</option>';
+    sStand.innerHTML = '<option value="">Select Stand</option>';
+    sStand.disabled = true; dComplete.disabled = true;
+    if(sState.value && STANDS[sState.value]){
+      Object.keys(STANDS[sState.value]).forEach(d => {
+        const o = document.createElement('option'); o.value = d; o.textContent = d; sDist.appendChild(o);
+      });
+      sDist.disabled = false;
+    } else sDist.disabled = true;
+    syncPh(sState); syncPh(sDist); syncPh(sStand);
+  }
+  function loadStands(){
+    sStand.innerHTML = '<option value="">Select Stand</option>';
+    dComplete.disabled = true;
+    if(sState.value && sDist.value && STANDS[sState.value][sDist.value]){
+      STANDS[sState.value][sDist.value].forEach(st => {
+        const o = document.createElement('option'); o.value = st; o.textContent = st; sStand.appendChild(o);
+      });
+      sStand.disabled = false;
+    } else sStand.disabled = true;
+    syncPh(sDist); syncPh(sStand);
+  }
+  sState.addEventListener('change', loadDist);
+  sDist.addEventListener('change', loadStands);
+  sStand.addEventListener('change', () => { syncPh(sStand); dComplete.disabled = !sStand.value; });
+  dComplete.addEventListener('click', () => showToast('toast-d6', `Registered at ${sStand.value} (${sDist.value}).`));
+  loadDist();
+
+  /* 10. D8 Interactive Online/Offline Toggle */
+  const d8Toggle = document.getElementById('d8Toggle');
+  let d8Online = true;
+  d8Toggle.addEventListener('click', () => {
+    d8Online = !d8Online;
+    document.getElementById('d8Switch').classList.toggle('on', d8Online);
+    document.getElementById('d8Title').textContent = d8Online ? "You're online" : "Go online";
+    document.getElementById('d8Sub').textContent = d8Online ? "Receiving ride requests" : "Join the queue to receive rides";
+    document.getElementById('d8Banner').style.display = d8Online ? 'flex' : 'none';
+  });
+
+  /* 11. D11 Interactive 4-Box OTP Input */
+  const otpInputs = Array.from(document.querySelectorAll('#d11Otp .otp-box'));
+  otpInputs.forEach((inp, i) => {
+    inp.addEventListener('input', () => {
+      inp.value = inp.value.replace(/\D/g, '').slice(-1);
+      inp.classList.toggle('filled', Boolean(inp.value));
+      if(inp.value && i < otpInputs.length - 1) otpInputs[i + 1].focus();
+    });
+    inp.addEventListener('keydown', e => {
+      if(e.key === 'Backspace' && !inp.value && i > 0){
+        otpInputs[i - 1].focus(); otpInputs[i - 1].value = ''; otpInputs[i - 1].classList.remove('filled');
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>
