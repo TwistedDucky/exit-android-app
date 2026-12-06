@@ -9,11 +9,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -33,6 +36,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
@@ -347,6 +351,63 @@ fun OtpInput(
                         }
                 )
             }
+        }
+    }
+}
+
+@Composable
+fun ExitToggle(
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    title: String,
+    subtitle: String,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(ExitShapes.CardShape)
+            .background(ExitColors.White)
+            .border(1.dp, ExitColors.Line, ExitShapes.CardShape)
+            .clickable(enabled = enabled) { onCheckedChange(!checked) }
+            .padding(14.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                style = ExitTypography.CardTitle.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold),
+                color = ExitColors.Night
+            )
+            Spacer(modifier = Modifier.height(2.dp))
+            Text(
+                text = subtitle,
+                style = ExitTypography.MonoSmall,
+                color = ExitColors.Muted
+            )
+        }
+        Spacer(modifier = Modifier.width(12.dp))
+
+        val trackColor = if (checked) ExitColors.Acid else Color(0xFFDCE3DF)
+        val knobColor = if (checked) ExitColors.Night else ExitColors.White
+        val knobAlignment = if (checked) Alignment.CenterEnd else Alignment.CenterStart
+
+        Box(
+            modifier = Modifier
+                .size(width = 46.dp, height = 26.dp)
+                .clip(CircleShape)
+                .background(trackColor)
+                .padding(3.dp),
+            contentAlignment = knobAlignment
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(20.dp)
+                    .clip(CircleShape)
+                    .background(knobColor)
+            )
         }
     }
 }

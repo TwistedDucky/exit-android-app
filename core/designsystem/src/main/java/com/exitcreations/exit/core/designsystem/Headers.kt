@@ -188,28 +188,50 @@ fun HomeHeader(
 fun CompleteHead(
     title: String,
     subtitle: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    kicker: String? = null,
+    fare: String? = null
 ) {
     Column(
         modifier = modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        HeroCircle(
-            icon = ExitIcons.Check,
-            bg = ExitColors.Pine,
-            tint = ExitColors.Acid
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-        Text(
-            text = title,
-            style = ExitTypography.ScreenHeadline,
-            color = ExitColors.White
-        )
-        Spacer(modifier = Modifier.height(8.dp))
+        if (kicker != null) {
+            Text(
+                text = kicker.uppercase(),
+                style = ExitTypography.FieldLabel,
+                color = Color(0xFF2C4A46)
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+        } else {
+            HeroCircle(
+                icon = ExitIcons.Check,
+                bg = ExitColors.Pine,
+                tint = ExitColors.Acid
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+        }
+
+        if (fare != null) {
+            Text(
+                text = com.exitcreations.exit.core.model.FareFormatter.format(fare),
+                style = ExitTypography.FareDisplay.copy(fontSize = 48.sp),
+                color = ExitColors.Night
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+        } else {
+            Text(
+                text = title,
+                style = ExitTypography.ScreenHeadline,
+                color = ExitColors.White
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+        }
+
         Text(
             text = subtitle,
-            style = ExitTypography.Body,
-            color = ExitColors.PineTextMuted
+            style = ExitTypography.MonoSmall,
+            color = Color(0xFF3D5551)
         )
     }
 }

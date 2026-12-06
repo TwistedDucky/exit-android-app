@@ -123,4 +123,25 @@ object ExitTypography {
         fontSize = 12.sp,
         fontFeatureSettings = "tnum"
     )
+
+    val MonoSmall = TextStyle(
+        fontFamily = DMMono,
+        fontWeight = FontWeight.Normal,
+        fontSize = 9.sp,
+        fontFeatureSettings = "tnum"
+    )
+
+    val MonoBold = TextStyle(
+        fontFamily = DMMono,
+        fontWeight = FontWeight.Bold,
+        fontSize = 12.sp,
+        fontFeatureSettings = "tnum"
+    )
+
+    val SansRegular = TextStyle(
+        fontFamily = DMSans,
+        fontWeight = FontWeight.Normal,
+        fontSize = 10.5.sp,
+        lineHeight = 15.sp
+    )
 }

@@ -2,13 +2,18 @@ package com.exitcreations.exit.core.ride
 
 import com.exitcreations.exit.core.model.Outcome
 import com.exitcreations.exit.core.model.map
-import com.exitcreations.exit.core.network.safeOutcomeCall
+import com.exitcreations.exit.core.network.api.DeclineResponseDto
 import com.exitcreations.exit.core.network.api.EstimateRequestDto
+import com.exitcreations.exit.core.network.api.GeometryResponseDto
 import com.exitcreations.exit.core.network.api.RideApi
 import com.exitcreations.exit.core.network.api.RideRequestDto
+import com.exitcreations.exit.core.network.api.VerifyOtpRequestDto
+import com.exitcreations.exit.core.network.api.VerifyOtpResponseDto
+import com.exitcreations.exit.core.network.safeOutcomeCall
 import kotlinx.serialization.json.Json
 import javax.inject.Inject
 import javax.inject.Named
+import javax.inject.Singleton
 
 data class RequestRideResult(
     val rideId: Long,
@@ -21,6 +26,7 @@ data class CancelRideResult(
     val cancelledBy: String
 )
 
+@Singleton
 open class RideRepository @Inject constructor(
     @Named("api") private val rideApi: RideApi,
     private val json: Json
@@ -46,12 +52,24 @@ open class RideRepository @Inject constructor(
         return safeOutcomeCall(json) { rideApi.getRide(id) }.map { it.toDomain() }
     }
 
+    open suspend fun getGeometry(id: Long): Outcome<GeometryResponseDto> {
+        return safeOutcomeCall(json) { rideApi.getGeometry(id) }
+    }
+
     open suspend fun acceptRide(id: Long): Outcome<RideView> {
         return safeOutcomeCall(json) { rideApi.acceptRide(id) }.map { it.toDomain() }
+    }
+
+    open suspend fun declineRide(id: Long): Outcome<DeclineResponseDto> {
+        return safeOutcomeCall(json) { rideApi.declineRide(id) }
     }
 
     open suspend fun cancelRide(id: Long): Outcome<CancelRideResult> {
         return safeOutcomeCall(json) { rideApi.cancelRide(id) }
             .map { CancelRideResult(it.ride_id, it.status, it.cancelled_by) }
+    }
+
+    open suspend fun verifyOtp(id: Long, otp: String): Outcome<VerifyOtpResponseDto> {
+        return safeOutcomeCall(json) { rideApi.verifyOtp(id, VerifyOtpRequestDto(otp)) }
     }
 }

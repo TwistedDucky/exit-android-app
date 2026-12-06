@@ -14,14 +14,24 @@ class AppNavigator @Inject constructor() {
         _commands.tryEmit(NavCommand.OpenOffer(rideId))
     }
 
+    fun openRide(rideId: String) {
+        _commands.tryEmit(NavCommand.OpenRide(rideId))
+    }
+
     fun handleIntent(intent: android.content.Intent) {
         val rideId = intent.getStringExtra("ride_id")
+        val type = intent.getStringExtra("type")
         if (!rideId.isNullOrEmpty()) {
-            openOffer(rideId)
+            if (type == "RIDE_OFFER" || type == "RIDE_REQUEST") {
+                openOffer(rideId)
+            } else {
+                openRide(rideId)
+            }
         }
     }
 }
 
 sealed interface NavCommand {
     data class OpenOffer(val rideId: String) : NavCommand
+    data class OpenRide(val rideId: String) : NavCommand
 }

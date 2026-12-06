@@ -1,27 +1,49 @@
 package com.exitcreations.exit.core.ride
 
+import com.exitcreations.exit.core.model.AppError
 import com.exitcreations.exit.core.model.Outcome
 import com.exitcreations.exit.core.model.map
-import com.exitcreations.exit.core.network.safeOutcomeCall
 import com.exitcreations.exit.core.network.api.EnterStandRequestDto
 import com.exitcreations.exit.core.network.api.StandsApi
+import com.exitcreations.exit.core.network.safeOutcomeCall
 import kotlinx.serialization.json.Json
 import javax.inject.Inject
 import javax.inject.Named
+import javax.inject.Singleton
 
-class StandsRepository @Inject constructor(
+@Singleton
+open class StandsRepository @Inject constructor(
     @Named("api") private val standsApi: StandsApi,
     private val json: Json
 ) {
-    suspend fun getNearbyStand(lat: Double, lng: Double): Outcome<NearbyStand> {
+    open suspend fun getNearbyStand(lat: Double, lng: Double): Outcome<NearbyStand> {
         return safeOutcomeCall(json) { standsApi.getNearbyStand(lat, lng) }.map { it.toDomain() }
     }
 
-    suspend fun enterStand(lat: Double, lng: Double): Outcome<Unit> {
+    open suspend fun enterStand(lat: Double, lng: Double): Outcome<Unit> {
         return safeOutcomeCall(json) { standsApi.enterStand(EnterStandRequestDto(lat, lng)) }.map { }
     }
 
-    suspend fun leaveStand(): Outcome<Unit> {
-        return safeOutcomeCall(json) { standsApi.leaveStand() }.map { }
+    open suspend fun leaveStand(): Outcome<Unit> {
+        val outcome = safeOutcomeCall(json) { standsApi.leaveStand() }
+        return when (outcome) {
+            is Outcome.Success -> Outcome.Success(Unit)
+            is Outcome.Error -> {
+                val err = outcome.error
+                if (err is AppError.Api && err.httpCode == 409) {
+                    Outcome.Success(Unit)
+                } else {
+                    Outcome.Error(err)
+                }
+            }
+        }
+    }
+
+    open suspend fun heartbeat(): Outcome<Unit> {
+        return safeOutcomeCall(json) { standsApi.heartbeat() }.map { }
+    }
+
+    open suspend fun getDriverStatus(): Outcome<Boolean> {
+        return safeOutcomeCall(json) { standsApi.getDriverStatus() }.map { it.status }
     }
 }

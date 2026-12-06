@@ -33,12 +33,17 @@ import com.exitcreations.exit.core.designsystem.ExitTypography
 import com.exitcreations.exit.core.designsystem.InAppNotificationBanner
 import com.exitcreations.exit.core.designsystem.OfflineBanner
 import com.exitcreations.exit.core.network.ConnectivityObserver
+import com.exitcreations.exit.core.push.AppNavigator
+import com.exitcreations.exit.core.push.NavCommand
 import com.exitcreations.exit.core.ride.ActiveRideStore
 import com.exitcreations.exit.core.ride.RideNotice
 import com.exitcreations.exit.driver.auth.DriverLoginRoute
 import com.exitcreations.exit.driver.auth.DriverPendingRoute
 import com.exitcreations.exit.driver.auth.DriverWelcomeRoute
 import com.exitcreations.exit.driver.auth.DriverWelcomeScreen
+import com.exitcreations.exit.driver.home.DriverHomeRoute
+import com.exitcreations.exit.driver.ride.DriverOfferRoute
+import com.exitcreations.exit.driver.ride.DriverRideRoute
 import com.exitcreations.exit.driver.auth.DriverLoginRoute as DriverLoginScreenRoute
 import com.exitcreations.exit.driver.auth.DriverPendingRoute as DriverPendingScreenRoute
 import kotlinx.coroutines.flow.collectLatest
@@ -54,6 +59,7 @@ fun DriverNavHost(
     connectivityObserver: ConnectivityObserver,
     sessionManager: SessionManager,
     activeRideStore: ActiveRideStore,
+    appNavigator: AppNavigator,
     navController: NavHostController = rememberNavController(),
     modifier: Modifier = Modifier
 ) {
@@ -78,6 +84,23 @@ fun DriverNavHost(
             inAppNoticeMsg = when (notice) {
                 RideNotice.STATUS_CHANGED -> "Ride status changed"
                 RideNotice.CANCELLED -> "Ride cancelled"
+            }
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        appNavigator.commands.collectLatest { command ->
+            when (command) {
+                is NavCommand.OpenOffer -> {
+                    command.rideId.toLongOrNull()?.let { rideId ->
+                        navController.navigate(DriverOfferRoute(rideId))
+                    }
+                }
+                is NavCommand.OpenRide -> {
+                    command.rideId.toLongOrNull()?.let { rideId ->
+                        navController.navigate(DriverRideRoute(rideId))
+                    }
+                }
             }
         }
     }
@@ -146,6 +169,51 @@ fun DriverNavHost(
                         navController.navigate(DriverWelcomeRoute) {
                             popUpTo(DriverMainShellRoute) { inclusive = true }
                         }
+                    },
+                    onNavigateToOffer = { rideId ->
+                        navController.navigate(DriverOfferRoute(rideId))
+                    },
+                    onNavigateToRide = { rideId ->
+                        navController.navigate(DriverRideRoute(rideId))
+                    },
+                    onNavigateToPending = {
+                        navController.navigate(DriverPendingRoute) {
+                            popUpTo(DriverMainShellRoute) { inclusive = true }
+                        }
+                    },
+                    onShowSnackbar = { msg ->
+                        scope.launch { snackbarHostState.showSnackbar(msg) }
+                    }
+                )
+            }
+
+            composable<DriverOfferRoute> {
+                DriverOfferRoute(
+                    onNavigateToRide = { rideId ->
+                        navController.navigate(DriverRideRoute(rideId)) {
+                            popUpTo(DriverOfferRoute::class) { inclusive = true }
+                        }
+                    },
+                    onNavigateToHome = {
+                        navController.navigate(DriverMainShellRoute) {
+                            popUpTo(DriverOfferRoute::class) { inclusive = true }
+                        }
+                    },
+                    onShowSnackbar = { msg ->
+                        scope.launch { snackbarHostState.showSnackbar(msg) }
+                    }
+                )
+            }
+
+            composable<DriverRideRoute> {
+                DriverRideRoute(
+                    onNavigateToHome = {
+                        navController.navigate(DriverMainShellRoute) {
+                            popUpTo(DriverRideRoute::class) { inclusive = true }
+                        }
+                    },
+                    onShowSnackbar = { msg ->
+                        scope.launch { snackbarHostState.showSnackbar(msg) }
                     }
                 )
             }
@@ -192,6 +260,10 @@ fun DriverNavHost(
 @Composable
 fun DriverMainShell(
     onLogout: () -> Unit,
+    onNavigateToOffer: (Long) -> Unit,
+    onNavigateToRide: (Long) -> Unit,
+    onNavigateToPending: () -> Unit,
+    onShowSnackbar: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     var selectedTab by remember { mutableStateOf("home") }
@@ -209,14 +281,27 @@ fun DriverMainShell(
             modifier = Modifier
                 .fillMaxSize()
                 .background(ExitColors.Night)
-                .padding(innerPadding),
-            contentAlignment = Alignment.Center
+                .padding(innerPadding)
         ) {
             when (selectedTab) {
-                "home" -> Text("Driver Home (WP-05)", style = ExitTypography.ScreenHeadline, color = ExitColors.White)
-                "rides" -> Text("Driver Rides (WP-08)", style = ExitTypography.ScreenHeadline, color = ExitColors.White)
-                "account" -> Text("Driver Account (WP-08)", style = ExitTypography.ScreenHeadline, color = ExitColors.White)
-                else -> Text("Home", style = ExitTypography.ScreenHeadline, color = ExitColors.White)
+                "home" -> {
+                    DriverHomeRoute(
+                        onNavigateToOffer = onNavigateToOffer,
+                        onNavigateToRide = onNavigateToRide,
+                        onNavigateToPending = onNavigateToPending,
+                        onShowSnackbar = onShowSnackbar
+                    )
+                }
+                "rides" -> Text("Driver Rides (WP-08)", style = ExitTypography.ScreenHeadline, color = ExitColors.White, modifier = Modifier.align(Alignment.Center))
+                "account" -> Text("Driver Account (WP-08)", style = ExitTypography.ScreenHeadline, color = ExitColors.White, modifier = Modifier.align(Alignment.Center))
+                else -> {
+                    DriverHomeRoute(
+                        onNavigateToOffer = onNavigateToOffer,
+                        onNavigateToRide = onNavigateToRide,
+                        onNavigateToPending = onNavigateToPending,
+                        onShowSnackbar = onShowSnackbar
+                    )
+                }
             }
         }
     }

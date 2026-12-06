@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.exitcreations.exit.core.model.DistanceFormatter
@@ -465,5 +466,140 @@ fun WaitPanel(
             style = ExitTypography.Body,
             color = ExitColors.PineTextMuted
         )
+    }
+}
+
+@Composable
+fun QueueBanner(
+    title: String = "IN STAND QUEUE",
+    subtitle: String = "Ready for nearby requests · Heartbeat active",
+    modifier: Modifier = Modifier,
+    isConnected: Boolean = true
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(ExitShapes.CardShape)
+            .background(ExitColors.Night)
+            .padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .size(10.dp)
+                .clip(CircleShape)
+                .background(if (isConnected) ExitColors.Acid else ExitColors.Orange)
+        )
+        Spacer(modifier = Modifier.width(12.dp))
+        Column {
+            Text(
+                text = title,
+                style = ExitTypography.Mono.copy(
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 13.sp,
+                    letterSpacing = 0.07.sp
+                ),
+                color = ExitColors.Acid
+            )
+            Spacer(modifier = Modifier.height(3.dp))
+            Text(
+                text = subtitle,
+                style = ExitTypography.SansRegular,
+                color = Color(0xFFA6B9AD)
+            )
+        }
+    }
+}
+
+@Composable
+fun GeofenceNote(
+    text: String,
+    modifier: Modifier = Modifier,
+    isError: Boolean = false
+) {
+    val bgColor = if (isError) Color(0xFFFDF2F0) else Color(0xFFF0F4F2)
+    val borderColor = if (isError) ExitColors.Danger else ExitColors.Line
+    val textColor = if (isError) ExitColors.Danger else Color(0xFF4D5C54)
+    val iconColor = if (isError) ExitColors.Danger else ExitColors.Orange
+
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(ExitShapes.CardShape)
+            .background(bgColor)
+            .border(1.dp, borderColor, ExitShapes.CardShape)
+            .padding(horizontal = 13.dp, vertical = 11.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            imageVector = ExitIcons.MapPin,
+            contentDescription = null,
+            tint = iconColor,
+            modifier = Modifier.size(16.dp)
+        )
+        Spacer(modifier = Modifier.width(9.dp))
+        Text(
+            text = text,
+            style = ExitTypography.SansRegular,
+            color = textColor
+        )
+    }
+}
+
+@Composable
+fun StatsRow(
+    stat1Value: String,
+    stat1Label: String,
+    stat2Value: String,
+    stat2Label: String,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .clip(ExitShapes.CardShape)
+                .background(ExitColors.White)
+                .border(1.dp, ExitColors.Line, ExitShapes.CardShape)
+                .padding(12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = stat1Value,
+                style = ExitTypography.CardTitle.copy(fontSize = 19.sp, fontWeight = FontWeight.Bold),
+                color = ExitColors.Night
+            )
+            Spacer(modifier = Modifier.height(2.dp))
+            Text(
+                text = stat1Label.uppercase(),
+                style = ExitTypography.MonoSmall,
+                color = ExitColors.Muted
+            )
+        }
+
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .clip(ExitShapes.CardShape)
+                .background(ExitColors.White)
+                .border(1.dp, ExitColors.Line, ExitShapes.CardShape)
+                .padding(12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = stat2Value,
+                style = ExitTypography.CardTitle.copy(fontSize = 19.sp, fontWeight = FontWeight.Bold),
+                color = ExitColors.Night
+            )
+            Spacer(modifier = Modifier.height(2.dp))
+            Text(
+                text = stat2Label.uppercase(),
+                style = ExitTypography.MonoSmall,
+                color = ExitColors.Muted
+            )
+        }
     }
 }

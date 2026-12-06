@@ -47,7 +47,8 @@ class MainActivity : ComponentActivity() {
                         startupAuthState = authState,
                         connectivityObserver = connectivityObserver,
                         sessionManager = sessionManager,
-                        activeRideStore = activeRideStore
+                        activeRideStore = activeRideStore,
+                        appNavigator = appNavigator
                     )
                 }
             }
