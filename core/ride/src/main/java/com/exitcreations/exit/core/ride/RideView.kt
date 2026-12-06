@@ -1,0 +1,93 @@
+package com.exitcreations.exit.core.ride
+
+import com.exitcreations.exit.core.model.LatLng
+import com.exitcreations.exit.core.network.dto.RideViewDto
+import com.exitcreations.exit.core.network.dto.DriverOfferDto
+import com.exitcreations.exit.core.network.dto.DriverAssignedDto
+import com.exitcreations.exit.core.network.dto.PassengerRideDto
+import java.time.Instant
+import java.time.OffsetDateTime
+
+sealed interface RideView {
+    val id: String
+    val status: RideStatus
+    val createdAt: Instant
+    val pickupName: String
+    val dropoffName: String
+
+    data class PassengerRide(
+        override val id: String,
+        override val status: RideStatus,
+        override val createdAt: Instant,
+        override val pickupName: String,
+        override val dropoffName: String,
+        val pickupLatLng: LatLng,
+        val dropoffLatLng: LatLng,
+        val fare: String,
+        val otp: String?,
+        val cancelledBy: String?
+    ) : RideView
+
+    data class DriverAssignedRide(
+        override val id: String,
+        override val status: RideStatus,
+        override val createdAt: Instant,
+        override val pickupName: String,
+        override val dropoffName: String,
+        val passengerFirstName: String,
+        val pickupLatLng: LatLng,
+        val dropoffLatLng: LatLng,
+        val fare: String,
+        val cancelledBy: String?
+    ) : RideView
+
+    data class DriverOffer(
+        override val id: String,
+        override val status: RideStatus,
+        override val createdAt: Instant,
+        override val pickupName: String,
+        override val dropoffName: String,
+        val pickupDistanceMeters: Int,
+        val totalDistanceMeters: Int,
+        val expiresInS: Int
+    ) : RideView
+}
+
+fun RideViewDto.toDomain(): RideView {
+    return when (this) {
+        is PassengerRideDto -> RideView.PassengerRide(
+            id = ride_id.toString(),
+            status = RideStatus.fromString(status),
+            createdAt = OffsetDateTime.parse(created_at).toInstant(),
+            pickupName = "Pickup", // Will be inferred or handled depending on UI needs
+            dropoffName = dropoff_name,
+            pickupLatLng = LatLng(lat = pickup.lat, lng = pickup.lng),
+            dropoffLatLng = LatLng(lat = dropoff.lat, lng = dropoff.lng),
+            fare = est_fare,
+            otp = otp,
+            cancelledBy = cancelled_by
+        )
+        is DriverAssignedDto -> RideView.DriverAssignedRide(
+            id = ride_id.toString(),
+            status = RideStatus.fromString(status),
+            createdAt = Instant.now(), // Fallback as no created_at in DTO
+            pickupName = "Pickup",
+            dropoffName = dropoff_name,
+            passengerFirstName = passenger_first_name,
+            pickupLatLng = LatLng(lat = pickup.lat, lng = pickup.lng),
+            dropoffLatLng = LatLng(lat = dropoff.lat, lng = dropoff.lng),
+            fare = est_fare,
+            cancelledBy = cancelled_by
+        )
+        is DriverOfferDto -> RideView.DriverOffer(
+            id = ride_id.toString(),
+            status = RideStatus.fromString(my_request.state),
+            createdAt = Instant.now(), // Fallback
+            pickupName = "Pickup",
+            dropoffName = dropoff_name,
+            pickupDistanceMeters = (pickup_distance_km * 1000).toInt(),
+            totalDistanceMeters = (total_distance_km * 1000).toInt(),
+            expiresInS = my_request.expires_in_s
+        )
+    }
+}

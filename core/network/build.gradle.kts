@@ -32,4 +32,9 @@ dependencies {
     implementation(libs.okhttp.logging)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.timber)
+    
+    testImplementation(project(":core:testing"))
+    testImplementation(libs.coroutines.test)
+    testImplementation(libs.okhttp.mockwebserver)
+    testImplementation("junit:junit:4.13.2")
 }

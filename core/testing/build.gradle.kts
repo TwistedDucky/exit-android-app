@@ -14,4 +14,5 @@ dependencies {
     implementation(libs.coroutines.test)
     implementation(libs.turbine)
     implementation(libs.okhttp.mockwebserver)
+    implementation(libs.kotlinx.serialization.json)
 }

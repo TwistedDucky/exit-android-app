@@ -1,0 +1,114 @@
+package com.exitcreations.exit.core.network.api
+
+import kotlinx.serialization.Serializable
+import retrofit2.http.GET
+import retrofit2.http.Path
+import retrofit2.http.Query
+
+interface TourismApi {
+    @GET("places/")
+    suspend fun getPlaces(
+        @Query("lat") lat: Double,
+        @Query("lng") lng: Double,
+        @Query("filter") filter: String,
+        @Query("page") page: Int
+    ): PlacesResponseDto
+
+    @GET("categories/counts")
+    suspend fun getCategoryCounts(
+        @Query("lat") lat: Double,
+        @Query("lng") lng: Double
+    ): CategoryCountsResponseDto
+
+    @GET("places/search")
+    suspend fun searchPlaces(
+        @Query("q") query: String,
+        @Query("lat") lat: Double,
+        @Query("lng") lng: Double
+    ): PlacesListResponseDto
+
+    @GET("geo/suggest")
+    suspend fun suggestGeo(
+        @Query("q") query: String,
+        @Query("lat") lat: Double,
+        @Query("lng") lng: Double
+    ): GeoSuggestResponseDto
+
+    @GET("place/{uuid}")
+    suspend fun getPlaceDetail(@Path("uuid") uuid: String): PlaceDetailDto
+
+    @GET("saved")
+    suspend fun getSavedPlaces(): SavedPlacesResponseDto
+}
+
+@Serializable
+data class PlacesResponseDto(
+    val places: List<PlaceDto>,
+    val total: Int,
+    val page: Int,
+    val total_pages: Int,
+    val page_size: Int
+)
+
+@Serializable
+data class PlacesListResponseDto(
+    val places: List<PlaceDto>
+)
+
+@Serializable
+data class PlaceDto(
+    val uuid: String,
+    val name: String,
+    val category: String,
+    val thumbnail: String? = null,
+    val average_rating: Double,
+    val distance: Double
+)
+
+@Serializable
+data class CategoryCountsResponseDto(
+    val categories: List<CategoryCountDto>
+)
+
+@Serializable
+data class CategoryCountDto(
+    val category: String,
+    val total: Int
+)
+
+@Serializable
+data class GeoSuggestResponseDto(
+    val items: List<GeoItemDto>
+)
+
+@Serializable
+data class GeoItemDto(
+    val id: String,
+    val name: String,
+    val address: String? = null,
+    val lat: Double,
+    val lng: Double,
+    val distance_meters: Double? = null
+)
+
+@Serializable
+data class PlaceDetailDto(
+    val uuid: String,
+    val name: String,
+    val category: String,
+    val description: String? = null,
+    val address: String? = null,
+    val phone: String? = null,
+    val lat: Double,
+    val lng: Double,
+    val thumbnail: String? = null,
+    val images: List<String> = emptyList(),
+    val average_rating: Double = 0.0,
+    val total_ratings: Int = 0,
+    val is_saved: Boolean = false
+)
+
+@Serializable
+data class SavedPlacesResponseDto(
+    val places: List<PlaceDto>
+)
