@@ -20,6 +20,12 @@ class FakeDriverRepository : DriverRepository(forTesting = true) {
 
     var getDriverDetailsCallCount: Int = 0
 
+    var getRatingsResult: Outcome<com.exitcreations.exit.core.network.api.RatingsResponseDto>? = null
+
+    override suspend fun getRatings(page: Int): Outcome<com.exitcreations.exit.core.network.api.RatingsResponseDto> {
+        return getRatingsResult ?: Outcome.Success(com.exitcreations.exit.core.network.api.RatingsResponseDto(emptyList(), 0, 1, 0, 10))
+    }
+
     override suspend fun getDriverDetails(): Outcome<DriverDetailsDto> {
         getDriverDetailsCallCount++
         return getDriverDetailsResult

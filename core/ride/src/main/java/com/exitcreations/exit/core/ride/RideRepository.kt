@@ -69,6 +69,10 @@ open class RideRepository @Inject constructor(
             .map { CancelRideResult(it.ride_id, it.status, it.cancelled_by) }
     }
 
+    open suspend fun getHistory(role: String, page: Int): Outcome<com.exitcreations.exit.core.network.api.HistoryResponseDto> {
+        return safeOutcomeCall(json) { rideApi.getHistory(role, page) }
+    }
+
     open suspend fun verifyOtp(id: Long, otp: String): Outcome<VerifyOtpResponseDto> {
         return safeOutcomeCall(json) { rideApi.verifyOtp(id, VerifyOtpRequestDto(otp)) }
     }

@@ -20,6 +20,18 @@ open class StandsRepository @Inject constructor(
         return safeOutcomeCall(json) { standsApi.getNearbyStand(lat, lng) }.map { it.toDomain() }
     }
 
+    open suspend fun getStates(): Outcome<List<com.exitcreations.exit.core.network.api.StateDto>> {
+        return safeOutcomeCall(json) { standsApi.getStates() }.map { it.states }
+    }
+
+    open suspend fun getDistricts(stateId: Long): Outcome<List<com.exitcreations.exit.core.network.api.DistrictDto>> {
+        return safeOutcomeCall(json) { standsApi.getDistricts(stateId) }.map { it.districts }
+    }
+
+    open suspend fun getStands(districtId: Long): Outcome<List<com.exitcreations.exit.core.network.api.StandDto>> {
+        return safeOutcomeCall(json) { standsApi.getStands(districtId) }.map { it.stands }
+    }
+
     open suspend fun enterStand(lat: Double, lng: Double): Outcome<Unit> {
         return safeOutcomeCall(json) { standsApi.enterStand(EnterStandRequestDto(lat, lng)) }.map { }
     }

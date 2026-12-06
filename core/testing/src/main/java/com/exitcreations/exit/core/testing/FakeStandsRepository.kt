@@ -45,6 +45,14 @@ class FakeStandsRepository : StandsRepository(
         return getDriverStatusResult
     }
 
+    var getStatesResult: Outcome<List<com.exitcreations.exit.core.network.api.StateDto>> = Outcome.Success(emptyList())
+    var getDistrictsResult: Outcome<List<com.exitcreations.exit.core.network.api.DistrictDto>> = Outcome.Success(emptyList())
+    var getStandsResult: Outcome<List<com.exitcreations.exit.core.network.api.StandDto>> = Outcome.Success(emptyList())
+
+    override suspend fun getStates(): Outcome<List<com.exitcreations.exit.core.network.api.StateDto>> = getStatesResult
+    override suspend fun getDistricts(stateId: Long): Outcome<List<com.exitcreations.exit.core.network.api.DistrictDto>> = getDistrictsResult
+    override suspend fun getStands(districtId: Long): Outcome<List<com.exitcreations.exit.core.network.api.StandDto>> = getStandsResult
+
     override suspend fun getNearbyStand(lat: Double, lng: Double): Outcome<NearbyStand> {
         return getNearbyStandResult ?: throw NotImplementedError()
     }

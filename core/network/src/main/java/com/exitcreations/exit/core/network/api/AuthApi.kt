@@ -64,11 +64,11 @@ data class UserDto(
 @Serializable
 data class RegisterPassengerRequestDto(
     val first_name: String,
-    val last_name: String,
+    val last_name: String? = null,
     val phone_number: String,
     val password: String,
-    val age: Int,
-    val sex: String
+    val age: Int? = null,
+    val sex: String? = null
 )
 
 @Serializable

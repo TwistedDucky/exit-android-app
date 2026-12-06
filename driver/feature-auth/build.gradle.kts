@@ -11,6 +11,7 @@ dependencies {
     implementation(project(":core:auth"))
     implementation(project(":core:push"))
     implementation(project(":core:ride"))
+    implementation(libs.okhttp)
 
     testImplementation(project(":core:testing"))
     testImplementation(libs.junit)

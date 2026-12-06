@@ -60,6 +60,11 @@ class FakeRideRepository : RideRepository(
         return requestRideResult ?: throw NotImplementedError()
     }
 
+    var getHistoryResult: Outcome<com.exitcreations.exit.core.network.api.HistoryResponseDto>? = null
+
+    override suspend fun getHistory(role: String, page: Int): Outcome<com.exitcreations.exit.core.network.api.HistoryResponseDto> =
+        getHistoryResult ?: Outcome.Success(com.exitcreations.exit.core.network.api.HistoryResponseDto(emptyList(), 0, 1, 0, 10))
+
     override suspend fun cancelRide(id: Long): Outcome<CancelRideResult> {
         return cancelRideResult ?: throw NotImplementedError()
     }

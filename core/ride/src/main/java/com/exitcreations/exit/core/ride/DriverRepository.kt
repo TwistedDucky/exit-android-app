@@ -34,4 +34,9 @@ open class DriverRepository private constructor(
         val api = driverApi ?: throw IllegalStateException("DriverApi not provided")
         return safeOutcomeCall(json) { api.getDetails() }
     }
+
+    open suspend fun getRatings(page: Int): Outcome<com.exitcreations.exit.core.network.api.RatingsResponseDto> {
+        val api = driverApi ?: throw IllegalStateException("DriverApi not provided")
+        return safeOutcomeCall(json) { api.getRatings(page) }
+    }
 }

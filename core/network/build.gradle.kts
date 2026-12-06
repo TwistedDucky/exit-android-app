@@ -28,7 +28,7 @@ dependencies {
     implementation(project(":core:model"))
     implementation(libs.retrofit)
     implementation(libs.retrofit.kotlinx)
-    implementation(libs.okhttp)
+    api(libs.okhttp)
     implementation(libs.okhttp.logging)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.timber)

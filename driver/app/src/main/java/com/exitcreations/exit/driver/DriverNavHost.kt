@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -29,7 +28,6 @@ import com.exitcreations.exit.core.designsystem.ExitBottomBar
 import com.exitcreations.exit.core.designsystem.ExitColors
 import com.exitcreations.exit.core.designsystem.ExitDialog
 import com.exitcreations.exit.core.designsystem.ExitSnackbarHost
-import com.exitcreations.exit.core.designsystem.ExitTypography
 import com.exitcreations.exit.core.designsystem.InAppNotificationBanner
 import com.exitcreations.exit.core.designsystem.OfflineBanner
 import com.exitcreations.exit.core.network.ConnectivityObserver
@@ -37,10 +35,15 @@ import com.exitcreations.exit.core.push.AppNavigator
 import com.exitcreations.exit.core.push.NavCommand
 import com.exitcreations.exit.core.ride.ActiveRideStore
 import com.exitcreations.exit.core.ride.RideNotice
+import com.exitcreations.exit.driver.account.DriverProfileRoute
+import com.exitcreations.exit.driver.account.DriverRatingsRoute
+import com.exitcreations.exit.driver.account.DriverRidesRoute
 import com.exitcreations.exit.driver.auth.DriverLoginRoute
 import com.exitcreations.exit.driver.auth.DriverPendingRoute
+import com.exitcreations.exit.driver.auth.DriverRegistrationGraphRoute
 import com.exitcreations.exit.driver.auth.DriverWelcomeRoute
 import com.exitcreations.exit.driver.auth.DriverWelcomeScreen
+import com.exitcreations.exit.driver.auth.driverRegistrationNavGraph
 import com.exitcreations.exit.driver.home.DriverHomeRoute
 import com.exitcreations.exit.driver.ride.DriverOfferRoute
 import com.exitcreations.exit.driver.ride.DriverRideRoute
@@ -119,11 +122,7 @@ fun DriverNavHost(
             composable<DriverWelcomeRoute> {
                 DriverWelcomeScreen(
                     onLoginClick = { navController.navigate(DriverLoginRoute) },
-                    onRegisterClick = {
-                        scope.launch {
-                            snackbarHostState.showSnackbar("Driver registration coming soon (WP-08)")
-                        }
-                    }
+                    onRegisterClick = { navController.navigate(DriverRegistrationGraphRoute) }
                 )
             }
 
@@ -140,13 +139,25 @@ fun DriverNavHost(
                             popUpTo(DriverWelcomeRoute) { inclusive = true }
                         }
                     },
-                    onRegisterClick = {
-                        scope.launch {
-                            snackbarHostState.showSnackbar("Driver registration coming soon (WP-08)")
-                        }
-                    }
+                    onRegisterClick = { navController.navigate(DriverRegistrationGraphRoute) }
                 )
             }
+
+            driverRegistrationNavGraph(
+                rootNavController = navController,
+                onRegistrationCompletePending = {
+                    navController.navigate(DriverPendingRoute) {
+                        popUpTo(DriverWelcomeRoute) { inclusive = true }
+                    }
+                },
+                onRegistrationCompleteLoginWithSnackbar = { snackbarMsg ->
+                    navController.navigate(DriverLoginRoute) {
+                        popUpTo(DriverWelcomeRoute) { inclusive = true }
+                    }
+                    scope.launch { snackbarHostState.showSnackbar(snackbarMsg) }
+                },
+                onBackFromStep1 = { navController.popBackStack() }
+            )
 
             composable<DriverPendingRoute> {
                 DriverPendingScreenRoute(
@@ -267,6 +278,7 @@ fun DriverMainShell(
     modifier: Modifier = Modifier
 ) {
     var selectedTab by remember { mutableStateOf("home") }
+    val accountNavController = rememberNavController()
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -292,8 +304,30 @@ fun DriverMainShell(
                         onShowSnackbar = onShowSnackbar
                     )
                 }
-                "rides" -> Text("Driver Rides (WP-08)", style = ExitTypography.ScreenHeadline, color = ExitColors.White, modifier = Modifier.align(Alignment.Center))
-                "account" -> Text("Driver Account (WP-08)", style = ExitTypography.ScreenHeadline, color = ExitColors.White, modifier = Modifier.align(Alignment.Center))
+                "rides" -> {
+                    DriverRidesRoute()
+                }
+                "account" -> {
+                    NavHost(
+                        navController = accountNavController,
+                        startDestination = DriverProfileRoute
+                    ) {
+                        composable<DriverProfileRoute> {
+                            com.exitcreations.exit.driver.account.DriverProfileRoute(
+                                onRatingsClick = {
+                                    accountNavController.navigate(DriverRatingsRoute)
+                                },
+                                onLogoutSuccess = onLogout
+                            )
+                        }
+
+                        composable<DriverRatingsRoute> {
+                            com.exitcreations.exit.driver.account.DriverRatingsRoute(
+                                onBackClick = { accountNavController.popBackStack() }
+                            )
+                        }
+                    }
+                }
                 else -> {
                     DriverHomeRoute(
                         onNavigateToOffer = onNavigateToOffer,

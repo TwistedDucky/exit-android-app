@@ -37,8 +37,14 @@ import com.exitcreations.exit.core.ride.ActiveRideStore
 import com.exitcreations.exit.core.ride.RideNotice
 import com.exitcreations.exit.passenger.auth.LoginRoute
 import com.exitcreations.exit.passenger.auth.PassengerLoginRoute
+import com.exitcreations.exit.passenger.auth.PassengerRegisterRoute
+import com.exitcreations.exit.passenger.auth.RegisterRoute
 import com.exitcreations.exit.passenger.auth.WelcomeRoute
 import com.exitcreations.exit.passenger.auth.WelcomeScreen
+import com.exitcreations.exit.passenger.history.RideDetailRoute
+import com.exitcreations.exit.passenger.history.RidesHistoryRoute
+import com.exitcreations.exit.passenger.profile.PassengerProfileRoute
+import com.exitcreations.exit.passenger.profile.PassengerProfileScreen
 import com.exitcreations.exit.passenger.ride.ChooseDestinationRoute
 import com.exitcreations.exit.passenger.ride.RideHomeRoute
 import com.exitcreations.exit.passenger.ride.RideRequestGraph
@@ -102,11 +108,7 @@ fun PassengerNavHost(
             composable<WelcomeRoute> {
                 WelcomeScreen(
                     onLoginClick = { navController.navigate(LoginRoute) },
-                    onCreateAccountClick = {
-                        scope.launch {
-                            snackbarHostState.showSnackbar("Registration coming soon")
-                        }
-                    }
+                    onCreateAccountClick = { navController.navigate(RegisterRoute) }
                 )
             }
 
@@ -118,9 +120,16 @@ fun PassengerNavHost(
                             popUpTo(WelcomeRoute) { inclusive = true }
                         }
                     },
-                    onCreateAccountClick = {
-                        scope.launch {
-                            snackbarHostState.showSnackbar("Registration coming soon")
+                    onCreateAccountClick = { navController.navigate(RegisterRoute) }
+                )
+            }
+
+            composable<RegisterRoute> {
+                PassengerRegisterRoute(
+                    onBackClick = { navController.popBackStack() },
+                    onRegisterSuccess = {
+                        navController.navigate(MainShellRoute) {
+                            popUpTo(WelcomeRoute) { inclusive = true }
                         }
                     }
                 )
@@ -190,6 +199,7 @@ fun PassengerMainShell(
     val exploreNavController = rememberNavController()
     val rideNavController = rememberNavController()
     val savedNavController = rememberNavController()
+    val profileNavController = rememberNavController()
 
     fun bookRideWithPreset(lat: Double, lng: Double, name: String) {
         selectedTab = "ride"
@@ -259,6 +269,7 @@ fun PassengerMainShell(
                             navController = rideNavController,
                             onYourRidesClick = {
                                 selectedTab = "profile"
+                                profileNavController.navigate(RidesHistoryRoute)
                             }
                         )
                     }
@@ -283,15 +294,44 @@ fun PassengerMainShell(
                     }
                 }
                 "profile" -> {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
+                    NavHost(
+                        navController = profileNavController,
+                        startDestination = PassengerProfileRoute
                     ) {
-                        Text(
-                            text = "You / Profile (WP-08)",
-                            style = ExitTypography.ScreenHeadline,
-                            color = ExitColors.White
-                        )
+                        composable<PassengerProfileRoute> {
+                            com.exitcreations.exit.passenger.profile.PassengerProfileRoute(
+                                onYourRidesClick = {
+                                    profileNavController.navigate(RidesHistoryRoute)
+                                },
+                                onSavedPlacesClick = {
+                                    selectedTab = "saved"
+                                },
+                                onLogoutSuccess = onLogout
+                            )
+                        }
+
+                        composable<RidesHistoryRoute> {
+                            RidesHistoryRoute(
+                                onRideClick = { rideId, myRating, canRate ->
+                                    profileNavController.navigate(
+                                        RideDetailRoute(rideId, myRating, canRate)
+                                    )
+                                },
+                                onRequestRideClick = {
+                                    selectedTab = "ride"
+                                },
+                                onActiveRideClick = { rideId ->
+                                    selectedTab = "ride"
+                                    rideNavController.navigate(RideTrackingRoute(rideId))
+                                }
+                            )
+                        }
+
+                        composable<RideDetailRoute> {
+                            com.exitcreations.exit.passenger.history.RideDetailRoute(
+                                onBackClick = { profileNavController.popBackStack() }
+                            )
+                        }
                     }
                 }
                 else -> {

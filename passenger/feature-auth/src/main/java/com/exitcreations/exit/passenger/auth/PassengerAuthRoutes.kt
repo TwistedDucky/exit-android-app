@@ -7,3 +7,7 @@ object WelcomeRoute
 
 @Serializable
 object LoginRoute
+
+@Serializable
+object RegisterRoute
+

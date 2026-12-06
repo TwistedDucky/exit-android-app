@@ -426,6 +426,21 @@ fun StatusPill(
 }
 
 @Composable
+fun StatusPill(
+    status: String,
+    modifier: Modifier = Modifier
+) {
+    val (bg, txt) = when (status.uppercase().replace("_", "")) {
+        "COMPLETED" -> Color(0xFFDCE3DF) to Color(0xFF3D4D44)
+        "CANCELLED", "CANCELLED(PASSENGER)", "CANCELLED(DRIVER)" -> Color(0xFFFDF2F0) to ExitColors.Danger
+        "TIMEDOUT" -> Color(0xFFF0F4F8) to Color(0xFF4B5563)
+        "ACCEPTED" -> ExitColors.Pine to ExitColors.Acid
+        else -> ExitColors.Pine to ExitColors.Acid
+    }
+    StatusPill(text = status.replace("_", " "), modifier = modifier, bgColor = bg, textColor = txt)
+}
+
+@Composable
 fun NewBadge(
     modifier: Modifier = Modifier,
     bgColor: Color = ExitColors.Orange,
