@@ -39,8 +39,15 @@ import com.exitcreations.exit.passenger.auth.LoginRoute
 import com.exitcreations.exit.passenger.auth.PassengerLoginRoute
 import com.exitcreations.exit.passenger.auth.WelcomeRoute
 import com.exitcreations.exit.passenger.auth.WelcomeScreen
+import com.exitcreations.exit.passenger.ride.ChooseDestinationRoute
+import com.exitcreations.exit.passenger.ride.RideHomeRoute
 import com.exitcreations.exit.passenger.ride.RideRequestGraph
+import com.exitcreations.exit.passenger.ride.RideTrackingRoute
 import com.exitcreations.exit.passenger.ride.rideRequestNavGraph
+import com.exitcreations.exit.passenger.tourism.ListingRoute
+import com.exitcreations.exit.passenger.tourism.PassengerHomeRoute
+import com.exitcreations.exit.passenger.tourism.SavedRoute
+import com.exitcreations.exit.passenger.tourism.tourismNavGraph
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
@@ -121,6 +128,9 @@ fun PassengerNavHost(
 
             composable<MainShellRoute> {
                 PassengerMainShell(
+                    onShowSnackbar = { msg ->
+                        scope.launch { snackbarHostState.showSnackbar(msg) }
+                    },
                     onLogout = {
                         navController.navigate(WelcomeRoute) {
                             popUpTo(MainShellRoute) { inclusive = true }
@@ -170,10 +180,21 @@ fun PassengerNavHost(
 
 @Composable
 fun PassengerMainShell(
+    onShowSnackbar: (String) -> Unit,
     onLogout: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     var selectedTab by remember { mutableStateOf("home") }
+
+    val homeNavController = rememberNavController()
+    val exploreNavController = rememberNavController()
+    val rideNavController = rememberNavController()
+    val savedNavController = rememberNavController()
+
+    fun bookRideWithPreset(lat: Double, lng: Double, name: String) {
+        selectedTab = "ride"
+        rideNavController.navigate(ChooseDestinationRoute(presetLat = lat, presetLng = lng, presetName = name))
+    }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -188,14 +209,48 @@ fun PassengerMainShell(
             modifier = Modifier
                 .fillMaxSize()
                 .background(ExitColors.Night)
-                .padding(innerPadding),
-            contentAlignment = Alignment.Center
+                .padding(innerPadding)
         ) {
             when (selectedTab) {
-                "home" -> Text("Explore / Home (WP-07)", style = ExitTypography.ScreenHeadline, color = ExitColors.White)
-                "explore" -> Text("Categories (WP-07)", style = ExitTypography.ScreenHeadline, color = ExitColors.White)
+                "home" -> {
+                    NavHost(
+                        navController = homeNavController,
+                        startDestination = PassengerHomeRoute
+                    ) {
+                        tourismNavGraph(
+                            navController = homeNavController,
+                            onNavigateToRideHome = { selectedTab = "ride" },
+                            onNavigateToRideTracking = { rideId ->
+                                selectedTab = "ride"
+                                rideNavController.navigate(RideTrackingRoute(rideId))
+                            },
+                            onBookRideWithPreset = { lat, lng, name ->
+                                bookRideWithPreset(lat, lng, name)
+                            },
+                            onShowSnackbar = onShowSnackbar
+                        )
+                    }
+                }
+                "explore" -> {
+                    NavHost(
+                        navController = exploreNavController,
+                        startDestination = ListingRoute("ALL")
+                    ) {
+                        tourismNavGraph(
+                            navController = exploreNavController,
+                            onNavigateToRideHome = { selectedTab = "ride" },
+                            onNavigateToRideTracking = { rideId ->
+                                selectedTab = "ride"
+                                rideNavController.navigate(RideTrackingRoute(rideId))
+                            },
+                            onBookRideWithPreset = { lat, lng, name ->
+                                bookRideWithPreset(lat, lng, name)
+                            },
+                            onShowSnackbar = onShowSnackbar
+                        )
+                    }
+                }
                 "ride" -> {
-                    val rideNavController = rememberNavController()
                     NavHost(
                         navController = rideNavController,
                         startDestination = RideRequestGraph
@@ -208,9 +263,49 @@ fun PassengerMainShell(
                         )
                     }
                 }
-                "saved" -> Text("Saved Places (WP-07)", style = ExitTypography.ScreenHeadline, color = ExitColors.White)
-                "profile" -> Text("You / Profile (WP-08)", style = ExitTypography.ScreenHeadline, color = ExitColors.White)
-                else -> Text("Home", style = ExitTypography.ScreenHeadline, color = ExitColors.White)
+                "saved" -> {
+                    NavHost(
+                        navController = savedNavController,
+                        startDestination = SavedRoute
+                    ) {
+                        tourismNavGraph(
+                            navController = savedNavController,
+                            onNavigateToRideHome = { selectedTab = "ride" },
+                            onNavigateToRideTracking = { rideId ->
+                                selectedTab = "ride"
+                                rideNavController.navigate(RideTrackingRoute(rideId))
+                            },
+                            onBookRideWithPreset = { lat, lng, name ->
+                                bookRideWithPreset(lat, lng, name)
+                            },
+                            onShowSnackbar = onShowSnackbar
+                        )
+                    }
+                }
+                "profile" -> {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "You / Profile (WP-08)",
+                            style = ExitTypography.ScreenHeadline,
+                            color = ExitColors.White
+                        )
+                    }
+                }
+                else -> {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "Home",
+                            style = ExitTypography.ScreenHeadline,
+                            color = ExitColors.White
+                        )
+                    }
+                }
             }
         }
     }

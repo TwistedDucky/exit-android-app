@@ -105,13 +105,20 @@ data class PlaceDetailDto(
     val description: String? = null,
     val address: String? = null,
     val phone: String? = null,
+    val contact_number: String? = null,
     val lat: Double,
     val lng: Double,
     val thumbnail: String? = null,
     val images: List<String> = emptyList(),
     val average_rating: Double = 0.0,
     val total_ratings: Int = 0,
-    val is_saved: Boolean = false
+    val is_saved: Boolean = false,
+    val metadata: PlaceMetadataDto? = null
+)
+
+@Serializable
+data class PlaceMetadataDto(
+    val price: Double? = 0.0
 )
 
 @Serializable

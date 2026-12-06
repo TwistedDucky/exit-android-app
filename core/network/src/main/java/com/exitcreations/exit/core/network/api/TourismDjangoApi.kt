@@ -26,5 +26,6 @@ interface TourismDjangoApi {
 @Serializable
 data class SubmitTourismRatingRequestDto(
     val place: String,
-    val rating: Int
+    val rating: Int,
+    val review: String? = null
 )
