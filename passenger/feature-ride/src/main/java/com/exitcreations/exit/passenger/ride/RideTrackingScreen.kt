@@ -35,6 +35,7 @@ import com.exitcreations.exit.core.designsystem.DialogVariant
 import com.exitcreations.exit.core.designsystem.ExitButton
 import com.exitcreations.exit.core.designsystem.ExitColors
 import com.exitcreations.exit.core.designsystem.ExitDialog
+import com.exitcreations.exit.core.designsystem.ExitIcons
 import com.exitcreations.exit.core.designsystem.ExitOutlineButton
 import com.exitcreations.exit.core.designsystem.ExitSnackbarHost
 import com.exitcreations.exit.core.designsystem.ExitTypography
@@ -375,6 +376,7 @@ fun NoDriverContent(
     FullMessage(
         title = "No driver\navailable.",
         message = "Every nearby driver was busy or declined. Try again in a moment.",
+        icon = ExitIcons.Auto,
         actionText = "TRY AGAIN",
         onAction = onTryAgainClick,
         modifier = modifier

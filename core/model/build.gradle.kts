@@ -5,6 +5,10 @@ plugins {
 
 android {
     namespace = "com.exitcreations.exit.core.model"
+
+    defaultConfig {
+        consumerProguardFiles("proguard-rules.pro")
+    }
 }
 
 dependencies {

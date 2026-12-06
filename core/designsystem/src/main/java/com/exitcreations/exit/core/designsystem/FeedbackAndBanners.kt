@@ -295,7 +295,7 @@ fun InAppNotificationBanner(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
-                    imageVector = ExitIcons.Bell,
+                    imageVector = ExitIcons.Auto,
                     contentDescription = null,
                     tint = roleColors.accent,
                     modifier = Modifier.size(24.dp)

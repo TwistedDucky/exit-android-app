@@ -25,8 +25,10 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.exitcreations.exit.core.designsystem.ExitColors
+import com.exitcreations.exit.core.designsystem.ExitIcons
 import com.exitcreations.exit.core.designsystem.ExitScreenScaffold
 import com.exitcreations.exit.core.designsystem.ExitTypography
+import com.exitcreations.exit.core.designsystem.FullMessage
 import com.exitcreations.exit.core.designsystem.Kicker
 import com.exitcreations.exit.core.designsystem.KickerVariant
 import com.exitcreations.exit.core.designsystem.ListHeader
@@ -91,27 +93,11 @@ fun DriverRidesScreen(
                     }
                 }
             } else if (uiState.rides.isEmpty()) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(24.dp),
-                    verticalArrangement = Arrangement.Center,
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Kicker(text = "RIDE HISTORY", variant = KickerVariant.Default)
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = "No rides yet.",
-                        style = ExitTypography.SectionTitle,
-                        color = ExitColors.Night
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        text = "Your completed and cancelled driver rides will appear here.",
-                        style = ExitTypography.Body,
-                        color = ExitColors.Muted
-                    )
-                }
+                FullMessage(
+                    title = "No rides yet.",
+                    message = "Your completed and cancelled driver rides will appear here.",
+                    icon = ExitIcons.Auto
+                )
             } else {
                 LazyColumn(
                     state = listState,

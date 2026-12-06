@@ -6,6 +6,10 @@ plugins {
 
 android {
     namespace = "com.exitcreations.exit.core.maps"
+
+    defaultConfig {
+        consumerProguardFiles("proguard-rules.pro")
+    }
 }
 
 dependencies {

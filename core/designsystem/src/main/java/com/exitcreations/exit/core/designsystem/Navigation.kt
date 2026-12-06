@@ -35,14 +35,14 @@ object ExitNavTabs {
     val PassengerTabs = listOf(
         NavTabItem("home", "HOME", ExitIcons.Home),
         NavTabItem("explore", "EXPLORE", ExitIcons.Compass),
-        NavTabItem("ride", "RIDE", ExitIcons.Auto, isCenterFab = true),
+        NavTabItem("ride", "RIDE", ExitIcons.ArrowUpRight, isCenterFab = true),
         NavTabItem("saved", "SAVED", ExitIcons.Heart),
         NavTabItem("profile", "PROFILE", ExitIcons.User)
     )
 
     val DriverTabs = listOf(
         NavTabItem("home", "HOME", ExitIcons.Home),
-        NavTabItem("rides", "RIDES", ExitIcons.Clock),
+        NavTabItem("rides", "RIDES", ExitIcons.ArrowUpRight),
         NavTabItem("account", "ACCOUNT", ExitIcons.User)
     )
 }

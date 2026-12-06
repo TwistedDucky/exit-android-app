@@ -14,6 +14,8 @@ android {
     }
 
     defaultConfig {
+        consumerProguardFiles("proguard-rules.pro")
+
         val apiBase = LocalProps.getProperty(rootDir, "exit.api.baseUrl", "EXIT_API_BASE_URL")
         val tourismBase = LocalProps.getProperty(rootDir, "exit.tourism.baseUrl", "EXIT_TOURISM_BASE_URL")
         val mapBase = LocalProps.getProperty(rootDir, "exit.map.baseUrl", "EXIT_MAP_BASE_URL")

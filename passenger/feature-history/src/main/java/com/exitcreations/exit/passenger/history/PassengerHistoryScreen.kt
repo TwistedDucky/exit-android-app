@@ -32,9 +32,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.exitcreations.exit.core.designsystem.ButtonVariant
 import com.exitcreations.exit.core.designsystem.ExitButton
 import com.exitcreations.exit.core.designsystem.ExitColors
+import com.exitcreations.exit.core.designsystem.ExitIcons
 import com.exitcreations.exit.core.designsystem.ExitScreenScaffold
 import com.exitcreations.exit.core.designsystem.ExitShapes
 import com.exitcreations.exit.core.designsystem.ExitTypography
+import com.exitcreations.exit.core.designsystem.FullMessage
 import com.exitcreations.exit.core.designsystem.Kicker
 import com.exitcreations.exit.core.designsystem.KickerVariant
 import com.exitcreations.exit.core.designsystem.ListHeader
@@ -110,34 +112,13 @@ fun PassengerHistoryScreen(
                     }
                 }
             } else if (uiState.rides.isEmpty() && uiState.activeRide == null) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(24.dp),
-                    verticalArrangement = Arrangement.Center,
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Kicker(text = "RIDE HISTORY", variant = KickerVariant.Default)
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = "No rides yet.",
-                        style = ExitTypography.SectionTitle,
-                        color = ExitColors.Night
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        text = "Your completed and cancelled rides will appear here.",
-                        style = ExitTypography.Body,
-                        color = ExitColors.Muted
-                    )
-                    Spacer(modifier = Modifier.height(24.dp))
-                    ExitButton(
-                        text = "REQUEST A RIDE",
-                        onClick = onRequestRideClick,
-                        variant = ButtonVariant.Acid,
-                        fullWidth = false
-                    )
-                }
+                FullMessage(
+                    title = "No rides yet.",
+                    message = "Request your first ride and it'll show up here.",
+                    icon = ExitIcons.Auto,
+                    actionText = "REQUEST A RIDE",
+                    onAction = onRequestRideClick
+                )
             } else {
                 LazyColumn(
                     state = listState,

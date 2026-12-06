@@ -223,7 +223,7 @@ fun RideFab(
     ) {
         Box(contentAlignment = Alignment.Center) {
             Icon(
-                imageVector = ExitIcons.Auto,
+                imageVector = ExitIcons.ArrowUpRight,
                 contentDescription = "Ride FAB",
                 tint = roleColors.onAccent,
                 modifier = Modifier.size(28.dp)
