@@ -16,7 +16,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class LocationProvider @Inject constructor(
+open class LocationProvider @Inject constructor(
     @ApplicationContext private val context: Context
 ) {
     private val fusedLocationClient: FusedLocationProviderClient =
@@ -24,12 +24,12 @@ class LocationProvider @Inject constructor(
         
     private val locationManager = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
 
-    fun isGpsEnabled(): Boolean {
+    open fun isGpsEnabled(): Boolean {
         return locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)
     }
 
     @SuppressLint("MissingPermission")
-    suspend fun getCurrentLocation(): LatLng? {
+    open suspend fun getCurrentLocation(): LatLng? {
         if (!isGpsEnabled()) return null
         
         val currentLocation = withTimeoutOrNull(10_000L) {

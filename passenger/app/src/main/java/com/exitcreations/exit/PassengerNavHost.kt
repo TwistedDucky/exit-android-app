@@ -39,6 +39,8 @@ import com.exitcreations.exit.passenger.auth.LoginRoute
 import com.exitcreations.exit.passenger.auth.PassengerLoginRoute
 import com.exitcreations.exit.passenger.auth.WelcomeRoute
 import com.exitcreations.exit.passenger.auth.WelcomeScreen
+import com.exitcreations.exit.passenger.ride.RideRequestGraph
+import com.exitcreations.exit.passenger.ride.rideRequestNavGraph
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
@@ -192,7 +194,20 @@ fun PassengerMainShell(
             when (selectedTab) {
                 "home" -> Text("Explore / Home (WP-07)", style = ExitTypography.ScreenHeadline, color = ExitColors.White)
                 "explore" -> Text("Categories (WP-07)", style = ExitTypography.ScreenHeadline, color = ExitColors.White)
-                "ride" -> Text("Request a Ride (WP-04)", style = ExitTypography.ScreenHeadline, color = ExitColors.White)
+                "ride" -> {
+                    val rideNavController = rememberNavController()
+                    NavHost(
+                        navController = rideNavController,
+                        startDestination = RideRequestGraph
+                    ) {
+                        rideRequestNavGraph(
+                            navController = rideNavController,
+                            onYourRidesClick = {
+                                selectedTab = "profile"
+                            }
+                        )
+                    }
+                }
                 "saved" -> Text("Saved Places (WP-07)", style = ExitTypography.ScreenHeadline, color = ExitColors.White)
                 "profile" -> Text("You / Profile (WP-08)", style = ExitTypography.ScreenHeadline, color = ExitColors.White)
                 else -> Text("Home", style = ExitTypography.ScreenHeadline, color = ExitColors.White)

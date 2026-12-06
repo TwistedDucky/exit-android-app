@@ -10,6 +10,17 @@ import kotlinx.serialization.json.Json
 import javax.inject.Inject
 import javax.inject.Named
 
+data class RequestRideResult(
+    val rideId: Long,
+    val status: String
+)
+
+data class CancelRideResult(
+    val rideId: Long,
+    val status: String,
+    val cancelledBy: String
+)
+
 open class RideRepository @Inject constructor(
     @Named("api") private val rideApi: RideApi,
     private val json: Json
@@ -22,6 +33,11 @@ open class RideRepository @Inject constructor(
         return safeOutcomeCall(json) { rideApi.estimate(request) }.map { it.toDomain() }
     }
 
+    open suspend fun requestRide(idempotencyKey: String, request: RideRequestDto): Outcome<RequestRideResult> {
+        return safeOutcomeCall(json) { rideApi.requestRide(idempotencyKey, request) }
+            .map { RequestRideResult(it.ride_id, it.status) }
+    }
+
     open suspend fun getActiveRide(role: String): Outcome<RideView?> {
         return safeOutcomeCall(json) { rideApi.getActiveRide(role) }.map { it.ride?.toDomain() }
     }
@@ -32,5 +48,10 @@ open class RideRepository @Inject constructor(
 
     open suspend fun acceptRide(id: Long): Outcome<RideView> {
         return safeOutcomeCall(json) { rideApi.acceptRide(id) }.map { it.toDomain() }
+    }
+
+    open suspend fun cancelRide(id: Long): Outcome<CancelRideResult> {
+        return safeOutcomeCall(json) { rideApi.cancelRide(id) }
+            .map { CancelRideResult(it.ride_id, it.status, it.cancelled_by) }
     }
 }

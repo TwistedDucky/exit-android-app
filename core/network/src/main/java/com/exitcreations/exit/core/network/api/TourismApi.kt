@@ -78,18 +78,24 @@ data class CategoryCountDto(
 
 @Serializable
 data class GeoSuggestResponseDto(
-    val items: List<GeoItemDto>
-)
+    val results: List<GeoItemDto> = emptyList(),
+    val items: List<GeoItemDto> = emptyList()
+) {
+    val allItems: List<GeoItemDto> get() = results.ifEmpty { items }
+}
 
 @Serializable
 data class GeoItemDto(
-    val id: String,
+    val id: String? = null,
     val name: String,
+    val label: String? = null,
     val address: String? = null,
     val lat: Double,
     val lng: Double,
     val distance_meters: Double? = null
-)
+) {
+    val displayAddress: String get() = label ?: address ?: ""
+}
 
 @Serializable
 data class PlaceDetailDto(

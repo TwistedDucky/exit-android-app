@@ -10,6 +10,10 @@ import com.exitcreations.exit.core.network.api.RideApi
 import kotlinx.serialization.json.Json
 import java.lang.reflect.Proxy
 
+import com.exitcreations.exit.core.network.api.RideRequestDto
+import com.exitcreations.exit.core.ride.CancelRideResult
+import com.exitcreations.exit.core.ride.RequestRideResult
+
 class FakeRideRepository : RideRepository(
     Proxy.newProxyInstance(
         RideApi::class.java.classLoader,
@@ -22,6 +26,10 @@ class FakeRideRepository : RideRepository(
     var acceptRideResult: Outcome<RideView>? = null
     var estimateResult: Outcome<Estimate>? = null
     var getFareConfigResult: Outcome<FareConfig>? = null
+    var requestRideResult: Outcome<RequestRideResult>? = null
+    var cancelRideResult: Outcome<CancelRideResult>? = null
+
+    val requestedKeys = mutableListOf<String>()
 
     override suspend fun getActiveRide(role: String): Outcome<RideView?> = getActiveRideResult
     
@@ -32,4 +40,13 @@ class FakeRideRepository : RideRepository(
     override suspend fun estimate(request: EstimateRequestDto): Outcome<Estimate> = estimateResult ?: throw NotImplementedError()
     
     override suspend fun getFareConfig(): Outcome<FareConfig> = getFareConfigResult ?: throw NotImplementedError()
+
+    override suspend fun requestRide(idempotencyKey: String, request: RideRequestDto): Outcome<RequestRideResult> {
+        requestedKeys.add(idempotencyKey)
+        return requestRideResult ?: throw NotImplementedError()
+    }
+
+    override suspend fun cancelRide(id: Long): Outcome<CancelRideResult> {
+        return cancelRideResult ?: throw NotImplementedError()
+    }
 }
