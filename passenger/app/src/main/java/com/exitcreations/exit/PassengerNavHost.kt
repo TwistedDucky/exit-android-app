@@ -45,7 +45,11 @@ import com.exitcreations.exit.passenger.history.RideDetailRoute
 import com.exitcreations.exit.passenger.history.RidesHistoryRoute
 import com.exitcreations.exit.passenger.profile.PassengerProfileRoute
 import com.exitcreations.exit.passenger.profile.PassengerProfileScreen
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.compose.currentBackStackEntryAsState
 import com.exitcreations.exit.passenger.ride.ChooseDestinationRoute
+import com.exitcreations.exit.passenger.ride.EstimateRoute
 import com.exitcreations.exit.passenger.ride.RideHomeRoute
 import com.exitcreations.exit.passenger.ride.RideRequestGraph
 import com.exitcreations.exit.passenger.ride.RideTrackingRoute
@@ -137,6 +141,7 @@ fun PassengerNavHost(
 
             composable<MainShellRoute> {
                 PassengerMainShell(
+                    activeRideStore = activeRideStore,
                     onShowSnackbar = { msg ->
                         scope.launch { snackbarHostState.showSnackbar(msg) }
                     },
@@ -189,6 +194,7 @@ fun PassengerNavHost(
 
 @Composable
 fun PassengerMainShell(
+    activeRideStore: ActiveRideStore,
     onShowSnackbar: (String) -> Unit,
     onLogout: () -> Unit,
     modifier: Modifier = Modifier
@@ -206,20 +212,42 @@ fun PassengerMainShell(
         rideNavController.navigate(ChooseDestinationRoute(presetLat = lat, presetLng = lng, presetName = name))
     }
 
+    val rideNavBackStackEntry by rideNavController.currentBackStackEntryAsState()
+    val isEstimateScreen = selectedTab == "ride" && rideNavBackStackEntry?.destination?.hasRoute<EstimateRoute>() == true
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
+        containerColor = ExitColors.Night,
         bottomBar = {
-            ExitBottomBar(
-                currentRoute = selectedTab,
-                onTabSelected = { selectedTab = it }
-            )
+            if (!isEstimateScreen) {
+                ExitBottomBar(
+                    currentRoute = selectedTab,
+                    onTabSelected = { tab ->
+                        if (tab == "ride") {
+                            val activeRide = activeRideStore.ride.value
+                            val isTerminal = activeRide != null && (
+                                activeRide.status == com.exitcreations.exit.core.ride.RideStatus.COMPLETED ||
+                                activeRide.status == com.exitcreations.exit.core.ride.RideStatus.CANCELLED ||
+                                activeRide.status == com.exitcreations.exit.core.ride.RideStatus.TIMED_OUT
+                            )
+                            if (isTerminal) {
+                                activeRideStore.clear()
+                            }
+                            if (selectedTab == "ride" || isTerminal) {
+                                rideNavController.popBackStack(RideHomeRoute, inclusive = false)
+                            }
+                        }
+                        selectedTab = tab
+                    }
+                )
+            }
         }
     ) { innerPadding ->
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .background(ExitColors.Night)
-                .padding(bottom = innerPadding.calculateBottomPadding())
+                .padding(bottom = if (isEstimateScreen) 0.dp else innerPadding.calculateBottomPadding())
         ) {
             when (selectedTab) {
                 "home" -> {
@@ -270,6 +298,9 @@ fun PassengerMainShell(
                             onYourRidesClick = {
                                 selectedTab = "profile"
                                 profileNavController.navigate(RidesHistoryRoute)
+                            },
+                            onNavigateToExploreHome = {
+                                selectedTab = "home"
                             }
                         )
                     }

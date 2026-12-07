@@ -10,7 +10,8 @@ import androidx.navigation.toRoute
 
 fun NavGraphBuilder.rideRequestNavGraph(
     navController: NavController,
-    onYourRidesClick: () -> Unit
+    onYourRidesClick: () -> Unit,
+    onNavigateToExploreHome: () -> Unit = {}
 ) {
     navigation<RideRequestGraph>(startDestination = RideHomeRoute) {
         composable<RideHomeRoute> { navBackStackEntry ->
@@ -81,6 +82,10 @@ fun NavGraphBuilder.rideRequestNavGraph(
                     navController.navigate(EstimateRoute) {
                         popUpTo(RideHomeRoute) { inclusive = false }
                     }
+                },
+                onNavigateToExploreHome = {
+                    navController.popBackStack(RideHomeRoute, inclusive = false)
+                    onNavigateToExploreHome()
                 }
             )
         }

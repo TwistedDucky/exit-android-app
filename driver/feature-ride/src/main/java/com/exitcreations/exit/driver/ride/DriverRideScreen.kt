@@ -4,16 +4,25 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -21,12 +30,24 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -41,8 +62,13 @@ import com.exitcreations.exit.core.designsystem.ExitIcons
 import com.exitcreations.exit.core.designsystem.ExitOutlineButton
 import com.exitcreations.exit.core.designsystem.ExitTypography
 import com.exitcreations.exit.core.designsystem.OtpInput
-import com.exitcreations.exit.core.designsystem.PersonCard
+import com.exitcreations.exit.core.designsystem.ExitBottomBar
+import com.exitcreations.exit.core.designsystem.SpaceGrotesk
+import com.exitcreations.exit.core.designsystem.StatusBarTone
 import com.exitcreations.exit.core.designsystem.StatsRow
+import com.exitcreations.exit.core.designsystem.SystemBars
+import com.exitcreations.exit.core.model.DistanceFormatter
+import com.exitcreations.exit.core.model.Role
 import com.exitcreations.exit.core.ride.RideStatus
 
 @Composable
@@ -118,10 +144,20 @@ fun DriverRideScreen(
     onNavigateToDestination: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    SystemBars(
+        tone = when (uiState.rideStatus) {
+            RideStatus.ACCEPTED -> StatusBarTone.Dark
+            RideStatus.COMPLETED -> StatusBarTone.Sky
+            else -> StatusBarTone.Chalk
+        }
+    )
+
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(if (uiState.rideStatus == RideStatus.COMPLETED) ExitColors.Sky else ExitColors.Night)
+            .background(
+                if (uiState.rideStatus == RideStatus.ACCEPTED) ExitColors.Night else ExitColors.Chalk
+            )
     ) {
         when (uiState.rideStatus) {
             RideStatus.ACCEPTED -> {
@@ -186,42 +222,172 @@ private fun DriverRidePickupContent(
     onShowCancelDialog: (Boolean) -> Unit,
     onNavigateToPickup: () -> Unit
 ) {
+    val context = LocalContext.current
+    val passengerName = uiState.passengerFirstName.ifEmpty { "Passenger" }
+    val headlineText = remember(passengerName) {
+        buildAnnotatedString {
+            withStyle(SpanStyle(color = ExitColors.White)) {
+                append("Head to\n")
+            }
+            withStyle(SpanStyle(color = ExitColors.Orange)) {
+                append("$passengerName.")
+            }
+        }
+    }
+    val subtitle = remember(uiState.pickupDistanceKm, uiState.dropoffName) {
+        "${uiState.pickupDistanceKm} KM AWAY · TO ${uiState.dropoffName.uppercase()}"
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(18.dp)
+            .statusBarsPadding()
+            .navigationBarsPadding()
+            .imePadding()
             .verticalScroll(rememberScrollState())
+            .padding(top = 16.dp, start = 18.dp, end = 18.dp, bottom = 18.dp)
     ) {
         Text(
             text = "PICKING UP",
             style = ExitTypography.FieldLabel,
-            color = ExitColors.Acid
+            color = ExitColors.Orange
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
-            text = "Head to\n${uiState.passengerFirstName.ifEmpty { "Passenger" }}.",
-            style = ExitTypography.ScreenHeadline,
-            color = ExitColors.White
+            text = headlineText,
+            style = ExitTypography.ScreenHeadline
         )
         Spacer(modifier = Modifier.height(16.dp))
 
-        PersonCard(
-            name = uiState.passengerFirstName.ifEmpty { "Passenger" },
-            roleTitle = "${uiState.pickupDistanceKm} KM AWAY · TO ${uiState.dropoffName.uppercase()}",
-            phone = uiState.passengerPhone,
-            dark = true
-        )
+        // Passenger Info Card
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(ExitColors.Pine, RectangleShape)
+                .padding(16.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(54.dp)
+                        .clip(CircleShape)
+                        .background(ExitColors.Orange),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = passengerName.firstOrNull()?.uppercase() ?: "P",
+                        style = ExitTypography.CardTitle.copy(
+                            fontSize = 22.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = ExitColors.Night
+                        )
+                    )
+                }
+
+                Spacer(modifier = Modifier.width(14.dp))
+
+                Column(
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text(
+                        text = passengerName,
+                        style = ExitTypography.CardTitle.copy(
+                            fontSize = 19.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = ExitColors.White
+                        ),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Spacer(modifier = Modifier.height(3.dp))
+                    Text(
+                        text = subtitle,
+                        style = ExitTypography.MonoSmall.copy(
+                            color = ExitColors.PineTextMuted,
+                            lineHeight = 15.sp
+                        ),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+
+                Spacer(modifier = Modifier.width(12.dp))
+
+                Box(
+                    modifier = Modifier
+                        .size(46.dp)
+                        .clip(CircleShape)
+                        .background(ExitColors.Night)
+                        .border(1.dp, Color(0xFF2B463C), CircleShape)
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null
+                        ) {
+                            if (uiState.passengerPhone.isNotBlank()) {
+                                val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:${uiState.passengerPhone}"))
+                                context.startActivity(intent)
+                            }
+                        },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = ExitIcons.Phone,
+                        contentDescription = "Call Passenger",
+                        tint = ExitColors.Acid,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            }
+        }
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        ExitButton(
-            text = "NAVIGATE TO PICKUP ↗",
-            onClick = onNavigateToPickup,
-            variant = ButtonVariant.Pine
-        )
+        // "NAVIGATE TO PICKUP" Button
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(54.dp)
+                .background(ExitColors.Pine, RectangleShape)
+                .border(1.dp, Color(0xFF2B463C), RectangleShape)
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = onNavigateToPickup
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center
+            ) {
+                Icon(
+                    imageVector = ExitIcons.Navigation,
+                    contentDescription = null,
+                    tint = ExitColors.White,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = "NAVIGATE TO PICKUP",
+                    style = ExitTypography.ButtonLabel,
+                    color = ExitColors.White
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Icon(
+                    imageVector = ExitIcons.ArrowUpRight,
+                    contentDescription = null,
+                    tint = ExitColors.White,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+        }
 
         Spacer(modifier = Modifier.height(16.dp))
 
+        // Fare to Collect strip
         Text(
             text = "FARE TO COLLECT · ₹${uiState.fare} CASH",
             style = ExitTypography.MonoBold.copy(fontSize = 13.sp),
@@ -230,30 +396,45 @@ private fun DriverRidePickupContent(
             modifier = Modifier.fillMaxWidth()
         )
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(16.dp))
 
-        Column(
+        // Dashed-border OTP Prompt Box
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(ExitColors.Pine)
-                .padding(14.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+                .drawBehind {
+                    val strokeWidth = 1.dp.toPx()
+                    val dashEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 8f), 0f)
+                    drawRect(
+                        color = Color(0xFF47645A),
+                        style = Stroke(width = strokeWidth, pathEffect = dashEffect)
+                    )
+                }
+                .padding(16.dp)
         ) {
-            Text(
-                text = "ENTER CODE FROM PASSENGER",
-                style = ExitTypography.FieldLabel,
-                color = ExitColors.PineTextMuted
-            )
-            Spacer(modifier = Modifier.height(2.dp))
-            Text(
-                text = "ASK THEM TO READ IT ALOUD",
-                style = ExitTypography.MonoSmall,
-                color = ExitColors.PineTextMuted
-            )
+            Column(
+                horizontalAlignment = Alignment.Start
+            ) {
+                Text(
+                    text = "ENTER CODE FROM PASSENGER",
+                    style = ExitTypography.CardTitle.copy(
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = ExitColors.White
+                    )
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "ASK THEM TO READ IT ALOUD",
+                    style = ExitTypography.MonoSmall,
+                    color = ExitColors.PineTextMuted
+                )
+            }
         }
 
         Spacer(modifier = Modifier.height(12.dp))
 
+        // 4-Digit OTP Boxes
         Box(
             modifier = Modifier.fillMaxWidth(),
             contentAlignment = Alignment.Center
@@ -279,6 +460,7 @@ private fun DriverRidePickupContent(
 
         Spacer(modifier = Modifier.height(16.dp))
 
+        // VERIFY CODE & CANCEL RIDE buttons
         ExitButton(
             text = "VERIFY CODE",
             onClick = onVerifyOtp,
@@ -287,7 +469,7 @@ private fun DriverRidePickupContent(
             isLoading = uiState.isSubmitting
         )
 
-        Spacer(modifier = Modifier.height(10.dp))
+        Spacer(modifier = Modifier.height(12.dp))
 
         ExitButton(
             text = "CANCEL RIDE",
@@ -304,44 +486,160 @@ private fun DriverRideCompletedContent(
     onNavigateToDestination: () -> Unit,
     onGoHome: () -> Unit
 ) {
+    val destName = uiState.dropoffName.ifBlank { "DESTINATION" }.uppercase()
+    val formattedDistance = DistanceFormatter.formatKm(uiState.totalDistanceKm)
+
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(18.dp)
-            .verticalScroll(rememberScrollState()),
-        horizontalAlignment = Alignment.CenterHorizontally
+        modifier = Modifier.fillMaxSize()
     ) {
-        Spacer(modifier = Modifier.height(24.dp))
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+        ) {
+            CompleteHead(
+                title = "CODE VERIFIED",
+                subtitle = "COLLECT IN CASH · $destName",
+                kicker = "✓ CODE VERIFIED",
+                fare = uiState.fare
+            )
 
-        CompleteHead(
-            title = "CODE VERIFIED",
-            subtitle = "COLLECT IN CASH · ${uiState.dropoffName.uppercase()}",
-            kicker = "✓ CODE VERIFIED",
-            fare = uiState.fare
-        )
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 24.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .background(ExitColors.White, RectangleShape)
+                            .border(1.dp, Color(0xFFE0E6E3), RectangleShape)
+                            .padding(vertical = 20.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = formattedDistance,
+                            style = ExitTypography.CardTitle.copy(
+                                fontSize = 22.sp,
+                                fontWeight = FontWeight.Bold,
+                                fontFamily = SpaceGrotesk
+                            ),
+                            color = ExitColors.Night
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = "TRIP DISTANCE",
+                            style = ExitTypography.MonoSmall.copy(fontSize = 11.sp),
+                            color = ExitColors.Muted
+                        )
+                    }
 
-        Spacer(modifier = Modifier.height(24.dp))
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .background(ExitColors.White, RectangleShape)
+                            .border(1.dp, Color(0xFFE0E6E3), RectangleShape)
+                            .padding(vertical = 20.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = "Cash",
+                            style = ExitTypography.CardTitle.copy(
+                                fontSize = 22.sp,
+                                fontWeight = FontWeight.Bold,
+                                fontFamily = SpaceGrotesk
+                            ),
+                            color = ExitColors.Night
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = "PAYMENT",
+                            style = ExitTypography.MonoSmall.copy(fontSize = 11.sp),
+                            color = ExitColors.Muted
+                        )
+                    }
+                }
 
-        StatsRow(
-            stat1Value = "${uiState.totalDistanceKm} km",
-            stat1Label = "Trip distance",
-            stat2Value = "Cash",
-            stat2Label = "Payment"
-        )
+                Spacer(modifier = Modifier.height(16.dp))
 
-        Spacer(modifier = Modifier.height(20.dp))
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp)
+                        .background(ExitColors.Night, RectangleShape)
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                            onClick = onNavigateToDestination
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        Icon(
+                            imageVector = ExitIcons.Navigation,
+                            contentDescription = null,
+                            tint = ExitColors.White,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = "NAVIGATE TO DESTINATION",
+                            style = ExitTypography.ButtonLabel.copy(
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 14.sp
+                            ),
+                            color = ExitColors.White
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Icon(
+                            imageVector = ExitIcons.ArrowUpRight,
+                            contentDescription = null,
+                            tint = ExitColors.White,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                }
 
-        ExitButton(
-            text = "NAVIGATE TO DESTINATION ↗",
-            onClick = onNavigateToDestination,
-            variant = ButtonVariant.Dark
-        )
+                Spacer(modifier = Modifier.height(12.dp))
 
-        Spacer(modifier = Modifier.height(10.dp))
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp)
+                        .background(ExitColors.White, RectangleShape)
+                        .border(1.dp, Color(0xFFBFC9C5), RectangleShape)
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                            onClick = onGoHome
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "GO HOME",
+                        style = ExitTypography.ButtonLabel.copy(
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 14.sp
+                        ),
+                        color = ExitColors.Night
+                    )
+                }
 
-        ExitOutlineButton(
-            text = "GO HOME",
-            onClick = onGoHome
+                Spacer(modifier = Modifier.height(16.dp))
+            }
+        }
+
+        ExitBottomBar(
+            currentRoute = "home",
+            onTabSelected = { _ -> onGoHome() },
+            role = Role.DRIVER
         )
     }
 }
@@ -354,6 +652,8 @@ private fun DriverRideCancelledContent(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .statusBarsPadding()
+            .navigationBarsPadding()
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
@@ -369,7 +669,7 @@ private fun DriverRideCancelledContent(
         Text(
             text = "Passenger\ncancelled.",
             style = ExitTypography.ScreenHeadline,
-            color = ExitColors.White,
+            color = ExitColors.Night,
             textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.height(8.dp))
@@ -377,7 +677,7 @@ private fun DriverRideCancelledContent(
         Text(
             text = uiState.cancelledCopyText,
             style = ExitTypography.Body,
-            color = ExitColors.PineTextMuted,
+            color = ExitColors.Muted,
             textAlign = TextAlign.Center
         )
 

@@ -243,7 +243,7 @@ fun HomeHeader(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(ExitColors.Night)
+            .background(ExitColors.Chalk)
             .statusBarsPadding()
             .padding(horizontal = ExitDimens.ScreenHorizontalPadding, vertical = 24.dp)
     ) {
@@ -251,15 +251,17 @@ fun HomeHeader(
             Kicker(text = kicker, variant = KickerVariant.Role)
             Spacer(modifier = Modifier.height(8.dp))
         }
-        Text(
-            text = greeting,
-            style = ExitTypography.Body.copy(color = ExitColors.PineTextMuted)
-        )
-        Spacer(modifier = Modifier.height(4.dp))
+        if (greeting.isNotEmpty()) {
+            Text(
+                text = greeting,
+                style = ExitTypography.Body.copy(color = ExitColors.Muted)
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+        }
         Text(
             text = headline,
             style = ExitTypography.ScreenHeadline,
-            color = ExitColors.White
+            color = ExitColors.Night
         )
     }
 }
@@ -277,7 +279,7 @@ fun CompleteHead(
             .fillMaxWidth()
             .background(ExitColors.Sky)
             .statusBarsPadding()
-            .padding(horizontal = 18.dp, vertical = 20.dp)
+            .padding(top = 28.dp, bottom = 28.dp, start = 20.dp, end = 20.dp)
     ) {
         Column(
             modifier = Modifier.fillMaxWidth(),
@@ -287,9 +289,9 @@ fun CompleteHead(
                 Text(
                     text = kicker.uppercase(),
                     style = ExitTypography.FieldLabel,
-                    color = Color(0xFF2C4A46)
+                    color = ExitColors.Night
                 )
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(10.dp))
             } else {
                 HeroCircle(
                     icon = ExitIcons.Check,
@@ -302,10 +304,10 @@ fun CompleteHead(
             if (fare != null) {
                 Text(
                     text = com.exitcreations.exit.core.model.FareFormatter.format(fare),
-                    style = ExitTypography.FareDisplay.copy(fontSize = 52.sp, lineHeight = 47.sp),
+                    style = ExitTypography.FareDisplay.copy(fontSize = 54.sp, lineHeight = 48.sp),
                     color = ExitColors.Night
                 )
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(8.dp))
             } else {
                 Text(
                     text = title,
@@ -317,7 +319,7 @@ fun CompleteHead(
 
             Text(
                 text = subtitle,
-                style = ExitTypography.MonoSmall,
+                style = ExitTypography.MonoSmall.copy(fontSize = 11.sp),
                 color = Color(0xFF3D5551)
             )
         }

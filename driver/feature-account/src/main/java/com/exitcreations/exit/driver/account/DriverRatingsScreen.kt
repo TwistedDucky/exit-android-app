@@ -80,12 +80,12 @@ fun DriverRatingsScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(ExitColors.Night)
+                    .background(ExitColors.Chalk)
                     .padding(start = 8.dp, top = 8.dp)
             ) {
                 BackButton(
                     onClick = onBackClick,
-                    dark = true
+                    dark = false
                 )
             }
         }
@@ -93,7 +93,7 @@ fun DriverRatingsScreen(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(ExitColors.White)
+                .background(ExitColors.Chalk)
                 .padding(innerPadding)
         ) {
             if (uiState.isLoadingInitial && uiState.ratings.isEmpty()) {

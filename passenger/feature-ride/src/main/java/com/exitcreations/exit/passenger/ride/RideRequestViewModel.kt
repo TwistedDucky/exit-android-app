@@ -17,6 +17,7 @@ import com.exitcreations.exit.core.ride.FareConfig
 import com.exitcreations.exit.core.ride.LastTripStore
 import com.exitcreations.exit.core.ride.NearbyStand
 import com.exitcreations.exit.core.ride.RideRepository
+import com.exitcreations.exit.core.ride.RideStatus
 import com.exitcreations.exit.core.ride.StandsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
@@ -120,11 +121,22 @@ class RideRequestViewModel @Inject constructor(
         viewModelScope.launch {
             activeRideStore.restore()
             val activeRide = activeRideStore.ride.value
-            if (activeRide != null && (activeRide.status.rawValue == "REQUESTED" || activeRide.status.rawValue == "ACCEPTED")) {
-                val rideId = activeRide.id.toLongOrNull() ?: 0L
-                _uiState.update { it.copy(activeRideId = rideId) }
-                _effects.tryEmit(RideRequestEffect.NavigateToTracking(rideId))
-                return@launch
+            if (activeRide != null) {
+                val statusStr = activeRide.status.rawValue
+                val isNonTerminal = activeRide.status == RideStatus.PENDING ||
+                        activeRide.status == RideStatus.ACCEPTED ||
+                        statusStr == "REQUESTED" ||
+                        statusStr == "ACCEPTED" ||
+                        statusStr == "IN_PROGRESS"
+                if (isNonTerminal) {
+                    val rideId = activeRide.id.toLongOrNull() ?: 0L
+                    _uiState.update { it.copy(activeRideId = rideId) }
+                    _effects.tryEmit(RideRequestEffect.NavigateToTracking(rideId))
+                    return@launch
+                } else {
+                    activeRideStore.clear()
+                    _uiState.update { it.copy(activeRideId = null) }
+                }
             }
 
             // Fetch location

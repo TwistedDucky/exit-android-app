@@ -23,7 +23,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.unit.sp
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -63,15 +65,15 @@ fun ExitDialog(
     BasicAlertDialog(onDismissRequest = onDismiss) {
         Surface(
             modifier = Modifier
-                .fillMaxWidth(),
-            shape = androidx.compose.ui.graphics.RectangleShape,
-            color = ExitColors.White,
+                .fillMaxWidth()
+                .clip(ExitShapes.CardShape),
+            color = ExitColors.Night,
             tonalElevation = 6.dp
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(24.dp)
+                    .padding(20.dp)
             ) {
                 if (variant == DialogVariant.Danger) {
                     Icon(
@@ -86,7 +88,7 @@ fun ExitDialog(
                 Text(
                     text = title,
                     style = ExitTypography.CardTitle,
-                    color = ExitColors.Night
+                    color = ExitColors.White
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
@@ -94,23 +96,23 @@ fun ExitDialog(
                 Text(
                     text = message,
                     style = ExitTypography.Body,
-                    color = ExitColors.Muted
+                    color = ExitColors.PineTextMuted
                 )
 
                 Spacer(modifier = Modifier.height(20.dp))
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    horizontalArrangement = Arrangement.End
                 ) {
                     if (!dismissText.isNullOrEmpty()) {
                         ExitOutlineButton(
                             text = dismissText,
                             onClick = onDismiss,
-                            fullWidth = true,
-                            borderColor = ExitColors.Night,
-                            contentColor = ExitColors.Night,
-                            modifier = Modifier.weight(1f)
+                            fullWidth = false,
+                            borderColor = ExitColors.PineBorder,
+                            contentColor = ExitColors.White,
+                            modifier = Modifier.padding(end = 8.dp)
                         )
                     }
 
@@ -124,8 +126,7 @@ fun ExitDialog(
                         text = confirmText,
                         onClick = onConfirm,
                         variant = buttonVariant,
-                        fullWidth = true,
-                        modifier = Modifier.weight(1f)
+                        fullWidth = false
                     )
                 }
             }
@@ -139,51 +140,79 @@ fun FullMessage(
     message: String,
     modifier: Modifier = Modifier,
     icon: ImageVector? = ExitIcons.AlertTriangle,
+    iconTint: Color = ExitColors.Night,
+    iconBg: Color = ExitColors.Soft,
     actionText: String? = null,
-    onAction: (() -> Unit)? = null
+    onAction: (() -> Unit)? = null,
+    secondaryActionText: String? = null,
+    onSecondaryAction: (() -> Unit)? = null,
+    fullWidthButtons: Boolean = true
 ) {
     Box(
         modifier = modifier
             .fillMaxSize()
             .background(ExitColors.Chalk)
-            .padding(24.dp),
+            .padding(28.dp),
         contentAlignment = Alignment.Center
     ) {
         Column(
+            modifier = Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
             if (icon != null) {
                 HeroCircle(
                     icon = icon,
-                    bg = ExitColors.Sky,
-                    tint = ExitColors.Night
+                    bg = iconBg,
+                    tint = iconTint
                 )
-                Spacer(modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(16.dp))
             }
 
             Text(
                 text = title,
                 style = ExitTypography.ScreenHeadline,
-                color = ExitColors.Night
+                color = ExitColors.Night,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center
             )
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(9.dp))
 
             Text(
                 text = message,
-                style = ExitTypography.Body,
-                color = ExitColors.Muted
+                style = ExitTypography.Body.copy(fontSize = 12.sp, lineHeight = 19.sp),
+                color = Color(0xFF5B6A62),
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                modifier = Modifier.widthIn(max = 240.dp)
             )
 
-            if (!actionText.isNullOrEmpty() && onAction != null) {
-                Spacer(modifier = Modifier.height(24.dp))
-                ExitButton(
-                    text = actionText,
-                    onClick = onAction,
-                    variant = ButtonVariant.Role,
-                    fullWidth = false
-                )
+            if ((!actionText.isNullOrEmpty() && onAction != null) || (!secondaryActionText.isNullOrEmpty() && onSecondaryAction != null)) {
+                Spacer(modifier = Modifier.height(22.dp))
+
+                Column(
+                    modifier = Modifier.fillMaxWidth(if (fullWidthButtons) 1f else 0.8f),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    if (!actionText.isNullOrEmpty() && onAction != null) {
+                        ExitButton(
+                            text = actionText,
+                            onClick = onAction,
+                            variant = ButtonVariant.Dark,
+                            fullWidth = fullWidthButtons
+                        )
+                    }
+
+                    if (!secondaryActionText.isNullOrEmpty() && onSecondaryAction != null) {
+                        ExitOutlineButton(
+                            text = secondaryActionText,
+                            onClick = onSecondaryAction,
+                            borderColor = ExitColors.Night,
+                            contentColor = ExitColors.Night,
+                            fullWidth = fullWidthButtons
+                        )
+                    }
+                }
             }
         }
     }

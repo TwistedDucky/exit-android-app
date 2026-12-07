@@ -5,6 +5,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,6 +38,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
@@ -269,7 +271,8 @@ fun OtpInput(
     dark: Boolean = true,
     isError: Boolean = false
 ) {
-    val focusRequesters = remember { List(length) { FocusRequester() } }
+    val focusRequester = remember { FocusRequester() }
+    var isFocused by remember { mutableStateOf(false) }
     val shakeOffset = remember { Animatable(0f) }
 
     LaunchedEffect(isError) {
@@ -282,74 +285,79 @@ fun OtpInput(
         }
     }
 
-    val boxBg = if (dark) ExitColors.Pine else ExitColors.Soft
-    val textColor = if (dark) ExitColors.White else ExitColors.Night
-    val borderColor = if (isError) ExitColors.Danger
-    else if (dark) ExitColors.PineBorder else ExitColors.Line
-
-    Row(
+    Box(
         modifier = modifier
-            .offset { IntOffset(shakeOffset.value.roundToInt(), 0) },
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        for (i in 0 until length) {
-            val char = otpValue.getOrNull(i)?.toString() ?: ""
-
-            Box(
-                modifier = Modifier
-                    .size(56.dp)
-                    .clip(ExitShapes.CardShape)
-                    .background(boxBg)
-                    .border(1.dp, borderColor, ExitShapes.CardShape),
-                contentAlignment = Alignment.Center
+            .offset { IntOffset(shakeOffset.value.roundToInt(), 0) }
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null
             ) {
-                BasicTextField(
-                    value = char,
-                    onValueChange = { input ->
-                        val digits = input.filter { it.isDigit() }
-                        if (digits.isNotEmpty()) {
-                            val newChar = digits.last().toString()
-                            val chars = otpValue.toCharArray().toMutableList()
-                            while (chars.size < length) chars.add(' ')
-                            chars[i] = newChar.first()
-                            val newOtp = chars.joinToString("").trimEnd()
-                            onOtpChange(newOtp)
+                focusRequester.requestFocus()
+            },
+        contentAlignment = Alignment.Center
+    ) {
+        BasicTextField(
+            value = otpValue,
+            onValueChange = { input ->
+                val digits = input.filter { it.isDigit() }.take(length)
+                onOtpChange(digits)
+            },
+            keyboardOptions = KeyboardOptions(
+                keyboardType = KeyboardType.Number,
+                imeAction = ImeAction.Done
+            ),
+            singleLine = true,
+            modifier = Modifier
+                .size(1.dp)
+                .focusRequester(focusRequester)
+                .onFocusChanged { isFocused = it.isFocused }
+        )
 
-                            if (i < length - 1) {
-                                focusRequesters[i + 1].requestFocus()
-                            }
-                        } else if (input.isEmpty()) {
-                            val chars = otpValue.toCharArray().toMutableList()
-                            if (i < chars.size) {
-                                chars[i] = ' '
-                                val newOtp = chars.joinToString("").trimEnd()
-                                onOtpChange(newOtp)
-                            }
-                        }
-                    },
-                    textStyle = ExitTypography.FareDisplay.copy(
-                        fontSize = 28.sp,
-                        textAlign = TextAlign.Center,
-                        color = textColor
-                    ),
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.NumberPassword,
-                        imeAction = if (i == length - 1) ImeAction.Done else ImeAction.Next
-                    ),
-                    singleLine = true,
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            for (i in 0 until length) {
+                val char = otpValue.getOrNull(i)?.toString()
+                val isFilled = char != null
+                val isActive = isFocused && (i == otpValue.length || (i == length - 1 && otpValue.length == length))
+
+                val borderColor = when {
+                    isError -> ExitColors.Danger
+                    isFilled || isActive -> if (dark) ExitColors.Acid else ExitColors.Night
+                    else -> if (dark) Color(0xFF2B463C) else ExitColors.Line
+                }
+
+                val boxBg = if (dark) ExitColors.Night else ExitColors.Soft
+
+                Box(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .focusRequester(focusRequesters[i])
-                        .onKeyEvent { keyEvent ->
-                            if (keyEvent.key == Key.Backspace && char.isEmpty() && i > 0) {
-                                focusRequesters[i - 1].requestFocus()
-                                true
-                            } else {
-                                false
-                            }
-                        }
-                )
+                        .size(58.dp)
+                        .background(boxBg, RectangleShape)
+                        .border(1.dp, borderColor, RectangleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (char != null) {
+                        Text(
+                            text = char,
+                            style = ExitTypography.CardTitle.copy(
+                                fontSize = 24.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = if (dark) ExitColors.White else ExitColors.Night,
+                                textAlign = TextAlign.Center
+                            )
+                        )
+                    } else {
+                        Text(
+                            text = "•",
+                            style = ExitTypography.CardTitle.copy(
+                                fontSize = 20.sp,
+                                color = if (dark) Color(0xFF47645A) else ExitColors.Muted,
+                                textAlign = TextAlign.Center
+                            )
+                        )
+                    }
+                }
             }
         }
     }

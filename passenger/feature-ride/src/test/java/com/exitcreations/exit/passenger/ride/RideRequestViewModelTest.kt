@@ -72,6 +72,7 @@ class RideRequestViewModelTest {
     @Before
     fun setup() {
         fakeRideRepository = FakeRideRepository()
+        fakeRideRepository.getFareConfigResult = Outcome.Success(sampleFareConfig)
 
         val mockStandsApi = object : StandsApi {
             override suspend fun getNearbyStand(lat: Double, lng: Double) = StandDto(1, "Chelimparamba Stand", 12.10, 75.56, distance_meters = 944, available_drivers = 2)
@@ -97,6 +98,7 @@ class RideRequestViewModelTest {
 
         locationProvider = io.mockk.mockk<LocationProvider>().apply {
             io.mockk.every { isGpsEnabled() } returns true
+            io.mockk.every { locationFlow } returns kotlinx.coroutines.flow.emptyFlow()
             io.mockk.coEvery { getCurrentLocation() } returns LatLng(12.104527, 75.564753)
         }
 
@@ -206,5 +208,51 @@ class RideRequestViewModelTest {
             assertEquals(303L, (effect as RideRequestEffect.NavigateToTracking).rideId)
             cancelAndIgnoreRemainingEvents()
         }
+    }
+
+    @Test
+    fun terminalCompletedRideClearsActiveRideStoreAndDoesNotRedirectP8() = runTest {
+        val completedRide = RideView.PassengerRide(
+            id = "204",
+            status = RideStatus.COMPLETED,
+            createdAt = Instant.now(),
+            pickupName = "Current location",
+            dropoffName = "Alleppey",
+            pickupLatLng = LatLng(12.10, 75.56),
+            dropoffLatLng = LatLng(12.15, 75.60),
+            fare = "85.00",
+            otp = null,
+            cancelledBy = null
+        )
+
+        fakeRideRepository.getActiveRideResult = Outcome.Success(completedRide)
+
+        viewModel.checkActiveRideAndInitP8()
+
+        assertEquals(null, activeRideStore.ride.value)
+        assertEquals(null, viewModel.uiState.value.activeRideId)
+    }
+
+    @Test
+    fun terminalCancelledRideClearsActiveRideStoreAndDoesNotRedirectP8() = runTest {
+        val cancelledRide = RideView.PassengerRide(
+            id = "205",
+            status = RideStatus.CANCELLED,
+            createdAt = Instant.now(),
+            pickupName = "Current location",
+            dropoffName = "Alleppey",
+            pickupLatLng = LatLng(12.10, 75.56),
+            dropoffLatLng = LatLng(12.15, 75.60),
+            fare = "85.00",
+            otp = null,
+            cancelledBy = "PASSENGER"
+        )
+
+        fakeRideRepository.getActiveRideResult = Outcome.Success(cancelledRide)
+
+        viewModel.checkActiveRideAndInitP8()
+
+        assertEquals(null, activeRideStore.ride.value)
+        assertEquals(null, viewModel.uiState.value.activeRideId)
     }
 }

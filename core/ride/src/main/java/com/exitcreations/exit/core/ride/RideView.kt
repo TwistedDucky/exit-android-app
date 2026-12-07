@@ -25,7 +25,12 @@ sealed interface RideView {
         val dropoffLatLng: LatLng,
         val fare: String,
         val otp: String?,
-        val cancelledBy: String?
+        val cancelledBy: String?,
+        val driverName: String? = null,
+        val vehicleNumber: String? = null,
+        val capacity: Int? = null,
+        val driverRating: Double? = null,
+        val totalDistanceKm: Double = 0.0
     ) : RideView
 
     data class DriverAssignedRide(
@@ -72,7 +77,12 @@ fun RideViewDto.toDomain(): RideView {
             dropoffLatLng = LatLng(lat = dropoff.lat, lng = dropoff.lng),
             fare = est_fare,
             otp = otp,
-            cancelledBy = cancelled_by
+            cancelledBy = cancelled_by,
+            driverName = driver?.first_name,
+            vehicleNumber = driver?.vehicle_number,
+            capacity = driver?.capacity,
+            driverRating = driver?.average_rating,
+            totalDistanceKm = total_distance_km
         )
         is DriverAssignedDto -> RideView.DriverAssignedRide(
             id = ride_id.toString(),

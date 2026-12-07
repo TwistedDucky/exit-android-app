@@ -1,5 +1,6 @@
 package com.exitcreations.exit.passenger.ride
 
+import app.cash.turbine.test
 import com.exitcreations.exit.core.model.LatLng
 import com.exitcreations.exit.core.model.Outcome
 import com.exitcreations.exit.core.model.Role
@@ -20,6 +21,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -163,5 +165,121 @@ class RideTrackingViewModelTest {
         assertEquals(RideStatus.CANCELLED, viewModel.uiState.value.rideView?.status)
         assertEquals("DRIVER", viewModel.uiState.value.rideView?.cancelledBy)
         viewModel.stopPolling()
+    }
+
+    @Test
+    fun p13BindsRealDriverAndTripDistanceFields() = runTest {
+        val rideId = 104L
+        val p13Ride = RideView.PassengerRide(
+            id = "104",
+            status = RideStatus.COMPLETED,
+            createdAt = Instant.now(),
+            pickupName = "Pickup",
+            dropoffName = "Alleppey Backwaters",
+            pickupLatLng = LatLng(12.10, 75.56),
+            dropoffLatLng = LatLng(12.15, 75.60),
+            fare = "120.00",
+            otp = null,
+            cancelledBy = null,
+            driverName = "Suresh M.",
+            vehicleNumber = "KL-11 XY 9999",
+            capacity = 3,
+            driverRating = 4.9,
+            totalDistanceKm = 8.5
+        )
+        fakeRideRepository.getRideResult = Outcome.Success(p13Ride)
+
+        viewModel.init(rideId)
+
+        val ride = viewModel.uiState.value.rideView
+        assertEquals("Suresh M.", ride?.driverName)
+        assertEquals("KL-11 XY 9999", ride?.vehicleNumber)
+        assertEquals(8.5, ride?.totalDistanceKm ?: 0.0, 0.01)
+        assertEquals(4.9, ride?.driverRating ?: 0.0, 0.01)
+        viewModel.stopPolling()
+    }
+
+    @Test
+    fun onDoneCompletedRideClearsActiveRideStore() = runTest {
+        val ride = RideView.PassengerRide(
+            id = "105",
+            status = RideStatus.COMPLETED,
+            createdAt = Instant.now(),
+            pickupName = "Pickup",
+            dropoffName = "Alleppey",
+            pickupLatLng = LatLng(12.10, 75.56),
+            dropoffLatLng = LatLng(12.15, 75.60),
+            fare = "85.00",
+            otp = null,
+            cancelledBy = null
+        )
+        fakeRideRepository.getActiveRideResult = Outcome.Success(ride)
+        activeRideStore.restore()
+        assertEquals("105", activeRideStore.ride.value?.id)
+
+        viewModel.effects.test {
+            viewModel.onDoneCompletedRide()
+
+            val effect = awaitItem()
+            assertTrue(effect is RideTrackingEffect.NavigateToHome)
+            assertEquals(null, activeRideStore.ride.value)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun onBookAnotherRideClearsActiveRideStore() = runTest {
+        val ride = RideView.PassengerRide(
+            id = "106",
+            status = RideStatus.CANCELLED,
+            createdAt = Instant.now(),
+            pickupName = "Pickup",
+            dropoffName = "Alleppey",
+            pickupLatLng = LatLng(12.10, 75.56),
+            dropoffLatLng = LatLng(12.15, 75.60),
+            fare = "85.00",
+            otp = null,
+            cancelledBy = "DRIVER"
+        )
+        fakeRideRepository.getActiveRideResult = Outcome.Success(ride)
+        activeRideStore.restore()
+        assertEquals("106", activeRideStore.ride.value?.id)
+
+        viewModel.effects.test {
+            viewModel.onBookAnotherRide()
+
+            val effect = awaitItem()
+            assertTrue(effect is RideTrackingEffect.NavigateToHome)
+            assertEquals(null, activeRideStore.ride.value)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun onGoHomeClearsActiveRideStore() = runTest {
+        val ride = RideView.PassengerRide(
+            id = "107",
+            status = RideStatus.CANCELLED,
+            createdAt = Instant.now(),
+            pickupName = "Pickup",
+            dropoffName = "Alleppey",
+            pickupLatLng = LatLng(12.10, 75.56),
+            dropoffLatLng = LatLng(12.15, 75.60),
+            fare = "85.00",
+            otp = null,
+            cancelledBy = "PASSENGER"
+        )
+        fakeRideRepository.getActiveRideResult = Outcome.Success(ride)
+        activeRideStore.restore()
+        assertEquals("107", activeRideStore.ride.value?.id)
+
+        viewModel.effects.test {
+            viewModel.onGoHome()
+
+            val effect = awaitItem()
+            assertTrue(effect is RideTrackingEffect.NavigateToExploreHome)
+            assertEquals(null, activeRideStore.ride.value)
+            cancelAndIgnoreRemainingEvents()
+        }
     }
 }

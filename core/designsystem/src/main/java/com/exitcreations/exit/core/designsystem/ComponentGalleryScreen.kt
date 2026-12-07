@@ -101,13 +101,7 @@ fun ComponentGalleryScreen(
                     dark = true
                 )
 
-                Kicker(text = "ROUTE PREVIEW & FARE", variant = KickerVariant.Role)
-
-                RoutePreview(
-                    pickup = LatLng(11.8745, 75.3704),
-                    destination = LatLng(11.8900, 75.3900),
-                    standLocation = LatLng(11.8700, 75.3650)
-                )
+                Kicker(text = "FARE DISPLAY", variant = KickerVariant.Role)
 
                 FareStrip(
                     fare = "85.00",

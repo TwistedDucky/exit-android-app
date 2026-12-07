@@ -30,6 +30,8 @@ import com.exitcreations.exit.core.designsystem.ExitDialog
 import com.exitcreations.exit.core.designsystem.ExitSnackbarHost
 import com.exitcreations.exit.core.designsystem.InAppNotificationBanner
 import com.exitcreations.exit.core.designsystem.OfflineBanner
+import com.exitcreations.exit.core.designsystem.StatusBarTone
+import com.exitcreations.exit.core.designsystem.SystemBars
 import com.exitcreations.exit.core.network.ConnectivityObserver
 import com.exitcreations.exit.core.push.AppNavigator
 import com.exitcreations.exit.core.push.NavCommand
@@ -113,6 +115,8 @@ fun DriverNavHost(
         DriverStartupAuthState.AuthenticatedPending -> DriverPendingRoute
         DriverStartupAuthState.Unauthenticated, DriverStartupAuthState.Loading -> DriverWelcomeRoute
     }
+
+    SystemBars(tone = StatusBarTone.Chalk)
 
     Box(modifier = modifier.fillMaxSize()) {
         NavHost(
@@ -292,7 +296,7 @@ fun DriverMainShell(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(ExitColors.Night)
+                .background(ExitColors.Chalk)
                 .padding(innerPadding)
         ) {
             when (selectedTab) {

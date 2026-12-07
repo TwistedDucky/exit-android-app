@@ -27,6 +27,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -40,58 +43,92 @@ fun TripLine(
     modifier: Modifier = Modifier,
     dark: Boolean = true
 ) {
-    val roleColors = LocalRoleColors.current
     val textColor = if (dark) ExitColors.White else ExitColors.Night
     val subTextColor = if (dark) ExitColors.PineTextMuted else ExitColors.Muted
+    val dividerColor = if (dark) ExitColors.PineBorder else ExitColors.Line
 
-    Column(modifier = modifier.fillMaxWidth()) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                modifier = Modifier
-                    .size(10.dp)
-                    .clip(CircleShape)
-                    .background(roleColors.accent)
-            )
-            Spacer(modifier = Modifier.width(12.dp))
-            Column {
-                Text(
-                    text = "PICKUP",
-                    style = ExitTypography.FieldLabel,
-                    color = subTextColor
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        // Timeline left rail: hollow pickup circle (Acid stroke) -> vertical hairline -> hollow destination circle (Orange stroke)
+        Box(
+            modifier = Modifier
+                .width(20.dp)
+                .height(72.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Canvas(modifier = Modifier.fillMaxSize()) {
+                val circleRadius = 4.5.dp.toPx()
+                val strokeWidth = 1.5.dp.toPx()
+                val centerX = size.width / 2f
+                val topY = circleRadius + strokeWidth + 4.dp.toPx()
+                val bottomY = size.height - circleRadius - strokeWidth - 4.dp.toPx()
+
+                // Continuous thin vertical hairline
+                drawLine(
+                    color = dividerColor,
+                    start = Offset(centerX, topY),
+                    end = Offset(centerX, bottomY),
+                    strokeWidth = 1.dp.toPx()
                 )
-                Text(
-                    text = pickupName,
-                    style = ExitTypography.BodyMedium,
-                    color = textColor
+
+                // Pickup hollow circle (Acid stroke)
+                drawCircle(
+                    color = ExitColors.Acid,
+                    radius = circleRadius,
+                    center = Offset(centerX, topY),
+                    style = Stroke(width = strokeWidth)
+                )
+
+                // Destination hollow circle (Orange stroke)
+                drawCircle(
+                    color = ExitColors.Orange,
+                    radius = circleRadius,
+                    center = Offset(centerX, bottomY),
+                    style = Stroke(width = strokeWidth)
                 )
             }
         }
 
-        Box(
-            modifier = Modifier
-                .padding(start = 4.dp, top = 4.dp, bottom = 4.dp)
-                .width(2.dp)
-                .height(16.dp)
-                .background(if (dark) ExitColors.PineBorder else ExitColors.Line)
-        )
+        Spacer(modifier = Modifier.width(12.dp))
 
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                modifier = Modifier
-                    .size(10.dp)
-                    .clip(CircleShape)
-                    .background(ExitColors.Orange)
-            )
-            Spacer(modifier = Modifier.width(12.dp))
-            Column {
+        // Content right side
+        Column(modifier = Modifier.weight(1f)) {
+            // Top row
+            Column(modifier = Modifier.padding(vertical = 4.dp)) {
                 Text(
-                    text = "DESTINATION",
+                    text = "YOUR PICKUP",
                     style = ExitTypography.FieldLabel,
                     color = subTextColor
                 )
+                Spacer(modifier = Modifier.height(2.dp))
                 Text(
-                    text = dropoffName,
-                    style = ExitTypography.BodyMedium,
+                    text = pickupName.ifBlank { "Current location" },
+                    style = ExitTypography.BodyMedium.copy(fontWeight = FontWeight.Bold),
+                    color = textColor
+                )
+            }
+
+            // Subtle 1.dp horizontal hairline divider
+            Spacer(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(1.dp)
+                    .background(dividerColor)
+            )
+
+            // Bottom row
+            Column(modifier = Modifier.padding(vertical = 4.dp)) {
+                Text(
+                    text = "YOUR DESTINATION",
+                    style = ExitTypography.FieldLabel,
+                    color = subTextColor
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = dropoffName.ifBlank { "Destination" },
+                    style = ExitTypography.BodyMedium.copy(fontWeight = FontWeight.Bold),
                     color = textColor
                 )
             }

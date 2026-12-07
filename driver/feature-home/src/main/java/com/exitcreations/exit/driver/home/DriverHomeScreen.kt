@@ -157,7 +157,7 @@ fun DriverHomeScreen(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(ExitColors.Night)
+            .background(ExitColors.Chalk)
     ) {
         Column(
             modifier = Modifier

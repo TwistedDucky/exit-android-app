@@ -79,7 +79,22 @@ class DriverRideViewModel @Inject constructor(
     private var pollJob: Job? = null
 
     init {
+        val activeRide = activeRideStore.ride.value
+        if (activeRide != null && (activeRide.id == rideId.toString() || rideId == 0L)) {
+            updateFromRideView(activeRide)
+        }
         loadRideDetails()
+        observeActiveRide()
+    }
+
+    private fun observeActiveRide() {
+        viewModelScope.launch {
+            activeRideStore.ride.collect { rideView ->
+                if (rideView != null && (rideView.id == rideId.toString() || rideId == 0L)) {
+                    updateFromRideView(rideView)
+                }
+            }
+        }
     }
 
     fun loadRideDetails() {
@@ -100,8 +115,13 @@ class DriverRideViewModel @Inject constructor(
         when (rideView) {
             is RideView.DriverAssignedRide -> {
                 _uiState.update {
+                    val newStatus = if (it.rideStatus == RideStatus.COMPLETED && rideView.status == RideStatus.ACCEPTED) {
+                        RideStatus.COMPLETED
+                    } else {
+                        rideView.status
+                    }
                     it.copy(
-                        rideStatus = rideView.status,
+                        rideStatus = newStatus,
                         passengerFirstName = rideView.passengerFirstName,
                         passengerPhone = rideView.passengerPhone,
                         pickupLatLng = rideView.pickupLatLng,
@@ -109,7 +129,7 @@ class DriverRideViewModel @Inject constructor(
                         pickupDistanceKm = rideView.pickupDistanceKm,
                         totalDistanceKm = rideView.totalDistanceKm,
                         fare = rideView.fare,
-                        dropoffName = rideView.dropoffName
+                        dropoffName = rideView.dropoffName.ifBlank { it.dropoffName }
                     )
                 }
                 if (rideView.status == RideStatus.COMPLETED) {
@@ -119,11 +139,16 @@ class DriverRideViewModel @Inject constructor(
                 }
             }
             is RideView.PassengerRide -> {
+                _uiState.update {
+                    it.copy(
+                        rideStatus = rideView.status,
+                        dropoffName = rideView.dropoffName.ifBlank { it.dropoffName },
+                        fare = rideView.fare.ifBlank { it.fare }
+                    )
+                }
                 if (rideView.status == RideStatus.COMPLETED) {
-                    _uiState.update { it.copy(rideStatus = RideStatus.COMPLETED) }
                     _uiEvent.tryEmit(DriverRideUiEvent.StopService)
                 } else if (rideView.status == RideStatus.CANCELLED) {
-                    _uiState.update { it.copy(rideStatus = RideStatus.CANCELLED) }
                     checkPassengerCancelledCopy()
                 }
             }
@@ -171,6 +196,9 @@ class DriverRideViewModel @Inject constructor(
                             rideStatus = RideStatus.COMPLETED,
                             isSubmitting = false
                         )
+                    }
+                    viewModelScope.launch {
+                        activeRideStore.refresh(rideId.toString())
                     }
                     _uiEvent.emit(DriverRideUiEvent.StopService)
                 }

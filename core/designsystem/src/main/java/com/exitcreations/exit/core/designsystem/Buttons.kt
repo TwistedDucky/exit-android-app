@@ -1,23 +1,5 @@
 package com.exitcreations.exit.core.designsystem
 
-import androidx.compose.animation.core.animateDpAsState
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.getValue
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.platform.LocalView
-import android.view.HapticFeedbackConstants
-import android.view.SoundEffectConstants
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -141,7 +123,9 @@ fun ExitOutlineButton(
     enabled: Boolean = true,
     fullWidth: Boolean = true,
     borderColor: Color = ExitColors.Night,
-    contentColor: Color = ExitColors.Night
+    contentColor: Color = ExitColors.Night,
+    leadingIcon: ImageVector? = null,
+    trailingIcon: ImageVector? = null
 ) {
     val buttonModifier = if (fullWidth) modifier.fillMaxWidth().height(ExitDimens.ButtonHeight)
     else modifier.height(ExitDimens.ButtonHeight)
@@ -157,10 +141,33 @@ fun ExitOutlineButton(
             disabledContentColor = ExitColors.Muted
         )
     ) {
-        Text(
-            text = text.uppercase(),
-            style = ExitTypography.ButtonLabel
-        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center
+        ) {
+            if (leadingIcon != null) {
+                Icon(
+                    imageVector = leadingIcon,
+                    contentDescription = null,
+                    tint = contentColor,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+            }
+            Text(
+                text = text.uppercase(),
+                style = ExitTypography.ButtonLabel
+            )
+            if (trailingIcon != null) {
+                Spacer(modifier = Modifier.width(8.dp))
+                Icon(
+                    imageVector = trailingIcon,
+                    contentDescription = null,
+                    tint = contentColor,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+        }
     }
 }
 
@@ -183,16 +190,15 @@ fun BackButton(
     modifier: Modifier = Modifier,
     dark: Boolean = false
 ) {
+    val bg = if (dark) ExitColors.Pine else ExitColors.Soft
     val iconColor = if (dark) ExitColors.White else ExitColors.Night
 
     Box(
         modifier = modifier
             .size(40.dp)
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = onClick
-            ),
+            .clip(ExitShapes.CardShape)
+            .background(bg)
+            .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         Icon(
@@ -214,11 +220,7 @@ fun CallCircle(
             .size(44.dp)
             .clip(CircleShape)
             .background(ExitColors.Success)
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = onClick
-            ),
+            .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         Icon(
@@ -235,70 +237,21 @@ fun RideFab(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val pressProgress = remember { androidx.compose.animation.core.Animatable(0f) }
-    
-    val yOffset = 5.dp * pressProgress.value
-
-    val haptic = LocalHapticFeedback.current
-    val view = LocalView.current
-    val coroutineScope = rememberCoroutineScope()
-    var isHandlingClick by remember { mutableStateOf(false) }
-
-    val handleTap = {
-        if (!isHandlingClick) {
-            isHandlingClick = true
-            val vibratorManager = view.context.getSystemService(android.content.Context.VIBRATOR_MANAGER_SERVICE) as? android.os.VibratorManager
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S && vibratorManager != null) {
-                vibratorManager.defaultVibrator.vibrate(android.os.VibrationEffect.createPredefined(android.os.VibrationEffect.EFFECT_CLICK))
-            } else {
-                val vibrator = view.context.getSystemService(android.content.Context.VIBRATOR_SERVICE) as? android.os.Vibrator
-                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q && vibrator != null) {
-                    vibrator.vibrate(android.os.VibrationEffect.createPredefined(android.os.VibrationEffect.EFFECT_CLICK))
-                } else {
-                    view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
-                }
-            }
-            view.playSoundEffect(SoundEffectConstants.CLICK)
-            coroutineScope.launch {
-                pressProgress.animateTo(1f, tween(durationMillis = 85, easing = androidx.compose.animation.core.FastOutSlowInEasing))
-                delay(35)
-                pressProgress.animateTo(0f, tween(durationMillis = 75, easing = androidx.compose.animation.core.FastOutSlowInEasing))
-                onClick()
-                isHandlingClick = false
-            }
-        }
-    }
-
-    Box(
-        modifier = modifier
-            .size(width = 76.dp, height = 81.dp)
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = handleTap
-            ),
-        contentAlignment = Alignment.TopCenter
+    val roleColors = LocalRoleColors.current
+    Surface(
+        onClick = onClick,
+        modifier = modifier.size(56.dp),
+        shape = CircleShape,
+        color = roleColors.accent,
+        contentColor = roleColors.onAccent,
+        shadowElevation = 4.dp
     ) {
-        Box(
-            modifier = Modifier
-                .padding(top = 5.dp)
-                .size(76.dp)
-                .clip(CircleShape)
-                .background(Color(0xFFB8401F))
-        )
-        Box(
-            modifier = Modifier
-                .offset(y = yOffset)
-                .size(76.dp)
-                .clip(CircleShape)
-                .background(ExitColors.Orange),
-            contentAlignment = Alignment.Center
-        ) {
+        Box(contentAlignment = Alignment.Center) {
             Icon(
                 imageVector = ExitIcons.ArrowUpRight,
                 contentDescription = "Ride FAB",
-                tint = ExitColors.Night,
-                modifier = Modifier.size(32.dp)
+                tint = roleColors.onAccent,
+                modifier = Modifier.size(28.dp)
             )
         }
     }
@@ -318,11 +271,7 @@ fun IconAction(
             .size(40.dp)
             .clip(ExitShapes.CardShape)
             .background(bg)
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = onClick
-            ),
+            .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         Icon(

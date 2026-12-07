@@ -27,6 +27,7 @@ import javax.inject.Inject
 sealed interface RideTrackingEffect {
     object NavigateToHome : RideTrackingEffect
     object NavigateToEstimate : RideTrackingEffect
+    object NavigateToExploreHome : RideTrackingEffect
     data class ShowSnackbar(val message: String) : RideTrackingEffect
 }
 
@@ -149,6 +150,10 @@ class RideTrackingViewModel @Inject constructor(
 
     fun dismissRateDriverSheet() {
         _uiState.update { it.copy(showRateDriverSheet = false) }
+        viewModelScope.launch {
+            activeRideStore.clear()
+            _effects.emit(RideTrackingEffect.NavigateToHome)
+        }
     }
 
     fun submitDriverRating(rating: Int, comment: String?) {
@@ -159,19 +164,44 @@ class RideTrackingViewModel @Inject constructor(
 
             when (outcome) {
                 is Outcome.Success -> {
+                    activeRideStore.clear()
                     _uiState.update { it.copy(showRateDriverSheet = false, isRated = true) }
                     _effects.emit(RideTrackingEffect.ShowSnackbar("Thank you for your rating!"))
+                    _effects.emit(RideTrackingEffect.NavigateToHome)
                 }
                 is Outcome.Error -> {
                     val err = outcome.error
                     if (err is AppError.Api && err.code == ApiErrorCode.ALREADY_RATED) {
+                        activeRideStore.clear()
                         _uiState.update { it.copy(showRateDriverSheet = false, isRated = true) }
                         _effects.emit(RideTrackingEffect.ShowSnackbar("Already rated"))
+                        _effects.emit(RideTrackingEffect.NavigateToHome)
                     } else {
                         _effects.emit(RideTrackingEffect.ShowSnackbar(err.message ?: "Rating failed"))
                     }
                 }
             }
+        }
+    }
+
+    fun onDoneCompletedRide() {
+        viewModelScope.launch {
+            activeRideStore.clear()
+            _effects.emit(RideTrackingEffect.NavigateToHome)
+        }
+    }
+
+    fun onBookAnotherRide() {
+        viewModelScope.launch {
+            activeRideStore.clear()
+            _effects.emit(RideTrackingEffect.NavigateToHome)
+        }
+    }
+
+    fun onGoHome() {
+        viewModelScope.launch {
+            activeRideStore.clear()
+            _effects.emit(RideTrackingEffect.NavigateToExploreHome)
         }
     }
 

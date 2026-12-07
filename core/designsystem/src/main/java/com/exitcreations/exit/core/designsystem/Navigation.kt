@@ -85,7 +85,10 @@ fun ExitBottomBar(
                         modifier = Modifier
                             .weight(1f)
                             .height(48.dp)
-                            .clickable { onTabSelected(tab.route) }
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null
+                            ) { onTabSelected(tab.route) }
                     ) {
                         Icon(
                             imageVector = tab.icon,
