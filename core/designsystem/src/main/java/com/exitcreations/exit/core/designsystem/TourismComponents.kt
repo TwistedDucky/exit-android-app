@@ -1,5 +1,6 @@
 package com.exitcreations.exit.core.designsystem
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -7,6 +8,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -57,24 +59,24 @@ fun CategoryRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 16.dp),
+                .padding(vertical = 17.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
                 text = number,
-                style = ExitTypography.Mono.copy(fontSize = 11.sp),
+                style = ExitTypography.Mono.copy(fontSize = 16.sp),
                 color = ExitColors.Orange,
-                modifier = Modifier.width(26.dp)
+                modifier = Modifier.width(36.dp)
             )
             Text(
                 text = title,
-                style = ExitTypography.CardTitle.copy(fontSize = 20.sp, letterSpacing = (-0.04).em),
+                style = ExitTypography.CardTitle.copy(fontSize = 21.sp, letterSpacing = (-0.04).em),
                 color = ExitColors.Night,
                 modifier = Modifier.weight(1f)
             )
             Text(
                 text = countText.uppercase(),
-                style = ExitTypography.MonoSmall.copy(fontSize = 9.5.sp),
+                style = ExitTypography.MonoSmall.copy(fontSize = 12.sp),
                 color = ExitColors.Muted
             )
             Spacer(modifier = Modifier.width(8.dp))
@@ -99,21 +101,22 @@ fun NearbyRideCard(
     Row(
         modifier = modifier
             .fillMaxWidth()
+            .defaultMinSize(minHeight = 140.dp)
             .background(ExitColors.Sky)
-            .padding(horizontal = 16.dp, vertical = 15.dp),
+            .padding(horizontal = 20.dp, vertical = 20.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
-                style = ExitTypography.SectionTitle.copy(fontSize = 21.sp, letterSpacing = (-0.05).em),
+                style = ExitTypography.SectionTitle.copy(fontSize = 26.sp, letterSpacing = (-0.05).em),
                 color = ExitColors.Night
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = subtitle,
-                style = ExitTypography.Body.copy(fontSize = 10.5.sp, lineHeight = 14.5.sp),
+                style = ExitTypography.Body.copy(fontSize = 15.sp, lineHeight = 20.sp),
                 color = Color(0xFF2C4A46)
             )
         }
@@ -175,11 +178,11 @@ fun PlaceRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 12.dp),
+                .padding(vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            val imgWidth = if (trailingContent != null) 82.dp else 94.dp
-            val imgHeight = if (trailingContent != null) 78.dp else 90.dp
+            val imgWidth = if (trailingContent != null) 88.dp else 96.dp
+            val imgHeight = if (trailingContent != null) 88.dp else 96.dp
 
             ExitAsyncImage(
                 model = imageUrl,
@@ -199,7 +202,7 @@ fun PlaceRow(
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = name,
-                    style = ExitTypography.CardTitle.copy(fontSize = 18.sp, lineHeight = 18.sp),
+                    style = ExitTypography.CardTitle.copy(fontSize = 19.sp, lineHeight = 19.sp),
                     color = ExitColors.Night
                 )
                 Spacer(modifier = Modifier.height(6.dp))
@@ -212,7 +215,7 @@ fun PlaceRow(
                             imageVector = ExitIcons.StarFilled,
                             contentDescription = null,
                             tint = ExitColors.Orange,
-                            modifier = Modifier.size(12.dp)
+                            modifier = Modifier.size(14.dp)
                         )
                         Text(
                             text = "%.1f".format(java.util.Locale.US, rating),
@@ -599,7 +602,11 @@ fun SaveToggle(
                 .size(38.dp)
                 .clip(CircleShape)
                 .background(Color(0xB8071D19))
-                .clickable(onClick = onToggle),
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = onToggle
+                ),
             contentAlignment = Alignment.Center
         ) {
             Icon(
@@ -613,7 +620,11 @@ fun SaveToggle(
         Box(
             modifier = modifier
                 .size(38.dp)
-                .clickable(onClick = onToggle),
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = onToggle
+                ),
             contentAlignment = Alignment.Center
         ) {
             Icon(

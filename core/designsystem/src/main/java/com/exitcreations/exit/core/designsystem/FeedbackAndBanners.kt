@@ -63,15 +63,15 @@ fun ExitDialog(
     BasicAlertDialog(onDismissRequest = onDismiss) {
         Surface(
             modifier = Modifier
-                .fillMaxWidth()
-                .clip(ExitShapes.CardShape),
-            color = ExitColors.Night,
+                .fillMaxWidth(),
+            shape = androidx.compose.ui.graphics.RectangleShape,
+            color = ExitColors.White,
             tonalElevation = 6.dp
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(20.dp)
+                    .padding(24.dp)
             ) {
                 if (variant == DialogVariant.Danger) {
                     Icon(
@@ -86,7 +86,7 @@ fun ExitDialog(
                 Text(
                     text = title,
                     style = ExitTypography.CardTitle,
-                    color = ExitColors.White
+                    color = ExitColors.Night
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
@@ -94,23 +94,23 @@ fun ExitDialog(
                 Text(
                     text = message,
                     style = ExitTypography.Body,
-                    color = ExitColors.PineTextMuted
+                    color = ExitColors.Muted
                 )
 
                 Spacer(modifier = Modifier.height(20.dp))
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     if (!dismissText.isNullOrEmpty()) {
                         ExitOutlineButton(
                             text = dismissText,
                             onClick = onDismiss,
-                            fullWidth = false,
-                            borderColor = ExitColors.PineBorder,
-                            contentColor = ExitColors.White,
-                            modifier = Modifier.padding(end = 8.dp)
+                            fullWidth = true,
+                            borderColor = ExitColors.Night,
+                            contentColor = ExitColors.Night,
+                            modifier = Modifier.weight(1f)
                         )
                     }
 
@@ -124,7 +124,8 @@ fun ExitDialog(
                         text = confirmText,
                         onClick = onConfirm,
                         variant = buttonVariant,
-                        fullWidth = false
+                        fullWidth = true,
+                        modifier = Modifier.weight(1f)
                     )
                 }
             }
@@ -144,7 +145,7 @@ fun FullMessage(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(ExitColors.Night)
+            .background(ExitColors.Chalk)
             .padding(24.dp),
         contentAlignment = Alignment.Center
     ) {
@@ -155,8 +156,8 @@ fun FullMessage(
             if (icon != null) {
                 HeroCircle(
                     icon = icon,
-                    bg = ExitColors.Pine,
-                    tint = ExitColors.Acid
+                    bg = ExitColors.Sky,
+                    tint = ExitColors.Night
                 )
                 Spacer(modifier = Modifier.height(20.dp))
             }
@@ -164,7 +165,7 @@ fun FullMessage(
             Text(
                 text = title,
                 style = ExitTypography.ScreenHeadline,
-                color = ExitColors.White
+                color = ExitColors.Night
             )
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -172,7 +173,7 @@ fun FullMessage(
             Text(
                 text = message,
                 style = ExitTypography.Body,
-                color = ExitColors.PineTextMuted
+                color = ExitColors.Muted
             )
 
             if (!actionText.isNullOrEmpty() && onAction != null) {

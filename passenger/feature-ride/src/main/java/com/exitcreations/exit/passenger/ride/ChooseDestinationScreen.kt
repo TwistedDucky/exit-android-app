@@ -1,6 +1,16 @@
 /** P9 · Choose destination — see PLAN §8.3 */
 package com.exitcreations.exit.passenger.ride
 
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -17,7 +27,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -56,9 +69,35 @@ fun ChooseDestinationRoute(
     modifier: Modifier = Modifier
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    var hasLocationPermission by remember {
+        mutableStateOf(
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.ACCESS_FINE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED
+        )
+    }
 
-    LaunchedEffect(presetLat, presetLng, presetName) {
-        viewModel.initChooseDestination(presetLat, presetLng, presetName)
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { isGranted: Boolean ->
+        hasLocationPermission = isGranted
+        if (isGranted) {
+             viewModel.initChooseDestination(presetLat, presetLng, presetName)
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        if (!hasLocationPermission) {
+             permissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
+        }
+    }
+
+    LaunchedEffect(presetLat, presetLng, presetName, hasLocationPermission) {
+        if (hasLocationPermission) {
+            viewModel.initChooseDestination(presetLat, presetLng, presetName)
+        }
     }
 
     ChooseDestinationScreen(
@@ -67,6 +106,7 @@ fun ChooseDestinationRoute(
         onSearchQueryChange = viewModel::onSearchQueryChanged,
         onSelectSuggestion = viewModel::selectSuggestion,
         onCameraIdle = viewModel::onMapCameraIdle,
+        onCameraMoveStarted = viewModel::onMapCameraMoveStarted,
         onStyleFailed = { viewModel.setMapStyleFailed(true) },
         onDestinationNameChange = viewModel::onDestinationNameChanged,
         onConfirmMapPin = viewModel::confirmMapPinDestination,
@@ -74,6 +114,7 @@ fun ChooseDestinationRoute(
             viewModel.fetchEstimate()
             onSeePriceClick()
         },
+        onRecenterClick = viewModel::recenterToCurrentLocation,
         modifier = modifier
     )
 }
@@ -85,10 +126,12 @@ fun ChooseDestinationScreen(
     onSearchQueryChange: (String) -> Unit,
     onSelectSuggestion: (GeoItemDto) -> Unit,
     onCameraIdle: (LatLng) -> Unit,
+    onCameraMoveStarted: (Int) -> Unit,
     onStyleFailed: () -> Unit,
     onDestinationNameChange: (String) -> Unit,
     onConfirmMapPin: () -> Unit,
     onSeePriceClick: () -> Unit,
+    onRecenterClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     var recenterTrigger by remember { mutableIntStateOf(0) }
@@ -107,6 +150,7 @@ fun ChooseDestinationScreen(
                 onCameraIdle(loc)
                 onConfirmMapPin()
             },
+            onCameraMoveStarted = onCameraMoveStarted,
             onStyleFailed = onStyleFailed,
             bottomMarginPx = 220,
             modifier = Modifier.fillMaxSize()
@@ -136,6 +180,7 @@ fun ChooseDestinationScreen(
             modifier = Modifier
                 .size(40.dp)
                 .align(Alignment.Center)
+                .offset(y = (-20).dp)
         ) {
             Icon(
                 imageVector = ExitIcons.MapPinFilled,
@@ -150,6 +195,8 @@ fun ChooseDestinationScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .align(Alignment.TopCenter)
+                .statusBarsPadding()
+                .padding(top = 12.dp)
                 .padding(horizontal = 18.dp, vertical = 16.dp)
         ) {
             Row(
@@ -160,7 +207,7 @@ fun ChooseDestinationScreen(
                     .padding(horizontal = 8.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                BackButton(onClick = onBackClick)
+                BackButton(onClick = onBackClick, dark = true)
                 Spacer(modifier = Modifier.width(8.dp))
                 ExitTextField(
                     value = state.searchQuery,
@@ -216,21 +263,28 @@ fun ChooseDestinationScreen(
         }
 
         // GPS Recenter Button
-        IconButton(
-            onClick = { recenterTrigger++ },
+        Surface(
+            onClick = {
+                recenterTrigger++
+                onRecenterClick()
+            },
+            shape = CircleShape,
+            color = ExitColors.White,
+            contentColor = ExitColors.Night,
+            shadowElevation = 2.dp,
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .padding(bottom = 230.dp, end = 18.dp)
                 .size(48.dp)
-                .clip(CircleShape)
-                .background(ExitColors.Night)
         ) {
-            Icon(
-                imageVector = ExitIcons.Locate,
-                contentDescription = "Recenter GPS",
-                tint = ExitColors.Acid,
-                modifier = Modifier.size(24.dp)
-            )
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    imageVector = ExitIcons.Locate,
+                    contentDescription = "Recenter GPS",
+                    tint = ExitColors.Night,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
         }
 
         // Bottom Confirm Sheet
@@ -270,7 +324,7 @@ fun ChooseDestinationScreen(
                 text = "SEE PRICE ↗",
                 onClick = onSeePriceClick,
                 enabled = state.isDestinationValid,
-                variant = ButtonVariant.Dark
+                variant = ButtonVariant.Acid
             )
         }
     }

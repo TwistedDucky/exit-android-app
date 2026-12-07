@@ -1,5 +1,7 @@
 package com.exitcreations.exit.core.designsystem
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.runtime.remember
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -54,65 +56,42 @@ fun ExitBottomBar(
     modifier: Modifier = Modifier,
     role: Role = LocalRole.current
 ) {
-    val roleColors = LocalRoleColors.current
     val tabs = if (role == Role.PASSENGER) ExitNavTabs.PassengerTabs else ExitNavTabs.DriverTabs
 
     Surface(
         modifier = modifier.fillMaxWidth(),
-        color = ExitColors.Night,
-        tonalElevation = 8.dp
+        color = ExitColors.Chalk,
+        tonalElevation = 0.dp
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .height(64.dp)
-                .padding(horizontal = 8.dp),
-            horizontalArrangement = Arrangement.SpaceAround,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            tabs.forEach { tab ->
-                val selected = currentRoute == tab.route
+        Box {
+            androidx.compose.material3.HorizontalDivider(color = ExitColors.Line, thickness = 1.dp, modifier = Modifier.align(Alignment.TopCenter))
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .height(56.dp)
+                    .padding(horizontal = 8.dp),
+                horizontalArrangement = Arrangement.SpaceAround,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                tabs.forEach { tab ->
+                    val selected = currentRoute == tab.route
 
-                if (tab.isCenterFab) {
+                    val activeColor = ExitColors.Orange
+                    val inactiveColor = ExitColors.Muted
+
                     Box(
-                        modifier = Modifier
-                            .size(48.dp)
-                            .clip(CircleShape)
-                            .background(roleColors.accent)
-                            .clickable { onTabSelected(tab.route) },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = tab.icon,
-                            contentDescription = tab.label,
-                            tint = roleColors.onAccent,
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
-                } else {
-                    val activeColor = roleColors.accent
-                    val inactiveColor = ExitColors.PineTextMuted
-
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center,
+                        contentAlignment = Alignment.Center,
                         modifier = Modifier
                             .weight(1f)
+                            .height(48.dp)
                             .clickable { onTabSelected(tab.route) }
-                            .padding(vertical = 4.dp)
                     ) {
                         Icon(
                             imageVector = tab.icon,
                             contentDescription = tab.label,
                             tint = if (selected) activeColor else inactiveColor,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Text(
-                            text = tab.label,
-                            style = ExitTypography.FieldLabel,
-                            color = if (selected) activeColor else inactiveColor,
-                            modifier = Modifier.padding(top = 2.dp)
+                            modifier = Modifier.size(26.dp)
                         )
                     }
                 }

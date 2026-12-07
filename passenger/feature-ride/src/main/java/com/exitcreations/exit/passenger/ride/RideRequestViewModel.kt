@@ -49,7 +49,6 @@ data class RideRequestUiState(
     val pickupName: String = "Current location",
     val nearbyStand: NearbyStand? = null,
     val fareConfig: FareConfig? = null,
-    val isLoadingP8: Boolean = false,
     val p8Error: String? = null,
 
     // P9 state
@@ -92,19 +91,38 @@ class RideRequestViewModel @Inject constructor(
     private val searchQueryFlow = MutableStateFlow("")
     private var estimateTimerJob: Job? = null
     private var currentIdempotencyKey: String? = null
+    private var hasUserDraggedMap = false
 
     init {
         setupSearchDebounce()
+        observeLiveLocation()
+    }
+
+    private fun observeLiveLocation() {
+        viewModelScope.launch {
+            locationProvider.locationFlow.collectLatest { location ->
+                val newLatLng = LatLng(location.latitude, location.longitude)
+                _uiState.update { currentState ->
+                    var newMapCenter = currentState.mapCenterLocation
+                    if (!hasUserDraggedMap) {
+                        newMapCenter = newLatLng
+                    }
+                    currentState.copy(
+                        pickupLocation = newLatLng,
+                        mapCenterLocation = newMapCenter
+                    )
+                }
+            }
+        }
     }
 
     fun checkActiveRideAndInitP8() {
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoadingP8 = true) }
             activeRideStore.restore()
             val activeRide = activeRideStore.ride.value
             if (activeRide != null && (activeRide.status.rawValue == "REQUESTED" || activeRide.status.rawValue == "ACCEPTED")) {
                 val rideId = activeRide.id.toLongOrNull() ?: 0L
-                _uiState.update { it.copy(activeRideId = rideId, isLoadingP8 = false) }
+                _uiState.update { it.copy(activeRideId = rideId) }
                 _effects.tryEmit(RideRequestEffect.NavigateToTracking(rideId))
                 return@launch
             }
@@ -135,8 +153,6 @@ class RideRequestViewModel @Inject constructor(
 
             standsJob.join()
             fareJob.join()
-
-            _uiState.update { it.copy(isLoadingP8 = false) }
         }
     }
 
@@ -189,6 +205,26 @@ class RideRequestViewModel @Inject constructor(
 
     fun onMapCameraIdle(centerLoc: LatLng) {
         _uiState.update { it.copy(mapCenterLocation = centerLoc) }
+    }
+
+    fun onMapCameraMoveStarted(reason: Int) {
+        // Reason 1 is REASON_API_GESTURE
+        if (reason == 1) {
+            hasUserDraggedMap = true
+        }
+    }
+
+    fun recenterToCurrentLocation() {
+        hasUserDraggedMap = false
+        viewModelScope.launch {
+            val freshLoc = locationProvider.getCurrentLocation() ?: return@launch
+            _uiState.update {
+                it.copy(
+                    pickupLocation = freshLoc,
+                    mapCenterLocation = freshLoc
+                )
+            }
+        }
     }
 
     fun setMapStyleFailed(failed: Boolean) {

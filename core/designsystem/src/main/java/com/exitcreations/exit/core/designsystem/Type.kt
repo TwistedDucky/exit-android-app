@@ -73,78 +73,78 @@ object ExitTypography {
     val CardTitle = TextStyle(
         fontFamily = SpaceGrotesk,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 20.sp,
-        lineHeight = 20.sp,
+        fontSize = 22.sp,
+        lineHeight = 22.sp,
         letterSpacing = (-0.04).em
     )
 
     val Body = TextStyle(
         fontFamily = DMSans,
         fontWeight = FontWeight.Normal,
-        fontSize = 12.sp,
-        lineHeight = 20.sp
+        fontSize = 14.sp,
+        lineHeight = 22.sp
     )
 
     val BodyMedium = TextStyle(
         fontFamily = DMSans,
         fontWeight = FontWeight.Medium,
-        fontSize = 12.sp,
-        lineHeight = 18.sp
+        fontSize = 14.sp,
+        lineHeight = 22.sp
     )
 
     val BodyBold = TextStyle(
         fontFamily = DMSans,
         fontWeight = FontWeight.Bold,
-        fontSize = 12.sp,
-        lineHeight = 18.sp
+        fontSize = 14.sp,
+        lineHeight = 22.sp
     )
 
     val Kicker = TextStyle(
         fontFamily = DMMono,
         fontWeight = FontWeight.Medium,
-        fontSize = 10.sp,
+        fontSize = 12.sp,
         letterSpacing = 0.13.em
     )
 
     val FieldLabel = TextStyle(
         fontFamily = DMMono,
         fontWeight = FontWeight.Medium,
-        fontSize = 9.5.sp,
+        fontSize = 12.sp,
         letterSpacing = 0.08.em
     )
 
     val ButtonLabel = TextStyle(
         fontFamily = DMMono,
         fontWeight = FontWeight.Bold,
-        fontSize = 10.sp,
+        fontSize = 12.sp,
         letterSpacing = 0.08.em
     )
 
     val Mono = TextStyle(
         fontFamily = DMMono,
         fontWeight = FontWeight.Normal,
-        fontSize = 12.sp,
+        fontSize = 14.sp,
         fontFeatureSettings = "tnum"
     )
 
     val MonoSmall = TextStyle(
         fontFamily = DMMono,
         fontWeight = FontWeight.Normal,
-        fontSize = 9.5.sp,
+        fontSize = 11.sp,
         fontFeatureSettings = "tnum"
     )
 
     val MonoBold = TextStyle(
         fontFamily = DMMono,
         fontWeight = FontWeight.Bold,
-        fontSize = 12.sp,
+        fontSize = 14.sp,
         fontFeatureSettings = "tnum"
     )
 
     val SansRegular = TextStyle(
         fontFamily = DMSans,
         fontWeight = FontWeight.Normal,
-        fontSize = 10.5.sp,
-        lineHeight = 15.sp
+        fontSize = 12.5.sp,
+        lineHeight = 17.sp
     )
 }

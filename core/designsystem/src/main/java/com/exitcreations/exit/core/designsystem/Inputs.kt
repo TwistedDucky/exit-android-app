@@ -87,16 +87,16 @@ fun ExitTextField(
         if (!label.isNullOrEmpty()) {
             Text(
                 text = label.uppercase(),
-                style = ExitTypography.FieldLabel,
+                style = ExitTypography.FieldLabel.copy(fontSize = 12.sp, fontWeight = FontWeight.SemiBold),
                 color = labelColor,
-                modifier = Modifier.padding(bottom = 4.dp)
+                modifier = Modifier.padding(bottom = 6.dp)
             )
         }
 
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 4.dp),
+                .padding(vertical = 12.dp),
             contentAlignment = Alignment.CenterStart
         ) {
             Row(
@@ -128,7 +128,7 @@ fun ExitTextField(
                         onValueChange = onValueChange,
                         enabled = enabled,
                         singleLine = singleLine,
-                        textStyle = ExitTypography.BodyMedium.copy(color = textColor),
+                        textStyle = ExitTypography.BodyMedium.copy(color = textColor, fontSize = 17.sp),
                         cursorBrush = SolidColor(roleColors.accent),
                         visualTransformation = visualTransformation,
                         keyboardOptions = keyboardOptions,

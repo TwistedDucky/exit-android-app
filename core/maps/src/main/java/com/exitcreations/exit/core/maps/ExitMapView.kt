@@ -40,6 +40,7 @@ fun ExitMapView(
     centerLocation: LatLng? = null,
     recenterTrigger: Int = 0,
     onCameraIdle: ((LatLng) -> Unit)? = null,
+    onCameraMoveStarted: ((Int) -> Unit)? = null,
     onStyleFailed: (() -> Unit)? = null,
     bottomMarginPx: Int = 0
 ) {
@@ -78,6 +79,10 @@ fun ExitMapView(
                     }
                 }
 
+                map.addOnCameraMoveStartedListener { reason ->
+                    onCameraMoveStarted?.invoke(reason)
+                }
+
                 if (!isStyleLoaded) {
                     val styleUri = "${AppConfig.mapTileBaseUrl}/style/style"
                     map.setStyle(Style.Builder().fromUri(styleUri)) { style ->
@@ -108,14 +113,25 @@ fun ExitMapView(
         }
     }
 
+    var hasCenteredOnUser by remember { mutableStateOf(false) }
+
     LaunchedEffect(userLocation, isStyleLoaded) {
         val style = loadedStyle
         if (style != null && userLocation != null) {
             updateUserLocationSource(style, userLocation)
+            if (!hasCenteredOnUser && centerLocation == null) {
+                maplibreMap?.animateCamera(
+                    CameraUpdateFactory.newLatLngZoom(
+                        MapLibreLatLng(userLocation.lat, userLocation.lng),
+                        15.5
+                    )
+                )
+                hasCenteredOnUser = true
+            }
         }
     }
 
-    LaunchedEffect(centerLocation, recenterTrigger) {
+    LaunchedEffect(centerLocation) {
         val map = maplibreMap
         val target = centerLocation ?: userLocation
         if (map != null && target != null) {
@@ -125,6 +141,21 @@ fun ExitMapView(
                     15.0
                 )
             )
+        }
+    }
+
+    LaunchedEffect(recenterTrigger) {
+        if (recenterTrigger > 0) {
+            val map = maplibreMap
+            val target = userLocation
+            if (map != null && target != null) {
+                map.animateCamera(
+                    CameraUpdateFactory.newLatLngZoom(
+                        MapLibreLatLng(target.lat, target.lng),
+                        15.5
+                    )
+                )
+            }
         }
     }
 
@@ -151,9 +182,9 @@ private fun setupUserLocationLayers(style: Style, userLocation: LatLng?) {
     if (style.getLayer(USER_LOCATION_HALO_LAYER_ID) == null) {
         val haloLayer = CircleLayer(USER_LOCATION_HALO_LAYER_ID, USER_LOCATION_SOURCE_ID).apply {
             setProperties(
-                PropertyFactory.circleColor(Color.parseColor("#40D7F36A")),
+                PropertyFactory.circleColor(Color.parseColor("#40A8D8E8")),
                 PropertyFactory.circleRadius(14f),
-                PropertyFactory.circleStrokeColor(Color.parseColor("#80D7F36A")),
+                PropertyFactory.circleStrokeColor(Color.parseColor("#80A8D8E8")),
                 PropertyFactory.circleStrokeWidth(2f)
             )
         }
@@ -163,9 +194,9 @@ private fun setupUserLocationLayers(style: Style, userLocation: LatLng?) {
     if (style.getLayer(USER_LOCATION_DOT_LAYER_ID) == null) {
         val dotLayer = CircleLayer(USER_LOCATION_DOT_LAYER_ID, USER_LOCATION_SOURCE_ID).apply {
             setProperties(
-                PropertyFactory.circleColor(Color.parseColor("#D7F36A")),
+                PropertyFactory.circleColor(Color.parseColor("#A8D8E8")),
                 PropertyFactory.circleRadius(6f),
-                PropertyFactory.circleStrokeColor(Color.parseColor("#071D19")),
+                PropertyFactory.circleStrokeColor(Color.parseColor("#FFFFFF")),
                 PropertyFactory.circleStrokeWidth(2f)
             )
         }

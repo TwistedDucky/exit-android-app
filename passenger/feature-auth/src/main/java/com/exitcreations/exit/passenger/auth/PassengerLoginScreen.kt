@@ -10,7 +10,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -74,69 +76,71 @@ fun PassengerLoginScreen(
         modifier = modifier
             .fillMaxSize()
             .background(ExitColors.Night)
-            .padding(18.dp)
+            .statusBarsPadding()
+            .padding(horizontal = 18.dp)
+            .imePadding()
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.SpaceBetween
+                .verticalScroll(rememberScrollState())
         ) {
-            Column {
-                BackButton(onClick = onBackClick, dark = true)
+            Spacer(modifier = Modifier.height(18.dp))
+            BackButton(onClick = onBackClick, dark = true)
 
-                Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
-                AuthHeader(
-                    title = "Welcome\nback.",
-                    kicker = "SIGN IN / PASSENGER ACCESS",
-                    dark = true
+            AuthHeader(
+                title = "Welcome\nback.",
+                kicker = "SIGN IN / PASSENGER ACCESS",
+                dark = true
+            )
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            ExitTextField(
+                value = state.phone,
+                onValueChange = onPhoneChanged,
+                label = "PHONE NUMBER",
+                placeholder = "+91 98xxx xxxxx",
+                error = state.phoneError,
+                dark = true,
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Phone,
+                    imeAction = ImeAction.Next
                 )
+            )
 
-                Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
-                ExitTextField(
-                    value = state.phone,
-                    onValueChange = onPhoneChanged,
-                    label = "PHONE NUMBER",
-                    placeholder = "+91 98xxx xxxxx",
-                    error = state.phoneError,
-                    dark = true,
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Phone,
-                        imeAction = ImeAction.Next
-                    )
+            PasswordField(
+                value = state.password,
+                onValueChange = onPasswordChanged,
+                label = "PASSWORD",
+                placeholder = "••••••••",
+                error = state.passwordError,
+                dark = true,
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Password,
+                    imeAction = ImeAction.Done
                 )
+            )
 
-                Spacer(modifier = Modifier.height(16.dp))
-
-                PasswordField(
-                    value = state.password,
-                    onValueChange = onPasswordChanged,
-                    label = "PASSWORD",
-                    placeholder = "••••••••",
-                    error = state.passwordError,
-                    dark = true,
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Password,
-                        imeAction = ImeAction.Done
-                    )
+            if (!state.generalError.isNullOrEmpty()) {
+                Spacer(modifier = Modifier.height(12.dp))
+                Text(
+                    text = state.generalError,
+                    style = ExitTypography.Body,
+                    color = ExitColors.Danger
                 )
-
-                if (!state.generalError.isNullOrEmpty()) {
-                    Spacer(modifier = Modifier.height(12.dp))
-                    Text(
-                        text = state.generalError,
-                        style = ExitTypography.Body,
-                        color = ExitColors.Danger
-                    )
-                }
             }
+
+            Spacer(modifier = Modifier.height(40.dp))
 
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 24.dp, bottom = 12.dp),
+                    .padding(bottom = 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 ExitButton(
@@ -147,7 +151,7 @@ fun PassengerLoginScreen(
                     isLoading = state.isLoading
                 )
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(20.dp))
 
                 Row(
                     modifier = Modifier.clickable(onClick = onCreateAccountClick),

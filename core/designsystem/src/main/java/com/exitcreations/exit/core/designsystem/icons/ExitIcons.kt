@@ -59,11 +59,11 @@ object ExitIcons {
 
     val ArrowUpRight: ImageVector by lazy {
         lucideIcon("ArrowUpRight") {
-            moveTo(7f, 7f)
-            horizontalLineTo(17f)
-            verticalLineTo(17f)
-            moveTo(7f, 17f)
-            lineTo(17f, 7f)
+            moveTo(5f, 19f)
+            lineTo(19f, 5f)
+            moveTo(9f, 5f)
+            lineTo(19f, 5f)
+            lineTo(19f, 15f)
         }
     }
 

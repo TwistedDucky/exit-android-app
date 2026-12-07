@@ -13,4 +13,10 @@ dependencies {
     implementation(project(":core:designsystem"))
     implementation(libs.play.location)
     implementation(libs.coroutines.play)
+    
+    testImplementation(project(":core:testing"))
+    testImplementation(libs.junit)
+    testImplementation(libs.mockk)
+    testImplementation(libs.coroutines.test)
+    testImplementation(libs.turbine)
 }

@@ -70,7 +70,7 @@ fun AuthHeader(
 ) {
     Column(modifier = modifier.fillMaxWidth().padding(vertical = 12.dp)) {
         if (!kicker.isNullOrEmpty()) {
-            Kicker(text = kicker, variant = KickerVariant.Role)
+            Kicker(text = kicker, variant = if (dark) KickerVariant.Role else KickerVariant.Orange)
             Spacer(modifier = Modifier.height(8.dp))
         }
 

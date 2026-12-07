@@ -10,9 +10,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -77,57 +77,55 @@ fun RideHomeScreen(
             .fillMaxSize()
             .background(ExitColors.Night)
     ) {
-        if (state.isLoadingP8) {
-            CircularProgressIndicator(
-                color = ExitColors.Acid,
-                modifier = Modifier.align(Alignment.Center)
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .padding(horizontal = 18.dp)
+                .verticalScroll(rememberScrollState())
+        ) {
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Kicker(
+                text = "LOCAL MOBILITY / LIVE DISPATCH",
+                variant = KickerVariant.Role
             )
-        } else {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 18.dp, vertical = 24.dp)
-            ) {
-                Kicker(
-                    text = "LOCAL MOBILITY / LIVE DISPATCH",
-                    variant = KickerVariant.Role
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Text(
+                text = "Move with\nthe locals.",
+                style = ExitTypography.ScreenHeadline,
+                color = ExitColors.White
+            )
+
+            Spacer(modifier = Modifier.height(48.dp))
+
+            TripLine(
+                pickupName = state.pickupName,
+                dropoffName = if (state.destinationName.isNotEmpty()) state.destinationName else "Choose a place or address"
+            )
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            ExitButton(
+                text = "CHOOSE DESTINATION ↗",
+                onClick = onChooseDestinationClick,
+                variant = ButtonVariant.Acid
+            )
+
+            Spacer(modifier = Modifier.height(40.dp))
+
+            state.nearbyStand?.let { stand ->
+                StandBox(
+                    standName = stand.name,
+                    distanceMeters = stand.distanceMeters,
+                    driverCount = stand.availableDrivers
                 )
+                Spacer(modifier = Modifier.height(12.dp))
+            }
 
-                Spacer(modifier = Modifier.height(8.dp))
-
-                Text(
-                    text = "Move with\nthe locals.",
-                    style = ExitTypography.ScreenHeadline,
-                    color = ExitColors.White
-                )
-
-                Spacer(modifier = Modifier.height(24.dp))
-
-                TripLine(
-                    pickupName = state.pickupName,
-                    dropoffName = if (state.destinationName.isNotEmpty()) state.destinationName else "Choose a place or address"
-                )
-
-                Spacer(modifier = Modifier.height(20.dp))
-
-                ExitButton(
-                    text = "CHOOSE DESTINATION ↗",
-                    onClick = onChooseDestinationClick,
-                    variant = ButtonVariant.Acid
-                )
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                state.nearbyStand?.let { stand ->
-                    StandBox(
-                        standName = stand.name,
-                        distanceMeters = stand.distanceMeters,
-                        driverCount = stand.availableDrivers
-                    )
-                    Spacer(modifier = Modifier.height(12.dp))
-                }
-
+            if (state.destinationName.isNotEmpty()) {
                 state.fareConfig?.let { fare ->
                     FareStrip(
                         fare = fare.baseFare,
@@ -135,16 +133,18 @@ fun RideHomeScreen(
                     )
                     Spacer(modifier = Modifier.height(20.dp))
                 }
-
-                Text(
-                    text = "Your rides ↗",
-                    style = ExitTypography.Mono.copy(textDecoration = TextDecoration.Underline),
-                    color = ExitColors.PineTextMuted,
-                    modifier = Modifier
-                        .clickable { onYourRidesClick() }
-                        .padding(vertical = 8.dp)
-                )
             }
+
+            Text(
+                text = "Your rides ↗",
+                style = ExitTypography.Mono.copy(textDecoration = TextDecoration.Underline),
+                color = ExitColors.PineTextMuted,
+                modifier = Modifier
+                    .clickable { onYourRidesClick() }
+                    .padding(vertical = 8.dp)
+            )
+            
+            Spacer(modifier = Modifier.height(24.dp))
         }
     }
 }
