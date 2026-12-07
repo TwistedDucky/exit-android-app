@@ -26,9 +26,27 @@ open class TourismRepository @Inject constructor(
         }
     }
 
+    open suspend fun searchPlaces(query: String, lat: Double, lng: Double): Outcome<List<PlaceCard>> {
+        return safeOutcomeCall(json) {
+            val dto = tourismApi.searchPlaces(query = query, lat = lat, lng = lng)
+            dto.places.map { placeDto ->
+                PlaceCard(
+                    uuid = placeDto.uuid,
+                    name = placeDto.name,
+                    category = placeDto.category,
+                    categoryDisplay = CategoryMapping.mapCategoryDisplay(placeDto.category),
+                    thumbnail = MediaUrl.normalize(placeDto.thumbnail),
+                    averageRating = placeDto.average_rating,
+                    distanceMeters = placeDto.distance
+                )
+            }
+        }
+    }
+
     open fun getPlacesPaginator(lat: Double, lng: Double, filter: String): Paginator<PlaceCard> {
         return Paginator(
             initialPage = 1,
+            keySelector = { it.uuid },
             onRequest = { page ->
                 safeOutcomeCall(json) {
                     val dto = tourismApi.getPlaces(lat = lat, lng = lng, filter = filter, page = page)
@@ -47,8 +65,8 @@ open class TourismRepository @Inject constructor(
                         items = domainItems,
                         total = dto.total,
                         page = dto.page,
-                        totalPages = dto.total_pages,
-                        pageSize = dto.page_size
+                        totalPages = dto.totalPages,
+                        pageSize = dto.pageSize
                     )
                 }
             }
@@ -95,7 +113,7 @@ open class TourismRepository @Inject constructor(
                 },
                 total = dto.total,
                 page = dto.page,
-                totalPages = dto.total_pages
+                totalPages = dto.totalPages
             )
         }
     }

@@ -89,4 +89,44 @@ class CategoryListingViewModelTest {
         val state = viewModel.uiState.value
         assertEquals("STAY", state.selectedFilter)
     }
+
+    @Test
+    fun loadNextPage_appendsItemsFromPage2() = runTest {
+        val page1Item = samplePlace.copy(uuid = "p1", name = "Place 1")
+        val page2Item = samplePlace.copy(uuid = "p2", name = "Place 2")
+
+        every {
+            tourismRepository.getPlacesPaginator(any(), any(), any())
+        } answers {
+            Paginator(initialPage = 1, keySelector = { it.uuid }) { page ->
+                val items = if (page == 1) listOf(page1Item) else listOf(page2Item)
+                Outcome.Success(
+                    PageEnvelope(
+                        items = items,
+                        total = 2,
+                        page = page,
+                        totalPages = 2,
+                        pageSize = 1
+                    )
+                )
+            }
+        }
+
+        val viewModel = CategoryListingViewModel(
+            tourismRepository = tourismRepository,
+            locationProvider = locationProvider,
+            savedStateHandle = SavedStateHandle()
+        )
+
+        assertEquals(1, viewModel.uiState.value.paginatorState.items.size)
+        assertEquals("Place 1", viewModel.uiState.value.paginatorState.items[0].name)
+
+        viewModel.loadNextPage()
+
+        val state = viewModel.uiState.value.paginatorState
+        assertEquals(2, state.items.size)
+        assertEquals("Place 1", state.items[0].name)
+        assertEquals("Place 2", state.items[1].name)
+        assertEquals(2, state.currentPage)
+    }
 }

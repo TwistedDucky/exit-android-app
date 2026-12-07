@@ -1,6 +1,7 @@
 package com.exitcreations.exit.core.network.api
 
 import com.exitcreations.exit.core.network.dto.RideViewDto
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import retrofit2.http.Body
 import retrofit2.http.GET
@@ -117,11 +118,11 @@ data class ActiveRideResponseDto(
 
 @Serializable
 data class HistoryResponseDto(
-    val rides: List<HistoryRideDto>,
-    val total: Int,
-    val page: Int,
-    val total_pages: Int,
-    val page_size: Int
+    @SerialName("rides") val rides: List<HistoryRideDto> = emptyList(),
+    @SerialName("total") val total: Int = 0,
+    @SerialName("page") val page: Int = 1,
+    @SerialName("total_pages") val totalPages: Int = 1,
+    @SerialName("page_size") val pageSize: Int = 10
 )
 
 @Serializable

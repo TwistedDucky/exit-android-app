@@ -219,7 +219,7 @@ fun PassengerMainShell(
             modifier = Modifier
                 .fillMaxSize()
                 .background(ExitColors.Night)
-                .padding(innerPadding)
+                .padding(bottom = innerPadding.calculateBottomPadding())
         ) {
             when (selectedTab) {
                 "home" -> {

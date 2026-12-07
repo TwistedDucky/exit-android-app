@@ -7,7 +7,7 @@ data class PlaceCard(
     val categoryDisplay: String,
     val thumbnail: String?,
     val averageRating: Double,
-    val distanceMeters: Double
+    val distanceMeters: Double? = null
 )
 
 data class CategoryCount(

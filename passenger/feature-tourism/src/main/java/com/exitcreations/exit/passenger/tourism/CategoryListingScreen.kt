@@ -18,9 +18,8 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -65,19 +64,19 @@ fun CategoryListingScreen(
     modifier: Modifier = Modifier
 ) {
     val listState = rememberLazyListState()
+    val items = state.paginatorState.items
+    val hasMore = !state.paginatorState.endOfPaginationReached
+    val isLoadingMore = state.paginatorState.isLoadingMore
 
-    val shouldLoadMore by remember {
-        derivedStateOf {
-            val totalItems = state.paginatorState.items.size
-            val lastVisibleItemIndex = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
-            totalItems > 0 && lastVisibleItemIndex >= totalItems - 3
-        }
-    }
-
-    LaunchedEffect(shouldLoadMore) {
-        if (shouldLoadMore) {
-            onLoadNextPage()
-        }
+    LaunchedEffect(listState, items.size, hasMore, isLoadingMore) {
+        snapshotFlow { listState.layoutInfo }
+            .collect { layoutInfo ->
+                val lastVisible = layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1
+                val total = layoutInfo.totalItemsCount
+                if (total > 0 && lastVisible >= total - 3 && hasMore && !isLoadingMore) {
+                    onLoadNextPage()
+                }
+            }
     }
 
     val selectedChipName = when (state.selectedFilter) {
@@ -90,39 +89,18 @@ fun CategoryListingScreen(
             .fillMaxSize()
             .background(ExitColors.White)
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(ExitColors.Orange)
-                .padding(horizontal = 18.dp, vertical = 12.dp)
-        ) {
-            Column {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    BackButton(onClick = onBackClick, dark = false)
-                }
-                Spacer(modifier = Modifier.height(10.dp))
-                ServiceHeader(
-                    title = "Good places.\nGood people.",
-                    kicker = "THE NEIGHBOURHOOD GUIDE"
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = "Local kitchens, small stays, and spots worth the detour.",
-                    style = ExitTypography.Body,
-                    color = ExitColors.Night,
-                    modifier = Modifier.padding(horizontal = 0.dp)
-                )
-            }
-        }
+        ServiceHeader(
+            title = "Good places.\nGood people.",
+            kicker = "THE NEIGHBOURHOOD GUIDE",
+            subtitle = "Local kitchens, small stays, and spots worth the detour.",
+            onBackClick = onBackClick
+        )
 
         FilterChipRow(
             chips = CHIP_OPTIONS,
             selectedChip = selectedChipName,
             onChipSelected = onSelectFilter,
-            modifier = Modifier.padding(horizontal = 18.dp)
+            modifier = Modifier.padding(horizontal = 18.dp, vertical = 6.dp)
         )
 
         val items = state.paginatorState.items

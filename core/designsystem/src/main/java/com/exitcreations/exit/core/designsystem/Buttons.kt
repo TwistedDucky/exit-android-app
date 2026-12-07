@@ -212,21 +212,31 @@ fun RideFab(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val roleColors = LocalRoleColors.current
-    Surface(
-        onClick = onClick,
-        modifier = modifier.size(56.dp),
-        shape = CircleShape,
-        color = roleColors.accent,
-        contentColor = roleColors.onAccent,
-        shadowElevation = 4.dp
+    Box(
+        modifier = modifier
+            .size(width = 62.dp, height = 66.dp)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.TopCenter
     ) {
-        Box(contentAlignment = Alignment.Center) {
+        Box(
+            modifier = Modifier
+                .padding(top = 4.dp)
+                .size(62.dp)
+                .clip(CircleShape)
+                .background(Color(0xFFB8401F))
+        )
+        Box(
+            modifier = Modifier
+                .size(62.dp)
+                .clip(CircleShape)
+                .background(ExitColors.Orange),
+            contentAlignment = Alignment.Center
+        ) {
             Icon(
                 imageVector = ExitIcons.ArrowUpRight,
                 contentDescription = "Ride FAB",
-                tint = roleColors.onAccent,
-                modifier = Modifier.size(28.dp)
+                tint = ExitColors.Night,
+                modifier = Modifier.size(26.dp)
             )
         }
     }

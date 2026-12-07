@@ -71,4 +71,18 @@ class SavedPlacesViewModelTest {
         assertEquals(2, state.savedPlaces.size)
         assertEquals("Failed to remove saved place.", state.snackbarMessage)
     }
+
+    @Test
+    fun loadSavedPlaces_onFailure_updatesErrorMessage() = runTest {
+        coEvery { tourismRepository.getSavedPlaces() } returns Outcome.Error(
+            AppError.Api(ApiErrorCode.UNKNOWN, "Failed to load saved places")
+        )
+
+        val viewModel = SavedPlacesViewModel(tourismRepository = tourismRepository)
+
+        val state = viewModel.uiState.value
+        assertEquals(false, state.isLoading)
+        assertEquals("Failed to load saved places", state.errorMessage)
+        assertEquals(0, state.savedPlaces.size)
+    }
 }

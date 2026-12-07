@@ -1,5 +1,6 @@
 package com.exitcreations.exit.core.network.api
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import retrofit2.http.GET
 import retrofit2.http.Path
@@ -25,7 +26,7 @@ interface TourismApi {
         @Query("q") query: String,
         @Query("lat") lat: Double,
         @Query("lng") lng: Double
-    ): PlacesListResponseDto
+    ): PlacesSearchResponseDto
 
     @GET("geo/suggest")
     suspend fun suggestGeo(
@@ -43,27 +44,31 @@ interface TourismApi {
 
 @Serializable
 data class PlacesResponseDto(
-    val places: List<PlaceDto>,
-    val total: Int,
-    val page: Int,
-    val total_pages: Int,
-    val page_size: Int
+    @SerialName("places") val places: List<PlaceCardDto> = emptyList(),
+    @SerialName("total") val total: Int = 0,
+    @SerialName("page") val page: Int = 1,
+    @SerialName("total_pages") val totalPages: Int = 1,
+    @SerialName("page_size") val pageSize: Int = 10
 )
 
 @Serializable
-data class PlacesListResponseDto(
-    val places: List<PlaceDto>
+data class PlacesSearchResponseDto(
+    val places: List<PlaceCardDto> = emptyList()
 )
 
+typealias PlacesListResponseDto = PlacesSearchResponseDto
+
 @Serializable
-data class PlaceDto(
+data class PlaceCardDto(
     val uuid: String,
     val name: String,
     val category: String,
     val thumbnail: String? = null,
-    val average_rating: Double,
-    val distance: Double
+    val average_rating: Double = 0.0,
+    val distance: Double? = null
 )
+
+typealias PlaceDto = PlaceCardDto
 
 @Serializable
 data class CategoryCountsResponseDto(
@@ -123,5 +128,5 @@ data class PlaceMetadataDto(
 
 @Serializable
 data class SavedPlacesResponseDto(
-    val places: List<PlaceDto>
+    val places: List<PlaceCardDto> = emptyList()
 )

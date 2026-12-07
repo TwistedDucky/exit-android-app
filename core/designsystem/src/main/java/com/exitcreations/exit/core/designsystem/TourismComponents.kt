@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -34,6 +35,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.exitcreations.exit.core.designsystem.icons.ExitIcons
 import com.exitcreations.exit.core.model.DistanceFormatter
@@ -47,37 +49,43 @@ fun CategoryRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Row(
+    Column(
         modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
-            text = number,
-            style = ExitTypography.MonoBold,
-            color = ExitColors.Orange,
-            modifier = Modifier.width(28.dp)
-        )
-        Text(
-            text = title,
-            style = ExitTypography.CardTitle.copy(fontSize = 20.sp, letterSpacing = (-0.04).sp),
-            color = ExitColors.Night,
-            modifier = Modifier.weight(1f)
-        )
-        Text(
-            text = countText,
-            style = ExitTypography.MonoSmall,
-            color = ExitColors.Muted
-        )
-        Spacer(modifier = Modifier.width(8.dp))
-        Icon(
-            imageVector = ExitIcons.ArrowUpRight,
-            contentDescription = null,
-            tint = Color(0xFF6F7D73),
-            modifier = Modifier.size(16.dp)
-        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = number,
+                style = ExitTypography.Mono.copy(fontSize = 11.sp),
+                color = ExitColors.Orange,
+                modifier = Modifier.width(26.dp)
+            )
+            Text(
+                text = title,
+                style = ExitTypography.CardTitle.copy(fontSize = 20.sp, letterSpacing = (-0.04).em),
+                color = ExitColors.Night,
+                modifier = Modifier.weight(1f)
+            )
+            Text(
+                text = countText.uppercase(),
+                style = ExitTypography.MonoSmall.copy(fontSize = 9.5.sp),
+                color = ExitColors.Muted
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Icon(
+                imageVector = ExitIcons.ArrowUpRight,
+                contentDescription = null,
+                tint = Color(0xFF6F7D73),
+                modifier = Modifier.size(16.dp)
+            )
+        }
+        HorizontalDivider(color = ExitColors.Line, thickness = 1.dp)
     }
 }
 
@@ -92,20 +100,20 @@ fun NearbyRideCard(
         modifier = modifier
             .fillMaxWidth()
             .background(ExitColors.Sky)
-            .padding(15.dp),
+            .padding(horizontal = 16.dp, vertical = 15.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
-                style = ExitTypography.SectionTitle.copy(fontSize = 21.sp, letterSpacing = (-0.05).sp),
+                style = ExitTypography.SectionTitle.copy(fontSize = 21.sp, letterSpacing = (-0.05).em),
                 color = ExitColors.Night
             )
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = subtitle,
-                style = ExitTypography.Body.copy(fontSize = 10.sp, lineHeight = 14.5.sp),
+                style = ExitTypography.Body.copy(fontSize = 10.5.sp, lineHeight = 14.5.sp),
                 color = Color(0xFF2C4A46)
             )
         }
@@ -159,75 +167,82 @@ fun PlaceRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Row(
+    Column(
         modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically
     ) {
-        val imgWidth = if (trailingContent != null) 82.dp else 94.dp
-        val imgHeight = if (trailingContent != null) 78.dp else 90.dp
-
-        ExitAsyncImage(
-            model = imageUrl,
-            contentDescription = name,
+        Row(
             modifier = Modifier
-                .size(width = imgWidth, height = imgHeight)
-                .background(Color(0xFFDCE8E3))
-        )
-        Spacer(modifier = Modifier.width(14.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = category.uppercase(),
-                style = ExitTypography.FieldLabel,
-                color = ExitColors.Orange
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = name,
-                style = ExitTypography.CardTitle.copy(fontSize = 18.sp, lineHeight = 18.sp),
-                color = ExitColors.Night
-            )
-            Spacer(modifier = Modifier.height(6.dp))
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                if (rating > 0) {
-                    Icon(
-                        imageVector = ExitIcons.StarFilled,
-                        contentDescription = null,
-                        tint = ExitColors.Orange,
-                        modifier = Modifier.size(12.dp)
-                    )
-                    Text(
-                        text = RatingFormatter.format(rating),
-                        style = ExitTypography.MonoSmall,
-                        color = Color(0xFF46554D)
-                    )
-                } else {
-                    NewBadge()
-                }
+                .fillMaxWidth()
+                .padding(vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            val imgWidth = if (trailingContent != null) 82.dp else 94.dp
+            val imgHeight = if (trailingContent != null) 78.dp else 90.dp
 
-                if (distanceMeters != null && distanceMeters > 0) {
-                    Text(
-                        text = "·",
-                        style = ExitTypography.MonoSmall,
-                        color = Color(0xFF46554D)
-                    )
-                    Text(
-                        text = DistanceFormatter.formatPlaceDistance(distanceMeters.toInt()),
-                        style = ExitTypography.MonoSmall,
-                        color = Color(0xFF46554D)
-                    )
+            ExitAsyncImage(
+                model = imageUrl,
+                contentDescription = name,
+                modifier = Modifier
+                    .size(width = imgWidth, height = imgHeight)
+                    .clip(ExitShapes.CardShape)
+                    .background(Color(0xFFDCE8E3))
+            )
+            Spacer(modifier = Modifier.width(14.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = category.uppercase(),
+                    style = ExitTypography.FieldLabel,
+                    color = ExitColors.Orange
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = name,
+                    style = ExitTypography.CardTitle.copy(fontSize = 18.sp, lineHeight = 18.sp),
+                    color = ExitColors.Night
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    if (rating > 0) {
+                        Icon(
+                            imageVector = ExitIcons.StarFilled,
+                            contentDescription = null,
+                            tint = ExitColors.Orange,
+                            modifier = Modifier.size(12.dp)
+                        )
+                        Text(
+                            text = "%.1f".format(java.util.Locale.US, rating),
+                            style = ExitTypography.MonoSmall,
+                            color = Color(0xFF46554D)
+                        )
+                    } else {
+                        NewBadge()
+                    }
+
+                    if (distanceMeters != null && distanceMeters > 0) {
+                        Text(
+                            text = "·",
+                            style = ExitTypography.MonoSmall,
+                            color = Color(0xFF46554D)
+                        )
+                        Text(
+                            text = DistanceFormatter.formatPlaceDistance(distanceMeters.toInt()),
+                            style = ExitTypography.MonoSmall,
+                            color = Color(0xFF46554D)
+                        )
+                    }
                 }
             }
+            if (trailingContent != null) {
+                Spacer(modifier = Modifier.width(10.dp))
+                trailingContent()
+            }
         }
-        if (trailingContent != null) {
-            Spacer(modifier = Modifier.width(10.dp))
-            trailingContent()
-        }
+        HorizontalDivider(color = ExitColors.Line, thickness = 1.dp)
     }
 }
 

@@ -17,7 +17,7 @@ fun NavGraphBuilder.tourismNavGraph(
                 navController.navigate(ListingRoute(filter = filter))
             },
             onSearchClick = {
-                navController.navigate(ListingRoute(filter = "ALL"))
+                navController.navigate(PlaceSearchRoute)
             },
             onRideFabClick = { activeRideId ->
                 if (activeRideId != null) {
@@ -25,6 +25,15 @@ fun NavGraphBuilder.tourismNavGraph(
                 } else {
                     onNavigateToRideHome()
                 }
+            }
+        )
+    }
+
+    composable<PlaceSearchRoute> {
+        PlaceSearchRoute(
+            onBackClick = { navController.popBackStack() },
+            onPlaceClick = { uuid ->
+                navController.navigate(PlaceDetailRoute(uuid = uuid))
             }
         )
     }

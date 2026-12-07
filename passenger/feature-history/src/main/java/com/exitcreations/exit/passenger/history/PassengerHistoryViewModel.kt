@@ -41,6 +41,7 @@ class PassengerHistoryViewModel @Inject constructor(
 
     private val paginator = Paginator<HistoryRideDto>(
         initialPage = 1,
+        keySelector = { it.ride_id },
         onRequest = { nextPage ->
             when (val result = rideRepository.getHistory(role = "passenger", page = nextPage)) {
                 is Outcome.Success -> {
@@ -50,8 +51,8 @@ class PassengerHistoryViewModel @Inject constructor(
                             items = dto.rides,
                             total = dto.total,
                             page = dto.page,
-                            totalPages = dto.total_pages,
-                            pageSize = dto.page_size
+                            totalPages = dto.totalPages,
+                            pageSize = dto.pageSize
                         )
                     )
                 }

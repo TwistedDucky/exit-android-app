@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -332,6 +333,7 @@ fun PersonCard(
     phone: String? = null,
     rating: Double? = null,
     vehicleInfo: String? = null,
+    photoUrl: Any? = null,
     dark: Boolean = true
 ) {
     Row(
@@ -350,11 +352,20 @@ fun PersonCard(
                 .background(if (dark) ExitColors.Night else ExitColors.Soft),
             contentAlignment = Alignment.Center
         ) {
-            Text(
-                text = name.firstOrNull()?.uppercase() ?: "U",
-                style = ExitTypography.CardTitle,
-                color = if (dark) ExitColors.Acid else ExitColors.Night
-            )
+            val hasPhoto = photoUrl != null && (photoUrl !is String || photoUrl.isNotBlank())
+            if (hasPhoto) {
+                ExitAsyncImage(
+                    model = photoUrl,
+                    contentDescription = name,
+                    modifier = Modifier.fillMaxSize()
+                )
+            } else {
+                Text(
+                    text = name.firstOrNull()?.uppercase() ?: "U",
+                    style = ExitTypography.CardTitle,
+                    color = if (dark) ExitColors.Acid else ExitColors.Night
+                )
+            }
         }
 
         Spacer(modifier = Modifier.width(12.dp))

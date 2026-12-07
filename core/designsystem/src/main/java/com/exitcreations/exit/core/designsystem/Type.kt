@@ -8,6 +8,8 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 
 val SpaceGrotesk = FontFamily(
+    Font(R.font.space_grotesk_semibold, FontWeight.Normal),
+    Font(R.font.space_grotesk_semibold, FontWeight.Medium),
     Font(R.font.space_grotesk_semibold, FontWeight.SemiBold),
     Font(R.font.space_grotesk_bold, FontWeight.Bold)
 )
@@ -22,6 +24,7 @@ val DMSans = FontFamily(
 val DMMono = FontFamily(
     Font(R.font.dm_mono_regular, FontWeight.Normal),
     Font(R.font.dm_mono_medium, FontWeight.Medium),
+    Font(R.font.dm_mono_medium, FontWeight.SemiBold),
     Font(R.font.dm_mono_medium, FontWeight.Bold)
 )
 
@@ -46,16 +49,16 @@ object ExitTypography {
     val ScreenHeadline = TextStyle(
         fontFamily = SpaceGrotesk,
         fontWeight = FontWeight.Bold,
-        fontSize = 36.sp,
-        lineHeight = 32.sp,
+        fontSize = 42.sp,
+        lineHeight = 39.sp,
         letterSpacing = (-0.07).em
     )
 
     val ListHeadline = TextStyle(
         fontFamily = SpaceGrotesk,
         fontWeight = FontWeight.Bold,
-        fontSize = 34.sp,
-        lineHeight = 31.sp,
+        fontSize = 36.sp,
+        lineHeight = 33.sp,
         letterSpacing = (-0.06).em
     )
 
@@ -127,7 +130,7 @@ object ExitTypography {
     val MonoSmall = TextStyle(
         fontFamily = DMMono,
         fontWeight = FontWeight.Normal,
-        fontSize = 9.sp,
+        fontSize = 9.5.sp,
         fontFeatureSettings = "tnum"
     )
 

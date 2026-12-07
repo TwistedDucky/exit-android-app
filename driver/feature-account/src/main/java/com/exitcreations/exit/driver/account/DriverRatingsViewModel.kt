@@ -37,6 +37,7 @@ class DriverRatingsViewModel @Inject constructor(
 
     private val paginator = Paginator<RatingDto>(
         initialPage = 1,
+        keySelector = { it.id },
         onRequest = { nextPage ->
             when (val result = driverRepository.getRatings(page = nextPage)) {
                 is Outcome.Success -> {
@@ -46,8 +47,8 @@ class DriverRatingsViewModel @Inject constructor(
                             items = dto.ratings,
                             total = dto.total,
                             page = dto.page,
-                            totalPages = dto.total_pages,
-                            pageSize = dto.page_size
+                            totalPages = dto.totalPages,
+                            pageSize = dto.pageSize
                         )
                     )
                 }

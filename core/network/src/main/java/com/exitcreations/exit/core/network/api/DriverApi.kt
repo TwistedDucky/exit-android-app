@@ -1,5 +1,6 @@
 package com.exitcreations.exit.core.network.api
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import retrofit2.http.Body
 import retrofit2.http.GET
@@ -61,9 +62,9 @@ data class RatingDto(
 
 @Serializable
 data class RatingsResponseDto(
-    val ratings: List<RatingDto>,
-    val total: Int,
-    val page: Int,
-    val total_pages: Int,
-    val page_size: Int
+    @SerialName("ratings") val ratings: List<RatingDto> = emptyList(),
+    @SerialName("total") val total: Int = 0,
+    @SerialName("page") val page: Int = 1,
+    @SerialName("total_pages") val totalPages: Int = 1,
+    @SerialName("page_size") val pageSize: Int = 10
 )

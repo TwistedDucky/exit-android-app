@@ -12,6 +12,7 @@ dependencies {
     implementation(project(":core:location"))
     implementation(project(":core:ride"))
     implementation(libs.retrofit)
+    implementation(libs.timber)
 
     testImplementation(project(":core:testing"))
     testImplementation(libs.junit)

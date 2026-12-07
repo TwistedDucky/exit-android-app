@@ -9,6 +9,9 @@ object TourismGraph
 object PassengerHomeRoute
 
 @Serializable
+object PlaceSearchRoute
+
+@Serializable
 data class ListingRoute(
     val filter: String = "ALL"
 )

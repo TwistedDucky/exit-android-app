@@ -73,6 +73,7 @@ fun SavedRoute(
         snackbarHostState = snackbarHostState,
         onUnsavePlace = { viewModel.onUnsavePlace(it) },
         onPlaceClick = onPlaceClick,
+        onRetry = { viewModel.loadSavedPlaces() },
         modifier = modifier
     )
 }
@@ -83,24 +84,26 @@ fun SavedPlacesScreen(
     snackbarHostState: SnackbarHostState,
     onUnsavePlace: (PlaceCard) -> Unit,
     onPlaceClick: (String) -> Unit,
+    onRetry: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     Scaffold(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        containerColor = ExitColors.Chalk,
         modifier = modifier.fillMaxSize()
     ) { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .background(ExitColors.White)
+                .background(ExitColors.Chalk)
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 18.dp, vertical = 20.dp)
             ) {
-                Kicker(text = "YOUR SAVED PLACES", variant = KickerVariant.Orange)
+                Kicker(text = "YOUR SAVED PLACES", variant = KickerVariant.Default)
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = "Saved.",
@@ -120,6 +123,15 @@ fun SavedPlacesScreen(
                         modifier = Modifier.size(32.dp)
                     )
                 }
+            } else if (state.errorMessage != null && state.savedPlaces.isEmpty()) {
+                FullMessage(
+                    title = "Could not load saved places.",
+                    message = state.errorMessage,
+                    icon = ExitIcons.AlertTriangle,
+                    actionText = "RETRY",
+                    onAction = onRetry,
+                    modifier = Modifier.fillMaxSize()
+                )
             } else if (state.savedPlaces.isEmpty()) {
                 FullMessage(
                     title = "Nothing saved yet.",

@@ -16,9 +16,8 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -58,20 +57,18 @@ fun DriverRidesScreen(
     modifier: Modifier = Modifier
 ) {
     val listState = rememberLazyListState()
+    val hasMore = uiState.page < uiState.totalPages
+    val isLoadingMore = uiState.isLoadingMore
 
-    val shouldLoadMore by remember {
-        derivedStateOf {
-            val layoutInfo = listState.layoutInfo
-            val totalItems = layoutInfo.totalItemsCount
-            val lastVisibleItem = layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
-            totalItems > 0 && lastVisibleItem >= totalItems - 2
-        }
-    }
-
-    LaunchedEffect(shouldLoadMore) {
-        if (shouldLoadMore && !uiState.isLoadingMore && uiState.page < uiState.totalPages) {
-            onLoadNextPage()
-        }
+    LaunchedEffect(listState, uiState.rides.size, hasMore, isLoadingMore) {
+        snapshotFlow { listState.layoutInfo }
+            .collect { layoutInfo ->
+                val lastVisible = layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1
+                val total = layoutInfo.totalItemsCount
+                if (total > 0 && lastVisible >= total - 3 && hasMore && !isLoadingMore) {
+                    onLoadNextPage()
+                }
+            }
     }
 
     ExitScreenScaffold(

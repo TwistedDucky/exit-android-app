@@ -44,7 +44,7 @@ class DriverRatingsViewModelTest {
             )
         )
         driverRepository.getRatingsResult = Outcome.Success(
-            RatingsResponseDto(ratings = ratings, total = 1, page = 1, total_pages = 1, page_size = 10)
+            RatingsResponseDto(ratings = ratings, total = 1, page = 1, totalPages = 1, pageSize = 10)
         )
 
         viewModel = DriverRatingsViewModel(driverRepository)
@@ -57,5 +57,33 @@ class DriverRatingsViewModelTest {
         assertEquals(5, state.ratings.first().rating)
         assertEquals("Smooth ride", state.ratings.first().review)
         assertFalse(state.isLoadingInitial)
+    }
+
+    @Test
+    fun `loadNextPage appends ratings from page 2`() = runTest {
+        val rating1 = RatingDto(8L, 53L, 5, "Smooth ride", "Anjali", false, "2026-12-06T04:53:23Z", "2026-12-06T04:53:23Z")
+        val rating2 = RatingDto(9L, 54L, 4, "Good driver", "Rahul", false, "2026-12-06T05:00:00Z", "2026-12-06T05:00:00Z")
+
+        driverRepository.getRatingsHandler = { page ->
+            val ratings = if (page == 1) listOf(rating1) else listOf(rating2)
+            Outcome.Success(
+                RatingsResponseDto(ratings = ratings, total = 2, page = page, totalPages = 2, pageSize = 1)
+            )
+        }
+
+        viewModel = DriverRatingsViewModel(driverRepository)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.uiState.collect()
+        }
+
+        assertEquals(1, viewModel.uiState.value.ratings.size)
+
+        viewModel.loadNextPage()
+
+        val state = viewModel.uiState.value
+        assertEquals(2, state.ratings.size)
+        assertEquals(8L, state.ratings[0].id)
+        assertEquals(9L, state.ratings[1].id)
+        assertEquals(2, state.page)
     }
 }

@@ -30,11 +30,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.exitcreations.exit.core.designsystem.CategoryRow
 import com.exitcreations.exit.core.designsystem.ExitColors
-import com.exitcreations.exit.core.designsystem.ExitTypography
-import com.exitcreations.exit.core.designsystem.Kicker
-import com.exitcreations.exit.core.designsystem.KickerVariant
+import com.exitcreations.exit.core.designsystem.ExploreHeader
 import com.exitcreations.exit.core.designsystem.NearbyRideCard
-import com.exitcreations.exit.core.designsystem.icons.ExitIcons
 
 @Composable
 fun PassengerHomeRoute(
@@ -72,52 +69,9 @@ fun ExploreScreen(
             .background(ExitColors.White)
             .verticalScroll(rememberScrollState())
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 18.dp, vertical = 20.dp)
-        ) {
-            Kicker(text = "THE LOCAL INDEX / 01–04", variant = KickerVariant.Orange)
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = "What are\nyou after?",
-                style = ExitTypography.ListHeadline,
-                color = ExitColors.Night
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-            Surface(
-                onClick = onSearchClick,
-                shape = com.exitcreations.exit.core.designsystem.ExitShapes.ButtonShape,
-                color = ExitColors.White,
-                border = BorderStroke(1.dp, ExitColors.Line),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = ExitIcons.Search,
-                        contentDescription = "Search",
-                        tint = ExitColors.Night,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(10.dp))
-                    Text(
-                        text = "Search places, food, stays…",
-                        style = ExitTypography.Body,
-                        color = Color(0xFF5B6A62),
-                        modifier = Modifier.weight(1f)
-                    )
-                    Icon(
-                        imageVector = ExitIcons.ArrowUpRight,
-                        contentDescription = null,
-                        tint = ExitColors.Night,
-                        modifier = Modifier.size(16.dp)
-                    )
-                }
-            }
-        }
+        ExploreHeader(onSearchClick = onSearchClick)
+
+        Spacer(modifier = Modifier.height(4.dp))
 
         Column(
             modifier = Modifier

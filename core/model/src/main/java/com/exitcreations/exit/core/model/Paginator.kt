@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.asStateFlow
 
 class Paginator<T>(
     private val initialPage: Int = 1,
+    private val keySelector: ((T) -> Any)? = null,
     private val onRequest: suspend (nextPage: Int) -> Outcome<PageEnvelope<T>>
 ) {
     data class State<T>(
@@ -22,6 +23,10 @@ class Paginator<T>(
     private val _state = MutableStateFlow(State<T>(currentPage = initialPage))
     val state: StateFlow<State<T>> = _state.asStateFlow()
 
+    private fun deduplicate(items: List<T>): List<T> {
+        return if (keySelector != null) items.distinctBy(keySelector) else items.distinct()
+    }
+
     suspend fun loadInitial() {
         if (_state.value.isLoadingInitial) return
         _state.value = _state.value.copy(
@@ -32,7 +37,7 @@ class Paginator<T>(
             is Outcome.Success -> {
                 val envelope = result.data
                 _state.value = State(
-                    items = envelope.items,
+                    items = deduplicate(envelope.items),
                     currentPage = envelope.page,
                     totalPages = envelope.totalPages,
                     totalItems = envelope.total,
@@ -59,7 +64,7 @@ class Paginator<T>(
         when (val result = onRequest(nextPage)) {
             is Outcome.Success -> {
                 val envelope = result.data
-                val updatedItems = current.items + envelope.items
+                val updatedItems = deduplicate(current.items + envelope.items)
                 _state.value = current.copy(
                     items = updatedItems,
                     currentPage = envelope.page,

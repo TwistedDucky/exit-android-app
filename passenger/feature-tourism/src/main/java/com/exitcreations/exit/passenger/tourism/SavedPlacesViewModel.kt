@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import timber.log.Timber
 import javax.inject.Inject
 
 data class SavedPlacesUiState(
@@ -43,6 +44,7 @@ class SavedPlacesViewModel @Inject constructor(
                     }
                 }
                 is Outcome.Error -> {
+                    Timber.e(result.error.cause, "Failed to load saved places: %s", result.error.message)
                     _uiState.update {
                         it.copy(
                             isLoading = false,
@@ -64,9 +66,10 @@ class SavedPlacesViewModel @Inject constructor(
         _uiState.update { it.copy(savedPlaces = newList) }
 
         viewModelScope.launch {
-            when (tourismRepository.deleteSavedPlace(place.uuid)) {
+            when (val result = tourismRepository.deleteSavedPlace(place.uuid)) {
                 is Outcome.Success -> { /* success */ }
                 is Outcome.Error -> {
+                    Timber.e(result.error.cause, "Failed to remove saved place %s: %s", place.uuid, result.error.message)
                     // Rollback
                     val rollbackList = _uiState.value.savedPlaces.toMutableList().apply {
                         add(index.coerceAtMost(size), place)

@@ -41,9 +41,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
-import coil.compose.SubcomposeAsyncImage
 
 enum class DialogVariant {
     Danger,
@@ -345,38 +343,7 @@ fun Skeleton(
     )
 }
 
-@Composable
-fun ExitAsyncImage(
-    model: Any?,
-    contentDescription: String?,
-    modifier: Modifier = Modifier,
-    contentScale: ContentScale = ContentScale.Crop
-) {
-    SubcomposeAsyncImage(
-        model = model,
-        contentDescription = contentDescription,
-        modifier = modifier,
-        contentScale = contentScale,
-        loading = {
-            Skeleton(modifier = Modifier.fillMaxSize())
-        },
-        error = {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(ExitColors.Pine),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = ExitIcons.Camera,
-                    contentDescription = "Image error",
-                    tint = ExitColors.PineTextMuted,
-                    modifier = Modifier.size(24.dp)
-                )
-            }
-        }
-    )
-}
+
 
 @Composable
 fun LiveDot(
