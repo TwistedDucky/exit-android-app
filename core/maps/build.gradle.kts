@@ -17,4 +17,5 @@ dependencies {
     implementation(project(":core:network"))
     implementation(libs.okhttp)
     implementation(libs.maplibre.android)
+    implementation(libs.timber)
 }

@@ -15,10 +15,14 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -26,20 +30,22 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.exitcreations.exit.core.designsystem.ButtonVariant
-import com.exitcreations.exit.core.designsystem.CountdownBar
 import com.exitcreations.exit.core.designsystem.ExitButton
 import com.exitcreations.exit.core.designsystem.ExitColors
 import com.exitcreations.exit.core.designsystem.ExitTypography
-import com.exitcreations.exit.core.designsystem.MetricPair
-import com.exitcreations.exit.core.designsystem.RoutePreview
-import com.exitcreations.exit.core.designsystem.StandBox
+import com.exitcreations.exit.core.maps.ExitRouteMapView
 import com.exitcreations.exit.core.model.DistanceFormatter
+import com.exitcreations.exit.core.model.LatLng
 
 @Composable
 fun DriverOfferRoute(
@@ -103,66 +109,166 @@ fun DriverOfferScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(18.dp)
+                .statusBarsPadding()
+                .padding(top = 16.dp, start = 18.dp, end = 18.dp, bottom = 18.dp)
+                .navigationBarsPadding()
                 .verticalScroll(rememberScrollState())
         ) {
             // 1. Kicker
             Text(
                 text = "NEW RIDE REQUEST",
                 style = ExitTypography.FieldLabel,
-                color = ExitColors.Acid,
+                color = ExitColors.Orange,
                 modifier = Modifier.padding(bottom = 12.dp)
             )
 
-            // 2. MetricPair
+            // 2. Distance cards row
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = 12.dp),
-                horizontalArrangement = Arrangement.SpaceBetween
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                MetricPair(
-                    label = "Pickup from you",
-                    value = DistanceFormatter.formatKm(uiState.pickupDistanceKm),
-                    dark = true
-                )
-                MetricPair(
-                    label = "Total trip",
-                    value = DistanceFormatter.formatKm(uiState.totalDistanceKm),
-                    dark = true
-                )
+                // Left card
+                Surface(
+                    color = ExitColors.Pine,
+                    shape = RectangleShape,
+                    shadowElevation = 2.dp,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text(
+                            text = DistanceFormatter.formatKm(uiState.pickupDistanceKm),
+                            style = ExitTypography.SectionTitle.copy(fontSize = 28.sp, fontWeight = FontWeight.Bold),
+                            color = ExitColors.Acid
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = "PICKUP FROM YOU",
+                            style = ExitTypography.FieldLabel,
+                            color = ExitColors.PineTextMuted
+                        )
+                    }
+                }
+                
+                // Right card
+                Surface(
+                    color = ExitColors.Pine,
+                    shape = RectangleShape,
+                    shadowElevation = 2.dp,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text(
+                            text = DistanceFormatter.formatKm(uiState.totalDistanceKm),
+                            style = ExitTypography.SectionTitle.copy(fontSize = 28.sp, fontWeight = FontWeight.Bold),
+                            color = ExitColors.White
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = "TOTAL TRIP",
+                            style = ExitTypography.FieldLabel,
+                            color = ExitColors.PineTextMuted
+                        )
+                    }
+                }
             }
 
-            // 3. Destination StandBox
-            StandBox(
-                standName = uiState.dropoffName.ifEmpty { "Destination" },
-                modifier = Modifier.padding(bottom = 12.dp),
-                dark = true
-            )
-
-            // 4. RoutePreview
-            val pickupPath = uiState.geometry?.to_pickup?.mapNotNull {
-                if (it.size >= 2) com.exitcreations.exit.core.model.LatLng(it[0], it[1]) else null
-            } ?: emptyList()
-            val destinationPath = uiState.geometry?.to_destination?.mapNotNull {
-                if (it.size >= 2) com.exitcreations.exit.core.model.LatLng(it[0], it[1]) else null
-            } ?: emptyList()
-
-            RoutePreview(
-                pickup = pickupPath.firstOrNull(),
-                destination = destinationPath.lastOrNull(),
-                pickupPath = pickupPath,
-                destinationPath = destinationPath,
+            // 3. Destination Card
+            Surface(
+                color = ExitColors.Pine,
+                shape = RectangleShape,
+                shadowElevation = 2.dp,
                 modifier = Modifier
-                    .height(240.dp)
+                    .fillMaxWidth()
                     .padding(bottom = 12.dp)
-            )
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Text(
+                        text = "DESTINATION",
+                        style = ExitTypography.FieldLabel,
+                        color = ExitColors.PineTextMuted
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = uiState.dropoffName.ifEmpty { "Destination" },
+                        style = ExitTypography.CardTitle.copy(fontSize = 20.sp, fontWeight = FontWeight.Bold),
+                        color = ExitColors.White
+                    )
+                }
+            }
 
-            // 5. CountdownBar & Subtext
-            CountdownBar(
-                remainingSeconds = uiState.remainingSeconds,
-                totalSeconds = uiState.totalSeconds,
-                modifier = Modifier.padding(bottom = 4.dp)
+            // 4. Real map container
+            val pickupPath = uiState.geometry?.to_pickup?.mapNotNull {
+                if (it.size >= 2) LatLng(lat = it[1], lng = it[0]) else null
+            }
+            val destinationPath = uiState.geometry?.to_destination?.mapNotNull {
+                if (it.size >= 2) LatLng(lat = it[1], lng = it[0]) else null
+            }
+            
+            // Just for the sake of plotting, assuming driver is at the first point of to_pickup
+            val driverLoc = pickupPath?.firstOrNull()
+            val pickupLoc = pickupPath?.lastOrNull() ?: destinationPath?.firstOrNull()
+            val destLoc = destinationPath?.lastOrNull()
+            
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(260.dp)
+                    .background(ExitColors.Pine)
+            ) {
+                val density = LocalContext.current.resources.displayMetrics.density
+                val legendHeightPx = (40 * density).toInt()
+                
+                ExitRouteMapView(
+                    driverLocation = driverLoc,
+                    pickupLocation = pickupLoc,
+                    destinationLocation = destLoc,
+                    toPickupPolyline = pickupPath,
+                    toDestinationPolyline = destinationPath,
+                    modifier = Modifier.fillMaxSize(),
+                    bottomMarginPx = legendHeightPx
+                )
+                
+                // Legend strip
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .align(Alignment.BottomCenter)
+                        .background(Color(0xB3070B0B)) // Translucent dark
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(text = "--- ", color = ExitColors.Acid, fontWeight = FontWeight.Bold)
+                        Text(text = "TO PICKUP", style = ExitTypography.MonoSmall, color = ExitColors.White)
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(text = "— ", color = ExitColors.Orange, fontWeight = FontWeight.Bold)
+                        Text(text = "TO DESTINATION", style = ExitTypography.MonoSmall, color = ExitColors.White)
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // 5. Countdown progress bar
+            val progress = if (uiState.totalSeconds > 0) {
+                uiState.remainingSeconds.toFloat() / uiState.totalSeconds.toFloat()
+            } else {
+                0f
+            }
+            LinearProgressIndicator(
+                progress = { progress.coerceIn(0f, 1f) },
+                color = ExitColors.Orange,
+                trackColor = ExitColors.Pine,
+                strokeCap = StrokeCap.Butt,
+                drawStopIndicator = {},
+                gapSize = 0.dp,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(4.dp)
             )
 
             Text(
@@ -172,22 +278,20 @@ fun DriverOfferScreen(
                 textAlign = TextAlign.Center,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(bottom = 14.dp)
+                    .padding(top = 8.dp, bottom = 22.dp)
             )
 
-            Spacer(modifier = Modifier.weight(1f))
-
-            // 6. ButtonRow
+            // 6. Action buttons DIRECTLY below the progress bar
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 ExitButton(
                     text = "DECLINE",
                     onClick = onDecline,
                     variant = ButtonVariant.Danger,
                     enabled = !uiState.isSubmitting && uiState.remainingSeconds > 0,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f).height(56.dp)
                 )
                 ExitButton(
                     text = "ACCEPT",
@@ -195,7 +299,7 @@ fun DriverOfferScreen(
                     variant = ButtonVariant.Acid,
                     enabled = !uiState.isSubmitting && uiState.remainingSeconds > 0,
                     isLoading = uiState.isSubmitting,
-                    modifier = Modifier.weight(1.35f)
+                    modifier = Modifier.weight(1f).height(56.dp)
                 )
             }
         }

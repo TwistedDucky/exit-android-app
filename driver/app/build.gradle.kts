@@ -25,6 +25,12 @@ android {
             )
         }
     }
+
+    packaging {
+        jniLibs {
+            useLegacyPackaging = false
+        }
+    }
 }
 
 dependencies {
@@ -33,8 +39,10 @@ dependencies {
     implementation(project(":core:network"))
     implementation(project(":core:auth"))
     implementation(project(":core:location"))
+    implementation(project(":core:maps"))
     implementation(project(":core:push"))
     implementation(project(":core:ride"))
+    implementation(libs.maplibre.android)
 
     implementation(project(":driver:feature-auth"))
     implementation(project(":driver:feature-home"))

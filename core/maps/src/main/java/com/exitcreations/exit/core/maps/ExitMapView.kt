@@ -84,7 +84,7 @@ fun ExitMapView(
                 }
 
                 if (!isStyleLoaded) {
-                    val styleUri = "${AppConfig.mapTileBaseUrl}/style/style"
+                    val styleUri = "${AppConfig.mapTileBaseUrl.trimEnd('/')}/style/style"
                     map.setStyle(Style.Builder().fromUri(styleUri)) { style ->
                         loadedStyle = style
                         isStyleLoaded = true
