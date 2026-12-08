@@ -12,8 +12,8 @@ sealed class RideViewDto
 
 @Serializable
 data class PassengerRideDto(
-    @SerialName("ride_id") val ride_id: Long,
-    @SerialName("status") val status: String,
+    @SerialName("ride_id") val ride_id: Long = 0L,
+    @SerialName("status") val status: String = "",
     @SerialName("cancelled_by") val cancelled_by: String? = null,
     @SerialName("dropoff_name") val dropoff_name: String = "",
     @SerialName("est_fare") val est_fare: String = "0.00",
@@ -28,40 +28,40 @@ data class PassengerRideDto(
 
 @Serializable
 data class DriverAssignedDto(
-    val ride_id: Long,
-    val status: String,
-    val cancelled_by: String? = null,
-    val passenger_first_name: String,
-    val passenger_phone: String,
-    val pickup: LatLngDto,
-    val dropoff: LatLngDto,
-    val pickup_distance_km: Double,
-    val dropoff_name: String,
-    val total_distance_km: Double,
-    val est_fare: String
+    @SerialName("ride_id") val ride_id: Long = 0L,
+    @SerialName("status") val status: String = "",
+    @SerialName("cancelled_by") val cancelled_by: String? = null,
+    @SerialName("passenger_first_name") val passenger_first_name: String = "",
+    @SerialName("passenger_phone") val passenger_phone: String = "",
+    @SerialName("pickup") val pickup: LatLngDto? = null,
+    @SerialName("dropoff") val dropoff: LatLngDto? = null,
+    @SerialName("pickup_distance_km") val pickup_distance_km: Double = 0.0,
+    @SerialName("dropoff_name") val dropoff_name: String = "",
+    @SerialName("total_distance_km") val total_distance_km: Double = 0.0,
+    @SerialName("est_fare") val est_fare: String = "0.00"
 ) : RideViewDto()
 
 @Serializable
 data class DriverOfferDto(
-    val ride_id: Long,
-    val status: String,
-    val cancelled_by: String? = null,
-    val my_request: MyRequestDto,
-    val pickup_distance_km: Double,
-    val dropoff_name: String,
-    val total_distance_km: Double
+    @SerialName("ride_id") val ride_id: Long = 0L,
+    @SerialName("status") val status: String = "",
+    @SerialName("cancelled_by") val cancelled_by: String? = null,
+    @SerialName("my_request") val my_request: MyRequestDto? = null,
+    @SerialName("pickup_distance_km") val pickup_distance_km: Double = 0.0,
+    @SerialName("dropoff_name") val dropoff_name: String = "",
+    @SerialName("total_distance_km") val total_distance_km: Double = 0.0
 ) : RideViewDto()
 
 @Serializable
 data class MyRequestDto(
-    val state: String,
-    val expires_in_s: Int
+    @SerialName("state") val state: String = "",
+    @SerialName("expires_in_s") val expires_in_s: Int = 0
 )
 
 @Serializable
 data class LatLngDto(
-    val lat: Double,
-    val lng: Double
+    @SerialName("lat") val lat: Double = 0.0,
+    @SerialName("lng") val lng: Double = 0.0
 )
 
 @Serializable

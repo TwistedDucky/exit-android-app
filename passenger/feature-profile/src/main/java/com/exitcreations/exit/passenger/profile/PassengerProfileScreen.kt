@@ -84,11 +84,11 @@ fun PassengerProfileScreen(
                 }
             } else if (uiState.profile != null) {
                 val p = uiState.profile
-                val nameStr = "${p.first_name} ${p.last_name}".trim()
+                val nameStr = "${p.first_name} ${p.last_name ?: ""}".trim()
 
                 val subtitleDetails = buildList {
-                    if (p.age > 0) add("${p.age}")
-                    if (p.sex.isNotBlank()) add(p.sex)
+                    p.age?.let { if (it > 0) add("$it") }
+                    p.sex?.let { if (it.isNotBlank()) add(it) }
                 }.joinToString(" · ")
 
                 Column(

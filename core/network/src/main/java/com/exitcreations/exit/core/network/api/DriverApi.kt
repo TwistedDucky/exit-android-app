@@ -25,14 +25,14 @@ interface DriverApi {
 
 @Serializable
 data class DriverDetailsDto(
-    val home_stand: Long,
-    val home_stand_name: String,
-    val driver_name: String,
-    val is_approved: Boolean,
-    val vehicle_number: String,
-    val driver_photo: String? = null,
-    val average_rating: Double,
-    val total_ratings: Int
+    @SerialName("home_stand") val home_stand: Long = 0L,
+    @SerialName("home_stand_name") val home_stand_name: String = "",
+    @SerialName("driver_name") val driver_name: String = "",
+    @SerialName("is_approved") val is_approved: Boolean = false,
+    @SerialName("vehicle_number") val vehicle_number: String = "",
+    @SerialName("driver_photo") val driver_photo: String? = null,
+    @SerialName("average_rating") val average_rating: Double = 0.0,
+    @SerialName("total_ratings") val total_ratings: Int = 0
 )
 
 @Serializable

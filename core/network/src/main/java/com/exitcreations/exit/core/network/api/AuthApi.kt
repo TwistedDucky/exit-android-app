@@ -1,5 +1,6 @@
 package com.exitcreations.exit.core.network.api
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
@@ -42,57 +43,57 @@ interface AuthApi {
 
 @Serializable
 data class LoginRequestDto(
-    val phone_number: String,
-    val password: String
+    @SerialName("phone_number") val phone_number: String = "",
+    @SerialName("password") val password: String = ""
 )
 
 @Serializable
 data class LoginResponseDto(
-    val refresh: String,
-    val access: String,
-    val user: UserDto
+    @SerialName("refresh") val refresh: String = "",
+    @SerialName("access") val access: String = "",
+    @SerialName("user") val user: UserDto = UserDto()
 )
 
 @Serializable
 data class UserDto(
-    val id: Long,
-    val phone_number: String,
-    val first_name: String,
-    val last_name: String
+    @SerialName("id") val id: Long = 0L,
+    @SerialName("phone_number") val phone_number: String = "",
+    @SerialName("first_name") val first_name: String = "",
+    @SerialName("last_name") val last_name: String? = null
 )
 
 @Serializable
 data class RegisterPassengerRequestDto(
-    val first_name: String,
-    val last_name: String? = null,
-    val phone_number: String,
-    val password: String,
-    val age: Int? = null,
-    val sex: String? = null
+    @SerialName("first_name") val first_name: String = "",
+    @SerialName("last_name") val last_name: String? = null,
+    @SerialName("phone_number") val phone_number: String = "",
+    @SerialName("password") val password: String = "",
+    @SerialName("age") val age: Int? = null,
+    @SerialName("sex") val sex: String? = null
 )
 
 @Serializable
 data class RegisterPassengerResponseDto(
-    val message: String,
-    val phone_number: String
+    @SerialName("message") val message: String = "",
+    @SerialName("phone_number") val phone_number: String = ""
 )
 
 @Serializable
 data class LogoutRequestDto(
-    val refresh: String
+    @SerialName("refresh") val refresh: String = ""
 )
 
 @Serializable
 data class UpdateFcmRequestDto(
-    val fcm_token: String
+    @SerialName("fcm_token") val fcm_token: String = ""
 )
 
 @Serializable
 data class ProfileDto(
-    val first_name: String,
-    val last_name: String,
-    val phone_number: String,
-    val age: Int,
-    val sex: String,
-    val profile_photo: String? = null
+    @SerialName("first_name") val first_name: String = "",
+    @SerialName("last_name") val last_name: String? = null,
+    @SerialName("phone_number") val phone_number: String = "",
+    @SerialName("age") val age: Int? = null,
+    @SerialName("sex") val sex: String? = null,
+    @SerialName("profile_photo") val profile_photo: String? = null
 )

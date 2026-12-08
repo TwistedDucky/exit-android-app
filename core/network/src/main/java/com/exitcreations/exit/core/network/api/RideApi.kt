@@ -127,14 +127,14 @@ data class HistoryResponseDto(
 
 @Serializable
 data class HistoryRideDto(
-    val ride_id: Long,
-    val status: String,
-    val dropoff_name: String,
-    val est_fare: String,
-    val created_at: String,
-    val counterpart_first_name: String? = null,
-    val my_rating: Int? = null,
-    val can_rate: Boolean = false
+    @SerialName("ride_id") val ride_id: Long = 0L,
+    @SerialName("status") val status: String = "",
+    @SerialName("dropoff_name") val dropoff_name: String = "",
+    @SerialName("est_fare") val est_fare: String = "0.00",
+    @SerialName("created_at") val created_at: String = "",
+    @SerialName("counterpart_first_name") val counterpart_first_name: String? = null,
+    @SerialName("my_rating") val my_rating: Int? = null,
+    @SerialName("can_rate") val can_rate: Boolean = false
 )
 
 @Serializable

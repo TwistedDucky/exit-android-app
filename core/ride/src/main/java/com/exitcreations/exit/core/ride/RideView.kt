@@ -100,8 +100,8 @@ fun RideViewDto.toDomain(): RideView {
             dropoffName = dropoff_name,
             passengerFirstName = passenger_first_name,
             passengerPhone = passenger_phone,
-            pickupLatLng = LatLng(lat = pickup.lat, lng = pickup.lng),
-            dropoffLatLng = LatLng(lat = dropoff.lat, lng = dropoff.lng),
+            pickupLatLng = LatLng(lat = pickup?.lat ?: 0.0, lng = pickup?.lng ?: 0.0),
+            dropoffLatLng = LatLng(lat = dropoff?.lat ?: 0.0, lng = dropoff?.lng ?: 0.0),
             pickupDistanceKm = pickup_distance_km,
             totalDistanceKm = total_distance_km,
             fare = est_fare,
@@ -109,7 +109,7 @@ fun RideViewDto.toDomain(): RideView {
         )
         is DriverOfferDto -> RideView.DriverOffer(
             id = ride_id.toString(),
-            status = RideStatus.fromString(my_request.state),
+            status = RideStatus.fromString(my_request?.state.orEmpty()),
             createdAt = Instant.now(),
             pickupName = "Pickup",
             dropoffName = dropoff_name,
@@ -117,8 +117,8 @@ fun RideViewDto.toDomain(): RideView {
             totalDistanceMeters = (total_distance_km * 1000).toInt(),
             pickupDistanceKm = pickup_distance_km,
             totalDistanceKm = total_distance_km,
-            expiresInS = my_request.expires_in_s,
-            myRequestState = my_request.state,
+            expiresInS = my_request?.expires_in_s ?: 0,
+            myRequestState = my_request?.state.orEmpty(),
             rawStatus = status
         )
     }

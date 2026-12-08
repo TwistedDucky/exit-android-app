@@ -45,7 +45,7 @@ open class SessionManager private constructor(
 
     suspend fun createSession(access: String, refresh: String, user: UserDto) {
         secureTokenStore?.saveTokens(access, refresh)
-        secureTokenStore?.saveUser(user.id, user.phone_number, user.first_name, user.last_name)
+        secureTokenStore?.saveUser(user.id, user.phone_number, user.first_name, user.last_name.orEmpty())
         _sessionEvents.tryEmit(SessionEvent.LOGGED_IN)
     }
 }

@@ -131,4 +131,52 @@ class RideViewSerializerTest {
         assertEquals(4.1, driver?.average_rating ?: 0.0, 0.001)
         assertEquals(9, driver?.total_ratings)
     }
+
+    @Test
+    fun `deserialize passenger ride with null driver and omitted otp`() {
+        val payload = """
+            {
+              "ride_id": 99,
+              "status": "SEARCHING",
+              "dropoff_name": "Kochi Airport",
+              "est_fare": "120.00",
+              "total_distance_km": 15.5,
+              "driver": null
+            }
+        """.trimIndent()
+        val dto = json.decodeFromString<RideViewDto>(payload)
+        assertTrue(dto is PassengerRideDto)
+        val rideDto = dto as PassengerRideDto
+        assertEquals(99L, rideDto.ride_id)
+        assertEquals("SEARCHING", rideDto.status)
+        assertEquals(null, rideDto.driver)
+        assertEquals(null, rideDto.otp)
+    }
+
+    @Test
+    fun `deserialize passenger ride with driver having null photo and missing rating fields`() {
+        val payload = """
+            {
+              "ride_id": 100,
+              "status": "ACCEPTED",
+              "driver": {
+                "first_name": "Ramesh",
+                "phone": "9876543210",
+                "photo_url": null,
+                "vehicle_number": "KL-01-AB-1234"
+              }
+            }
+        """.trimIndent()
+        val dto = json.decodeFromString<RideViewDto>(payload)
+        assertTrue(dto is PassengerRideDto)
+        val rideDto = dto as PassengerRideDto
+        val driver = rideDto.driver
+        assertNotNull(driver)
+        assertEquals("Ramesh", driver?.first_name)
+        assertEquals("9876543210", driver?.phone)
+        assertEquals(null, driver?.photo_url)
+        assertEquals("KL-01-AB-1234", driver?.vehicle_number)
+        assertEquals(0.0, driver?.average_rating ?: 0.0, 0.001)
+        assertEquals(0, driver?.total_ratings)
+    }
 }
