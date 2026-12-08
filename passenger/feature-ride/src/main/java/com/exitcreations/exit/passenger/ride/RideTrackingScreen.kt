@@ -8,9 +8,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
@@ -55,6 +55,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import java.time.Duration
 import java.time.Instant
+import kotlin.math.roundToInt
 
 @Composable
 fun RideTrackingRoute(
@@ -116,8 +117,10 @@ fun RideTrackingRoute(
                     DriverAssignedContent(
                         ride = ride,
                         onCallDriverClick = {
-                            val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:9876543210"))
-                            context.startActivity(intent)
+                            if (ride.driverPhone.isNotBlank()) {
+                                val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:${ride.driverPhone}"))
+                                context.startActivity(intent)
+                            }
                         },
                         onCancelClick = viewModel::showCancelDialog
                     )
@@ -169,8 +172,8 @@ fun RideTrackingRoute(
         // Rate Driver Sheet
         if (state.showRateDriverSheet) {
             RateDriverSheet(
-                driverName = "Rajesh K.",
-                vehicleInfo = "KL-13 AB 4521",
+                driverName = ride?.driverName.orEmpty(),
+                vehicleInfo = ride?.vehicleNumber.orEmpty(),
                 isLoading = state.isSubmittingRating,
                 onRatingSubmit = viewModel::submitDriverRating,
                 onDismiss = viewModel::dismissRateDriverSheet
@@ -209,6 +212,7 @@ fun WaitingForDriverContent(
         modifier = modifier
             .fillMaxSize()
             .background(ExitColors.Night)
+            .statusBarsPadding()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 18.dp, vertical = 24.dp)
     ) {
@@ -257,6 +261,7 @@ fun DriverAssignedContent(
         modifier = modifier
             .fillMaxSize()
             .background(ExitColors.Night)
+            .statusBarsPadding()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 18.dp, vertical = 24.dp)
     ) {
@@ -274,16 +279,16 @@ fun DriverAssignedContent(
         Spacer(modifier = Modifier.height(20.dp))
 
         PersonCard(
-            name = "Rajesh K.",
-            roleTitle = "KL-13 AB 4521 · 3 SEATS",
-            rating = 4.8,
+            name = ride.driverName,
+            roleTitle = "${ride.vehicleNumber} · ${ride.seatCapacity} SEATS",
+            rating = ride.driverRating,
             dark = true
         )
         Spacer(modifier = Modifier.height(12.dp))
 
         StandBox(
             standName = "${ride.dropoffName} · ${FareFormatter.format(ride.fare)} Cash",
-            distanceMeters = 400
+            distanceMeters = (ride.pickupDistanceKm * 1000).roundToInt()
         )
         Spacer(modifier = Modifier.height(16.dp))
 
@@ -321,6 +326,7 @@ fun RideCompletedContent(
         modifier = modifier
             .fillMaxSize()
             .background(ExitColors.Sky)
+            .statusBarsPadding()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 18.dp, vertical = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -334,16 +340,16 @@ fun RideCompletedContent(
 
         FareStrip(
             fare = ride.fare,
-            distanceKm = 6.4,
+            distanceKm = ride.totalDistanceKm,
             dark = false
         )
 
         Spacer(modifier = Modifier.height(20.dp))
 
         PersonCard(
-            name = "Rajesh K.",
-            roleTitle = "KL-13 AB 4521 · 3 SEATS",
-            rating = 4.8,
+            name = ride.driverName,
+            roleTitle = "${ride.vehicleNumber} · ${ride.seatCapacity} SEATS",
+            rating = ride.driverRating,
             dark = false
         )
 

@@ -25,7 +25,16 @@ sealed interface RideView {
         val dropoffLatLng: LatLng,
         val fare: String,
         val otp: String?,
-        val cancelledBy: String?
+        val cancelledBy: String?,
+        val pickupDistanceKm: Double = 0.0,
+        val totalDistanceKm: Double = 0.0,
+        val driverName: String = "",
+        val driverPhone: String = "",
+        val driverPhotoUrl: String? = null,
+        val vehicleNumber: String = "",
+        val seatCapacity: Int = 0,
+        val driverRating: Double = 0.0,
+        val totalRatings: Int = 0
     ) : RideView
 
     data class DriverAssignedRide(
@@ -65,14 +74,23 @@ fun RideViewDto.toDomain(): RideView {
         is PassengerRideDto -> RideView.PassengerRide(
             id = ride_id.toString(),
             status = RideStatus.fromString(status),
-            createdAt = OffsetDateTime.parse(created_at).toInstant(),
+            createdAt = created_at?.let { runCatching { OffsetDateTime.parse(it).toInstant() }.getOrNull() } ?: Instant.now(),
             pickupName = "Pickup",
             dropoffName = dropoff_name,
-            pickupLatLng = LatLng(lat = pickup.lat, lng = pickup.lng),
-            dropoffLatLng = LatLng(lat = dropoff.lat, lng = dropoff.lng),
+            pickupLatLng = LatLng(lat = pickup?.lat ?: 0.0, lng = pickup?.lng ?: 0.0),
+            dropoffLatLng = LatLng(lat = dropoff?.lat ?: 0.0, lng = dropoff?.lng ?: 0.0),
             fare = est_fare,
             otp = otp,
-            cancelledBy = cancelled_by
+            cancelledBy = cancelled_by,
+            pickupDistanceKm = pickup_distance_km,
+            totalDistanceKm = total_distance_km,
+            driverName = driver?.first_name.orEmpty(),
+            driverPhone = driver?.phone.orEmpty(),
+            driverPhotoUrl = driver?.photo_url,
+            vehicleNumber = driver?.vehicle_number.orEmpty(),
+            seatCapacity = driver?.capacity ?: 0,
+            driverRating = driver?.average_rating ?: 0.0,
+            totalRatings = driver?.total_ratings ?: 0
         )
         is DriverAssignedDto -> RideView.DriverAssignedRide(
             id = ride_id.toString(),

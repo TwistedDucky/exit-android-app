@@ -5,7 +5,8 @@ import com.exitcreations.exit.core.network.dto.DriverOfferDto
 import com.exitcreations.exit.core.network.dto.PassengerRideDto
 import com.exitcreations.exit.core.network.dto.RideViewDto
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.decodeFromString
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -85,5 +86,49 @@ class RideViewSerializerTest {
         """.trimIndent()
         val dto = json.decodeFromString<RideViewDto>(payload)
         assertTrue(dto is PassengerRideDto)
+    }
+
+    @Test
+    fun `deserialize passenger ride with backend driver and distance fields`() {
+        val payload = """
+            {
+              "ride_id": 83,
+              "status": "ACCEPTED",
+              "dropoff_name": "Selected location",
+              "est_fare": "48.52",
+              "total_distance_km": 1.85,
+              "pickup_distance_km": 0.02,
+              "driver": {
+                "first_name": "John",
+                "phone": "9400123456",
+                "photo_url": "...",
+                "vehicle_number": "VL02",
+                "capacity": 3,
+                "average_rating": 4.1,
+                "total_ratings": 9
+              },
+              "otp": "3771"
+            }
+        """.trimIndent()
+        val dto = json.decodeFromString<RideViewDto>(payload)
+        assertTrue(dto is PassengerRideDto)
+        val rideDto = dto as PassengerRideDto
+        assertEquals(83L, rideDto.ride_id)
+        assertEquals("ACCEPTED", rideDto.status)
+        assertEquals("Selected location", rideDto.dropoff_name)
+        assertEquals("48.52", rideDto.est_fare)
+        assertEquals(1.85, rideDto.total_distance_km, 0.001)
+        assertEquals(0.02, rideDto.pickup_distance_km, 0.001)
+        assertEquals("3771", rideDto.otp)
+
+        val driver = rideDto.driver
+        assertNotNull(driver)
+        assertEquals("John", driver?.first_name)
+        assertEquals("9400123456", driver?.phone)
+        assertEquals("...", driver?.photo_url)
+        assertEquals("VL02", driver?.vehicle_number)
+        assertEquals(3, driver?.capacity)
+        assertEquals(4.1, driver?.average_rating ?: 0.0, 0.001)
+        assertEquals(9, driver?.total_ratings)
     }
 }
