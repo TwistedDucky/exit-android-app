@@ -17,6 +17,7 @@ import com.exitcreations.exit.core.ride.FareConfig
 import com.exitcreations.exit.core.ride.LastTripStore
 import com.exitcreations.exit.core.ride.NearbyStand
 import com.exitcreations.exit.core.ride.RideRepository
+import com.exitcreations.exit.core.ride.RideStatus
 import com.exitcreations.exit.core.ride.StandsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
@@ -116,16 +117,61 @@ class RideRequestViewModel @Inject constructor(
         }
     }
 
+    fun resetBookingState() {
+        _uiState.update { currentState ->
+            currentState.copy(
+                activeRideId = null,
+                destinationLocation = null,
+                destinationName = "",
+                searchQuery = "",
+                searchSuggestions = emptyList(),
+                isSearching = false,
+                isDestinationValid = false,
+                destinationValidationError = null,
+                estimate = null,
+                isEstimating = false,
+                estimateError = null,
+                isBooking = false,
+                bookingError = null,
+                isNoDriversAvailableP14 = false
+            )
+        }
+    }
+
     fun checkActiveRideAndInitP8() {
         viewModelScope.launch {
             activeRideStore.restore()
             val activeRide = activeRideStore.ride.value
-            if (activeRide != null && (activeRide.status.rawValue == "REQUESTED" || activeRide.status.rawValue == "ACCEPTED")) {
+
+            val isNonTerminal = activeRide != null && (
+                activeRide.status == RideStatus.PENDING ||
+                activeRide.status == RideStatus.ACCEPTED ||
+                activeRide.status.rawValue == "REQUESTED" ||
+                activeRide.status.rawValue == "PENDING" ||
+                activeRide.status.rawValue == "ACCEPTED" ||
+                activeRide.status.rawValue == "IN_PROGRESS"
+            )
+
+            val isTerminal = activeRide != null && (
+                activeRide.status == RideStatus.COMPLETED ||
+                activeRide.status == RideStatus.CANCELLED ||
+                activeRide.status == RideStatus.TIMED_OUT ||
+                activeRide.status.rawValue == "COMPLETED" ||
+                activeRide.status.rawValue == "CANCELLED" ||
+                activeRide.status.rawValue == "TIMED_OUT"
+            )
+
+            if (activeRide != null && isNonTerminal) {
                 val rideId = activeRide.id.toLongOrNull() ?: 0L
                 _uiState.update { it.copy(activeRideId = rideId) }
                 _effects.tryEmit(RideRequestEffect.NavigateToTracking(rideId))
                 return@launch
             }
+
+            if (isTerminal || activeRide != null) {
+                activeRideStore.clear()
+            }
+            resetBookingState()
 
             // Fetch location
             val userLocation = locationProvider.getCurrentLocation() ?: LatLng(12.104527, 75.564753)

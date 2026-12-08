@@ -45,6 +45,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -207,5 +208,35 @@ class RideRequestViewModelTest {
             assertEquals(303L, (effect as RideRequestEffect.NavigateToTracking).rideId)
             cancelAndIgnoreRemainingEvents()
         }
+    }
+
+    @Test
+    fun completedActiveRideDoesNotRedirectToTrackingOnP8Init() = runTest {
+        val completedRide = RideView.PassengerRide(
+            id = "202",
+            status = RideStatus.COMPLETED,
+            createdAt = Instant.now(),
+            pickupName = "Current location",
+            dropoffName = "Alleppey",
+            pickupLatLng = LatLng(12.10, 75.56),
+            dropoffLatLng = LatLng(12.15, 75.60),
+            fare = "85.00",
+            otp = null,
+            cancelledBy = null
+        )
+
+        fakeRideRepository.getActiveRideResult = Outcome.Success(completedRide)
+        fakeRideRepository.getFareConfigResult = Outcome.Success(sampleFareConfig)
+
+        viewModel.effects.test {
+            viewModel.checkActiveRideAndInitP8()
+
+            expectNoEvents()
+        }
+
+        assertNull(activeRideStore.ride.value)
+        assertNull(viewModel.uiState.value.activeRideId)
+        assertEquals("", viewModel.uiState.value.destinationName)
+        assertNull(viewModel.uiState.value.destinationLocation)
     }
 }

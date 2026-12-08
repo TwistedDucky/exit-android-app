@@ -26,7 +26,7 @@ fun NavGraphBuilder.rideRequestNavGraph(
                 onYourRidesClick = onYourRidesClick,
                 onNavigateToTracking = { rideId ->
                     navController.navigate(RideTrackingRoute(rideId)) {
-                        popUpTo(RideHomeRoute) { inclusive = true }
+                        popUpTo(RideHomeRoute) { inclusive = false }
                     }
                 },
                 viewModel = viewModel
@@ -62,7 +62,7 @@ fun NavGraphBuilder.rideRequestNavGraph(
                 onBackClick = { navController.popBackStack() },
                 onNavigateToTracking = { rideId ->
                     navController.navigate(RideTrackingRoute(rideId)) {
-                        popUpTo(RideHomeRoute) { inclusive = true }
+                        popUpTo(RideHomeRoute) { inclusive = false }
                     }
                 },
                 viewModel = viewModel
@@ -75,7 +75,15 @@ fun NavGraphBuilder.rideRequestNavGraph(
             RideTrackingRoute(
                 rideId = route.rideId,
                 onNavigateToHome = {
-                    navController.popBackStack(RideHomeRoute, inclusive = false)
+                    val popped = navController.popBackStack(RideHomeRoute, inclusive = false)
+                    if (!popped) {
+                        navController.navigate(RideHomeRoute) {
+                            popUpTo(RideHomeRoute) {
+                                inclusive = false
+                                saveState = false
+                            }
+                        }
+                    }
                 },
                 onNavigateToEstimate = {
                     navController.navigate(EstimateRoute) {

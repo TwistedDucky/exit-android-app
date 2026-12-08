@@ -4,16 +4,26 @@ package com.exitcreations.exit.passenger.ride
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,13 +34,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.exitcreations.exit.core.designsystem.ButtonVariant
 import com.exitcreations.exit.core.designsystem.CodeTicket
-import com.exitcreations.exit.core.designsystem.CompleteHead
+import com.exitcreations.exit.core.designsystem.DMMono
 import com.exitcreations.exit.core.designsystem.DialogVariant
 import com.exitcreations.exit.core.designsystem.ExitButton
 import com.exitcreations.exit.core.designsystem.ExitColors
@@ -45,7 +61,10 @@ import com.exitcreations.exit.core.designsystem.Kicker
 import com.exitcreations.exit.core.designsystem.KickerVariant
 import com.exitcreations.exit.core.designsystem.PersonCard
 import com.exitcreations.exit.core.designsystem.RateDriverSheet
+import com.exitcreations.exit.core.designsystem.SpaceGrotesk
 import com.exitcreations.exit.core.designsystem.StandBox
+import com.exitcreations.exit.core.designsystem.StatusBarTone
+import com.exitcreations.exit.core.designsystem.SystemBars
 import com.exitcreations.exit.core.designsystem.TripLine
 import com.exitcreations.exit.core.designsystem.WaitPanel
 import com.exitcreations.exit.core.model.FareFormatter
@@ -128,7 +147,7 @@ fun RideTrackingRoute(
                 RideStatus.COMPLETED -> { // P13 COMPLETED
                     RideCompletedContent(
                         ride = ride,
-                        onDoneClick = onNavigateToHome,
+                        onDoneClick = viewModel::onDoneClick,
                         onRateDriverClick = viewModel::openRateDriverSheet
                     )
                 }
@@ -322,53 +341,313 @@ fun RideCompletedContent(
     onRateDriverClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    SystemBars(StatusBarTone.Sky)
+
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(ExitColors.Sky)
-            .statusBarsPadding()
+            .background(ExitColors.Chalk)
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 18.dp, vertical = 24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        CompleteHead(
-            title = "RIDE COMPLETE",
-            subtitle = "PAY DRIVER IN CASH"
-        )
+        // Top Section: Sky background, bleeding behind status bar via statusBarsPadding()
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(ExitColors.Sky)
+                .statusBarsPadding()
+                .padding(horizontal = 18.dp, vertical = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center
+            ) {
+                Icon(
+                    imageVector = ExitIcons.Check,
+                    contentDescription = null,
+                    tint = ExitColors.Night,
+                    modifier = Modifier.size(16.dp)
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = "CODE VERIFIED",
+                    style = ExitTypography.FieldLabel.copy(fontWeight = FontWeight.Bold),
+                    color = ExitColors.Night
+                )
+            }
+            Spacer(modifier = Modifier.height(12.dp))
+            Text(
+                text = FareFormatter.format(ride.fare),
+                style = TextStyle(
+                    fontFamily = SpaceGrotesk,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 48.sp,
+                    lineHeight = 48.sp,
+                    fontFeatureSettings = "tnum"
+                ),
+                color = ExitColors.Night,
+                textAlign = TextAlign.Center
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = "PAY DRIVER IN CASH",
+                style = ExitTypography.MonoSmall,
+                color = ExitColors.Night,
+                textAlign = TextAlign.Center
+            )
+        }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        // Lower Section: Chalk background filling the rest of the screen, 18.dp horizontal padding
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(ExitColors.Chalk)
+                .padding(horizontal = 18.dp, vertical = 20.dp)
+        ) {
+            Text(
+                text = "${ride.pickupName.ifBlank { "Your pickup" }} → ${ride.dropoffName}",
+                style = TextStyle(
+                    fontFamily = SpaceGrotesk,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 14.sp,
+                    color = ExitColors.Night
+                ),
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(modifier = Modifier.height(16.dp))
 
-        FareStrip(
-            fare = ride.fare,
-            distanceKm = ride.totalDistanceKm,
-            dark = false
-        )
+            // Two equal-width sharp 0.dp White cards (1.dp hairline border, 12.dp gap, 16.dp vertical padding)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                // Left card: DISTANCE
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .background(ExitColors.White, RectangleShape)
+                        .border(1.dp, ExitColors.Line, RectangleShape)
+                        .padding(vertical = 16.dp, horizontal = 12.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            text = "%.1f km".format(ride.totalDistanceKm),
+                            style = TextStyle(
+                                fontFamily = SpaceGrotesk,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 20.sp,
+                                color = ExitColors.Night
+                            ),
+                            textAlign = TextAlign.Center
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = "DISTANCE",
+                            style = ExitTypography.MonoSmall,
+                            color = ExitColors.Muted
+                        )
+                    }
+                }
 
-        Spacer(modifier = Modifier.height(20.dp))
+                // Right card: PAYMENT
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .background(ExitColors.White, RectangleShape)
+                        .border(1.dp, ExitColors.Line, RectangleShape)
+                        .padding(vertical = 16.dp, horizontal = 12.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            text = "Cash",
+                            style = TextStyle(
+                                fontFamily = SpaceGrotesk,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 20.sp,
+                                color = ExitColors.Night
+                            ),
+                            textAlign = TextAlign.Center
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = "PAYMENT",
+                            style = ExitTypography.MonoSmall,
+                            color = ExitColors.Muted
+                        )
+                    }
+                }
+            }
+            Spacer(modifier = Modifier.height(16.dp))
 
-        PersonCard(
-            name = ride.driverName,
-            roleTitle = "${ride.vehicleNumber} · ${ride.seatCapacity} SEATS",
-            rating = ride.driverRating,
-            dark = false
-        )
+            // Full-width sharp 0.dp White driver card (1.dp hairline border, 16.dp padding)
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(ExitColors.White, RectangleShape)
+                    .border(1.dp, ExitColors.Line, RectangleShape)
+                    .padding(16.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    // Left: 44.dp solid ExitColors.Night circle with ExitColors.Acid bold initial letter
+                    Box(
+                        modifier = Modifier
+                            .size(44.dp)
+                            .background(ExitColors.Night, CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = ride.driverName.firstOrNull()?.uppercase() ?: "?",
+                            style = TextStyle(
+                                fontFamily = SpaceGrotesk,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 18.sp,
+                                color = ExitColors.Acid
+                            )
+                        )
+                    }
 
-        Spacer(modifier = Modifier.height(24.dp))
+                    Spacer(modifier = Modifier.width(12.dp))
 
-        ExitButton(
-            text = "DONE ↗",
-            onClick = onDoneClick,
-            variant = ButtonVariant.Dark
-        )
+                    // Middle: bold dark ride.driverName above muted uppercase monospace "${ride.vehicleNumber} · ${ride.seatCapacity} SEATS"
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = ride.driverName,
+                            style = TextStyle(
+                                fontFamily = SpaceGrotesk,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 16.sp,
+                                color = ExitColors.Night
+                            )
+                        )
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = "${ride.vehicleNumber} · ${ride.seatCapacity} SEATS",
+                            style = ExitTypography.MonoSmall,
+                            color = ExitColors.Muted
+                        )
+                    }
 
-        Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.width(12.dp))
 
-        ExitOutlineButton(
-            text = "RATE DRIVER ↗",
-            onClick = onRateDriverClick,
-            borderColor = ExitColors.Night,
-            contentColor = ExitColors.Night
-        )
+                    // Right: star icon + formatted ride.driverRating
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = ExitIcons.StarFilled,
+                            contentDescription = null,
+                            tint = Color(0xFFFFB800),
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = "%.1f".format(ride.driverRating),
+                            style = TextStyle(
+                                fontFamily = DMMono,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 14.sp,
+                                color = ExitColors.Night
+                            )
+                        )
+                    }
+                }
+            }
+            Spacer(modifier = Modifier.height(20.dp))
+
+            // Stacked full-width sharp 0.dp buttons (12.dp vertical gap, indication = null)
+            P13PrimaryButton(
+                text = "DONE",
+                onClick = onDoneClick
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            P13SecondaryButton(
+                text = "RATE DRIVER",
+                onClick = onRateDriverClick
+            )
+        }
+    }
+}
+
+@Composable
+private fun P13PrimaryButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(52.dp)
+            .background(ExitColors.Night, RectangleShape)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = onClick
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center
+        ) {
+            Text(
+                text = text.uppercase(),
+                style = ExitTypography.ButtonLabel,
+                color = ExitColors.White
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Icon(
+                imageVector = ExitIcons.ArrowUpRight,
+                contentDescription = null,
+                tint = ExitColors.White,
+                modifier = Modifier.size(18.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun P13SecondaryButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(52.dp)
+            .background(ExitColors.White, RectangleShape)
+            .border(1.dp, ExitColors.Night, RectangleShape)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = onClick
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center
+        ) {
+            Text(
+                text = text.uppercase(),
+                style = ExitTypography.ButtonLabel,
+                color = ExitColors.Night
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Icon(
+                imageVector = ExitIcons.ArrowUpRight,
+                contentDescription = null,
+                tint = ExitColors.Night,
+                modifier = Modifier.size(18.dp)
+            )
+        }
     }
 }
 

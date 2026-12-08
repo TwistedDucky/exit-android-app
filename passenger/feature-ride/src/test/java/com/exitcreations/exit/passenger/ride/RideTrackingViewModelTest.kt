@@ -1,5 +1,6 @@
 package com.exitcreations.exit.passenger.ride
 
+import app.cash.turbine.test
 import com.exitcreations.exit.core.model.LatLng
 import com.exitcreations.exit.core.model.Outcome
 import com.exitcreations.exit.core.model.Role
@@ -163,5 +164,37 @@ class RideTrackingViewModelTest {
         assertEquals(RideStatus.CANCELLED, viewModel.uiState.value.rideView?.status)
         assertEquals("DRIVER", viewModel.uiState.value.rideView?.cancelledBy)
         viewModel.stopPolling()
+    }
+
+    @Test
+    fun onDoneClickClearsActiveRideStoreAndEmitsNavigateToHome() = runTest {
+        val rideId = 101L
+        val completedRide = RideView.PassengerRide(
+            id = "101",
+            status = RideStatus.COMPLETED,
+            createdAt = Instant.now(),
+            pickupName = "Current location",
+            dropoffName = "Alleppey",
+            pickupLatLng = LatLng(12.10, 75.56),
+            dropoffLatLng = LatLng(12.15, 75.60),
+            fare = "85.00",
+            otp = null,
+            cancelledBy = null
+        )
+        fakeRideRepository.getRideResult = Outcome.Success(completedRide)
+        viewModel.init(rideId)
+
+        activeRideStore.refresh("101")
+        assertEquals(completedRide, activeRideStore.ride.value)
+
+        viewModel.effects.test {
+            viewModel.onDoneClick()
+
+            val effect = awaitItem()
+            assertEquals(RideTrackingEffect.NavigateToHome, effect)
+            cancelAndIgnoreRemainingEvents()
+        }
+
+        assertNull(activeRideStore.ride.value)
     }
 }

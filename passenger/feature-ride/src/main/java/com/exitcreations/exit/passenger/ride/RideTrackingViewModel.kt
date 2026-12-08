@@ -143,6 +143,14 @@ class RideTrackingViewModel @Inject constructor(
         }
     }
 
+    fun onDoneClick() {
+        stopPolling()
+        activeRideStore.clear()
+        viewModelScope.launch {
+            _effects.emit(RideTrackingEffect.NavigateToHome)
+        }
+    }
+
     fun openRateDriverSheet() {
         _uiState.update { it.copy(showRateDriverSheet = true) }
     }
@@ -159,12 +167,14 @@ class RideTrackingViewModel @Inject constructor(
 
             when (outcome) {
                 is Outcome.Success -> {
+                    activeRideStore.clear()
                     _uiState.update { it.copy(showRateDriverSheet = false, isRated = true) }
                     _effects.emit(RideTrackingEffect.ShowSnackbar("Thank you for your rating!"))
                 }
                 is Outcome.Error -> {
                     val err = outcome.error
                     if (err is AppError.Api && err.code == ApiErrorCode.ALREADY_RATED) {
+                        activeRideStore.clear()
                         _uiState.update { it.copy(showRateDriverSheet = false, isRated = true) }
                         _effects.emit(RideTrackingEffect.ShowSnackbar("Already rated"))
                     } else {
