@@ -17,6 +17,7 @@ import com.exitcreations.exit.core.testing.FakeRideRepository
 import com.exitcreations.exit.core.testing.FakeStandsRepository
 import com.exitcreations.exit.core.testing.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -125,17 +126,24 @@ class DriverRideViewModelTest {
         fakeRideRepository.verifyOtpResult = Outcome.Success(VerifyOtpResponseDto(101L, "COMPLETED"))
 
         val viewModel = createViewModel(101L)
-        viewModel.stopPolling()
+
+        // Count before verifyOtp
+        val countBefore = fakeRideRepository.getRideCount
 
         viewModel.uiEvent.test {
             viewModel.verifyOtp("4821")
 
             val stopEvent = awaitItem()
-            assertEquals(DriverRideUiEvent.StopService, stopEvent)
+            assertEquals(DriverRideUiEvent.StopServiceLocally, stopEvent)
         }
 
         val state = viewModel.uiState.value
         assertEquals(RideStatus.COMPLETED, state.rideStatus)
+
+        // Ensure polling stopped
+        advanceTimeBy(30000L)
+        assertEquals(countBefore, fakeRideRepository.getRideCount)
+
         viewModel.onCleared()
     }
 
@@ -154,6 +162,38 @@ class DriverRideViewModelTest {
         val state = viewModel.uiState.value
         assertEquals(RideStatus.CANCELLED, state.rideStatus)
         assertEquals("You're back at the front of the queue.", state.cancelledCopyText)
+        viewModel.onCleared()
+    }
+
+    @Test
+    fun testTerminalStateStopsPollingAndNoDuplicates() = runTest {
+        val assignedRideView = assignedDto.toDomain()
+        fakeRideRepository.getRideResult = Outcome.Success(assignedRideView)
+
+        val viewModel = createViewModel(101L) // starts polling (count = 1)
+        
+        // Wait for first tick
+        advanceTimeBy(10001L)
+        // count = 2
+        
+        // Call loadRideDetails to simulate recomposition / re-entry
+        viewModel.loadRideDetails() 
+        // count = 3
+        advanceTimeBy(10001L)
+        // If two loops run, count = 5. If one, count = 4.
+        assertEquals(4, fakeRideRepository.getRideCount)
+        
+        // Mock terminal status
+        fakeRideRepository.getRideResult = Outcome.Success(assignedDto.copy(status = "COMPLETED").toDomain())
+        advanceTimeBy(10001L)
+        // count = 5 (sees COMPLETED and breaks)
+        
+        val countAfterCompleted = fakeRideRepository.getRideCount
+        assertEquals(5, countAfterCompleted)
+        
+        advanceTimeBy(30000L) // Wait more
+        assertEquals(countAfterCompleted, fakeRideRepository.getRideCount) // Should not increase
+        
         viewModel.onCleared()
     }
 }

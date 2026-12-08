@@ -51,6 +51,11 @@ class DriverOnlineService : Service() {
                 }
                 return START_NOT_STICKY
             }
+            ACTION_STOP_LOCALLY -> {
+                stopForeground(STOP_FOREGROUND_REMOVE)
+                stopSelf()
+                return START_NOT_STICKY
+            }
             ACTION_START, null -> {
                 startForegroundNotification()
                 startHeartbeatLoop()
@@ -121,6 +126,7 @@ class DriverOnlineService : Service() {
     companion object {
         const val ACTION_START = "com.exitcreations.exit.driver.START_ONLINE"
         const val ACTION_STOP = "com.exitcreations.exit.driver.STOP_ONLINE"
+        const val ACTION_STOP_LOCALLY = "com.exitcreations.exit.driver.STOP_ONLINE_LOCALLY"
         const val ACTION_LEAVE = "com.exitcreations.exit.driver.LEAVE_STAND"
         const val NOTIFICATION_ID = 1001
 
@@ -142,6 +148,14 @@ class DriverOnlineService : Service() {
         fun stop(context: Context) {
             val intent = Intent(context, DriverOnlineService::class.java).apply {
                 action = ACTION_STOP
+            }
+            context.startService(intent)
+            _heartbeatState.value = HeartbeatState.Offline
+        }
+
+        fun stopLocally(context: Context) {
+            val intent = Intent(context, DriverOnlineService::class.java).apply {
+                action = ACTION_STOP_LOCALLY
             }
             context.startService(intent)
             _heartbeatState.value = HeartbeatState.Offline

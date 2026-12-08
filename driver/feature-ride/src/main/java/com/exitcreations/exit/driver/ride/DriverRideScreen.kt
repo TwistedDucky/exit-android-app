@@ -64,10 +64,10 @@ fun DriverRideRoute(
                 is DriverRideUiEvent.PerformHapticFeedback -> {
                     hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
                 }
-                is DriverRideUiEvent.StopService -> {
+                is DriverRideUiEvent.StopServiceLocally -> {
                     val stopIntent = Intent().apply {
                         setClassName(context, "com.exitcreations.exit.driver.home.DriverOnlineService")
-                        action = "com.exitcreations.exit.driver.STOP_ONLINE"
+                        action = "com.exitcreations.exit.driver.STOP_ONLINE_LOCALLY"
                     }
                     context.startService(stopIntent)
                 }

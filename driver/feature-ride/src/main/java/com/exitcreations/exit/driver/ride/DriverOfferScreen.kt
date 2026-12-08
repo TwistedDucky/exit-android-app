@@ -68,6 +68,13 @@ fun DriverOfferRoute(
                 is DriverOfferUiEvent.ShowSnackbar -> onShowSnackbar(event.message)
                 is DriverOfferUiEvent.NavigateToRide -> onNavigateToRide(event.rideId)
                 is DriverOfferUiEvent.NavigateToHome -> onNavigateToHome()
+                is DriverOfferUiEvent.StopServiceLocally -> {
+                    val stopIntent = android.content.Intent().apply {
+                        action = "com.exitcreations.exit.driver.STOP_ONLINE_LOCALLY"
+                    }
+                    stopIntent.setPackage(context.packageName)
+                    context.startService(stopIntent)
+                }
                 is DriverOfferUiEvent.VibrateOnce -> {
                     try {
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {

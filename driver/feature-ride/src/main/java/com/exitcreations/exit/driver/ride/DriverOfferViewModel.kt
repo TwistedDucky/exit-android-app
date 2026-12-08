@@ -45,6 +45,7 @@ sealed interface DriverOfferUiEvent {
     data class NavigateToRide(val rideId: Long) : DriverOfferUiEvent
     object NavigateToHome : DriverOfferUiEvent
     object VibrateOnce : DriverOfferUiEvent
+    object StopServiceLocally : DriverOfferUiEvent
 }
 
 @HiltViewModel
@@ -190,9 +191,11 @@ class DriverOfferViewModel @Inject constructor(
     fun acceptOffer() {
         viewModelScope.launch {
             _uiState.update { it.copy(isSubmitting = true) }
+            stopPollingAndTicking()
             val outcome = rideRepository.acceptRide(rideId)
             when (outcome) {
                 is Outcome.Success -> {
+                    _uiEvent.emit(DriverOfferUiEvent.StopServiceLocally)
                     activeRideStore.refresh(rideId.toString())
                     _uiEvent.emit(DriverOfferUiEvent.NavigateToRide(rideId))
                 }
@@ -219,10 +222,12 @@ class DriverOfferViewModel @Inject constructor(
                             else -> {
                                 val msg = (err.message ?: "").ifEmpty { "Accept failed" }
                                 _uiEvent.emit(DriverOfferUiEvent.ShowSnackbar(msg))
+                                startPollingAndTicking()
                             }
                         }
                     } else {
                         _uiEvent.emit(DriverOfferUiEvent.ShowSnackbar("Network error accepting offer"))
+                        startPollingAndTicking()
                     }
                 }
             }
@@ -232,9 +237,19 @@ class DriverOfferViewModel @Inject constructor(
     fun declineOffer() {
         viewModelScope.launch {
             _uiState.update { it.copy(isSubmitting = true) }
-            rideRepository.declineRide(rideId)
-            _uiEvent.emit(DriverOfferUiEvent.ShowSnackbar("Offer declined"))
-            _uiEvent.emit(DriverOfferUiEvent.NavigateToHome)
+            stopPollingAndTicking()
+            val outcome = rideRepository.declineRide(rideId)
+            when (outcome) {
+                is Outcome.Success -> {
+                    _uiEvent.emit(DriverOfferUiEvent.ShowSnackbar("Offer declined"))
+                    _uiEvent.emit(DriverOfferUiEvent.NavigateToHome)
+                }
+                is Outcome.Error -> {
+                    _uiState.update { it.copy(isSubmitting = false) }
+                    _uiEvent.emit(DriverOfferUiEvent.ShowSnackbar("Network error declining offer"))
+                    startPollingAndTicking()
+                }
+            }
         }
     }
 

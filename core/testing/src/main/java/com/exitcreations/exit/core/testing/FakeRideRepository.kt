@@ -35,10 +35,14 @@ class FakeRideRepository : RideRepository(
     var cancelRideResult: Outcome<CancelRideResult>? = null
 
     val requestedKeys = mutableListOf<String>()
+    var getRideCount = 0
 
     override suspend fun getActiveRide(role: String): Outcome<RideView?> = getActiveRideResult
 
-    override suspend fun getRide(id: Long): Outcome<RideView> = getRideResult ?: throw NotImplementedError()
+    override suspend fun getRide(id: Long): Outcome<RideView> {
+        getRideCount++
+        return getRideResult ?: throw NotImplementedError()
+    }
 
     override suspend fun getGeometry(id: Long): Outcome<GeometryResponseDto> =
         getGeometryResult ?: Outcome.Success(GeometryResponseDto(com.exitcreations.exit.core.network.api.GeometryDto()))

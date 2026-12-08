@@ -73,6 +73,10 @@ class DriverOfferViewModelTest {
             assertEquals(DriverOfferUiEvent.VibrateOnce, vibeEvent)
 
             viewModel.acceptOffer()
+            
+            val stopEvent = awaitItem()
+            assertEquals(DriverOfferUiEvent.StopServiceLocally, stopEvent)
+
             val acceptNavEvent = awaitItem() as DriverOfferUiEvent.NavigateToRide
             assertEquals(100L, acceptNavEvent.rideId)
 

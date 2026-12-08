@@ -52,7 +52,7 @@ sealed interface DriverRideUiEvent {
     data class ShowSnackbar(val message: String) : DriverRideUiEvent
     object NavigateToHome : DriverRideUiEvent
     object PerformHapticFeedback : DriverRideUiEvent
-    object StopService : DriverRideUiEvent
+    object StopServiceLocally : DriverRideUiEvent
 }
 
 @HiltViewModel
@@ -113,16 +113,20 @@ class DriverRideViewModel @Inject constructor(
                     )
                 }
                 if (rideView.status == RideStatus.COMPLETED) {
-                    _uiEvent.tryEmit(DriverRideUiEvent.StopService)
+                    stopPolling()
+                    _uiEvent.tryEmit(DriverRideUiEvent.StopServiceLocally)
                 } else if (rideView.status == RideStatus.CANCELLED) {
+                    stopPolling()
                     checkPassengerCancelledCopy()
                 }
             }
             is RideView.PassengerRide -> {
                 if (rideView.status == RideStatus.COMPLETED) {
+                    stopPolling()
                     _uiState.update { it.copy(rideStatus = RideStatus.COMPLETED) }
-                    _uiEvent.tryEmit(DriverRideUiEvent.StopService)
+                    _uiEvent.tryEmit(DriverRideUiEvent.StopServiceLocally)
                 } else if (rideView.status == RideStatus.CANCELLED) {
+                    stopPolling()
                     _uiState.update { it.copy(rideStatus = RideStatus.CANCELLED) }
                     checkPassengerCancelledCopy()
                 }
@@ -143,6 +147,10 @@ class DriverRideViewModel @Inject constructor(
                 val outcome = rideRepository.getRide(rideId)
                 if (outcome is Outcome.Success) {
                     updateFromRideView(outcome.data)
+                    val currentStatus = _uiState.value.rideStatus
+                    if (currentStatus == RideStatus.COMPLETED || currentStatus == RideStatus.CANCELLED || currentStatus == RideStatus.TIMED_OUT) {
+                        break
+                    }
                 }
             }
         }
@@ -163,6 +171,7 @@ class DriverRideViewModel @Inject constructor(
 
         viewModelScope.launch {
             _uiState.update { it.copy(isSubmitting = true, isOtpError = false) }
+            stopPolling()
             val outcome = rideRepository.verifyOtp(rideId, otp)
             when (outcome) {
                 is Outcome.Success -> {
@@ -172,7 +181,7 @@ class DriverRideViewModel @Inject constructor(
                             isSubmitting = false
                         )
                     }
-                    _uiEvent.emit(DriverRideUiEvent.StopService)
+                    _uiEvent.emit(DriverRideUiEvent.StopServiceLocally)
                 }
                 is Outcome.Error -> {
                     _uiState.update { it.copy(isSubmitting = false) }
@@ -181,6 +190,7 @@ class DriverRideViewModel @Inject constructor(
                         if (err.httpCode == 429 || err.code == ApiErrorCode.OTP_LOCKED) {
                             _uiState.update { it.copy(isOtpLocked = true) }
                             _uiEvent.emit(DriverRideUiEvent.ShowSnackbar("Too many failed attempts. Code locked."))
+                            startPolling()
                         } else if (err.httpCode == 400 || err.code == ApiErrorCode.WRONG_OTP) {
                             val attemptsText = (err.message ?: "").ifEmpty { "Wrong OTP" }
                             _uiState.update {
@@ -192,14 +202,17 @@ class DriverRideViewModel @Inject constructor(
                             }
                             _uiEvent.emit(DriverRideUiEvent.PerformHapticFeedback)
                             _uiEvent.emit(DriverRideUiEvent.ShowSnackbar(attemptsText))
+                            startPolling()
                         } else if (err.httpCode == 409 || err.code == ApiErrorCode.INVALID_STATE) {
                             loadRideDetails()
                         } else {
                             val msg = (err.message ?: "").ifEmpty { "Verification failed" }
                             _uiEvent.emit(DriverRideUiEvent.ShowSnackbar(msg))
+                            startPolling()
                         }
                     } else {
                         _uiEvent.emit(DriverRideUiEvent.ShowSnackbar("Network error verifying code"))
+                        startPolling()
                     }
                 }
             }
@@ -213,6 +226,7 @@ class DriverRideViewModel @Inject constructor(
     fun cancelRide() {
         viewModelScope.launch {
             _uiState.update { it.copy(isSubmitting = true, showCancelDialog = false) }
+            stopPolling()
             val outcome = rideRepository.cancelRide(rideId)
             when (outcome) {
                 is Outcome.Success -> {
@@ -222,6 +236,7 @@ class DriverRideViewModel @Inject constructor(
                 }
                 is Outcome.Error -> {
                     _uiState.update { it.copy(isSubmitting = false) }
+                    startPolling()
                     val msg = (outcome.error.message ?: "").ifEmpty { "Cancel failed" }
                     _uiEvent.emit(DriverRideUiEvent.ShowSnackbar(msg))
                 }
@@ -243,6 +258,7 @@ class DriverRideViewModel @Inject constructor(
     }
 
     fun goHome() {
+        stopPolling()
         viewModelScope.launch {
             activeRideStore.clear()
             _uiEvent.emit(DriverRideUiEvent.NavigateToHome)

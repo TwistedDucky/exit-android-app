@@ -9,6 +9,8 @@ import com.exitcreations.exit.core.model.Outcome
 import com.exitcreations.exit.core.model.Role
 import com.exitcreations.exit.core.push.RideEventBus
 import com.exitcreations.exit.core.ride.ActiveRideStore
+import com.exitcreations.exit.core.ride.RideStatus
+import com.exitcreations.exit.core.ride.toDomain
 import com.exitcreations.exit.core.testing.FakeDriverRepository
 import com.exitcreations.exit.core.testing.FakeRideRepository
 import com.exitcreations.exit.core.testing.FakeStandsRepository
@@ -133,12 +135,40 @@ class DriverHomeViewModelTest {
             viewModel.onResumeCheck()
 
             val stopEvent = awaitItem()
-            assertEquals(DriverHomeUiEvent.StopService, stopEvent)
+            assertEquals(DriverHomeUiEvent.StopServiceLocally, stopEvent)
 
             val snackbarEvent = awaitItem() as DriverHomeUiEvent.ShowSnackbar
             assertEquals("You went offline", snackbarEvent.message)
         }
 
+        assertFalse(viewModel.uiState.value.isOnline)
+    }
+
+    @Test
+    fun testRestoringAcceptedRideStopsServiceLocally() = runTest {
+        val assignedDto = com.exitcreations.exit.core.network.dto.DriverAssignedDto(
+            ride_id = 101L,
+            status = "ACCEPTED",
+            passenger_first_name = "A",
+            passenger_phone = "1",
+            pickup = com.exitcreations.exit.core.network.dto.LatLngDto(0.0, 0.0),
+            dropoff = com.exitcreations.exit.core.network.dto.LatLngDto(0.0, 0.0),
+            pickup_distance_km = 0.0,
+            dropoff_name = "",
+            total_distance_km = 0.0,
+            est_fare = "1"
+        )
+        fakeRideRepository.getActiveRideResult = Outcome.Success(assignedDto.toDomain())
+        
+        viewModel.uiEvent.test {
+            viewModel.loadInitialData()
+            val stopEvent = awaitItem()
+            assertEquals(DriverHomeUiEvent.StopServiceLocally, stopEvent)
+            
+            val navEvent = awaitItem() as DriverHomeUiEvent.NavigateToRide
+            assertEquals(101L, navEvent.rideId)
+        }
+        
         assertFalse(viewModel.uiState.value.isOnline)
     }
 }

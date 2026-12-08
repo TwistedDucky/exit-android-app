@@ -121,6 +121,9 @@ fun DriverHomeRoute(
                 is DriverHomeUiEvent.StopService -> {
                     DriverOnlineService.stop(context)
                 }
+                is DriverHomeUiEvent.StopServiceLocally -> {
+                    DriverOnlineService.stopLocally(context)
+                }
             }
         }
     }

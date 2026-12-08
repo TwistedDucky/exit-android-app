@@ -46,6 +46,7 @@ sealed interface DriverHomeUiEvent {
     object EnableGps : DriverHomeUiEvent
     object StartService : DriverHomeUiEvent
     object StopService : DriverHomeUiEvent
+    object StopServiceLocally : DriverHomeUiEvent
 }
 
 @HiltViewModel
@@ -87,8 +88,9 @@ class DriverHomeViewModel @Inject constructor(
                     }
                     is RideView.DriverAssignedRide -> {
                         if (activeRide.status == RideStatus.ACCEPTED) {
+                            _uiEvent.emit(DriverHomeUiEvent.StopServiceLocally)
                             _uiEvent.emit(DriverHomeUiEvent.NavigateToRide(activeRide.id.toLong()))
-                            _uiState.update { it.copy(isLoading = false) }
+                            _uiState.update { it.copy(isLoading = false, isOnline = false) }
                             return@launch
                         }
                     }
@@ -140,7 +142,6 @@ class DriverHomeViewModel @Inject constructor(
         viewModelScope.launch {
             if (_uiState.value.isOnline) {
                 // Toggle OFF
-                val outcome = standsRepository.leaveStand()
                 _uiState.update { it.copy(isOnline = false, isGeofenceError = false) }
                 _uiEvent.emit(DriverHomeUiEvent.StopService)
             } else {
@@ -212,7 +213,7 @@ class DriverHomeViewModel @Inject constructor(
                 val isStillOnline = statusOutcome is Outcome.Success && statusOutcome.data
                 if (!isStillOnline) {
                     _uiState.update { it.copy(isOnline = false) }
-                    _uiEvent.emit(DriverHomeUiEvent.StopService)
+                    _uiEvent.emit(DriverHomeUiEvent.StopServiceLocally)
                     _uiEvent.emit(DriverHomeUiEvent.ShowSnackbar("You went offline"))
                 }
             }
