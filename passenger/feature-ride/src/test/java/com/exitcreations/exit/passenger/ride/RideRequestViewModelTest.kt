@@ -97,6 +97,7 @@ class RideRequestViewModelTest {
 
         locationProvider = io.mockk.mockk<LocationProvider>().apply {
             io.mockk.every { isGpsEnabled() } returns true
+            io.mockk.every { locationFlow } returns kotlinx.coroutines.flow.emptyFlow()
             io.mockk.coEvery { getCurrentLocation() } returns LatLng(12.104527, 75.564753)
         }
 

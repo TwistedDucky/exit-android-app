@@ -83,7 +83,7 @@ fun ExitRouteMapView(
                 map.uiSettings.isTiltGesturesEnabled = false
                 map.uiSettings.isCompassEnabled = false
                 map.uiSettings.isAttributionEnabled = true
-                map.setMaxZoomPreference(18.0)
+                map.setMaxZoomPreference(16.5)
                 if (bottomMarginPx > 0) {
                     map.uiSettings.setAttributionMargins(16, 0, 0, bottomMarginPx + 16)
                 }
@@ -157,35 +157,39 @@ fun ExitRouteMapView(
                 val cameraUpdate = if (distinctPoints.size == 1) {
                     CameraUpdateFactory.newLatLngZoom(distinctPoints.first(), 15.0)
                 } else {
-                    val boundsBuilder = LatLngBounds.Builder()
-                    distinctPoints.forEach { boundsBuilder.include(it) }
-                    val bounds = boundsBuilder.build()
+                    val bounds = LatLngBounds.Builder().includes(distinctPoints).build()
 
                     val density = context.resources.displayMetrics.density
-                    val marginPx = (24 * density).toInt()
+                    val basePadPx = (32 * density).toInt()
+                    var leftPad = basePadPx
+                    var topPad = basePadPx
+                    var rightPad = basePadPx
+                    var bottomPad = basePadPx + bottomMarginPx
 
-                    val maxHPad = (mapView.width * 0.35f).toInt()
-                    val maxVPad = (mapView.height * 0.45f).toInt()
+                    if (mapView.width > 0 && mapView.height > 0) {
+                        val maxHPadTotal = mapView.width * 0.45f
+                        if ((leftPad + rightPad) >= maxHPadTotal) {
+                            val maxPadEach = (maxHPadTotal / 2f).toInt()
+                            leftPad = leftPad.coerceAtMost(maxPadEach)
+                            rightPad = rightPad.coerceAtMost(maxPadEach)
+                        }
 
-                    val leftPad = marginPx.coerceAtMost(maxHPad)
-                    val rightPad = marginPx.coerceAtMost(maxHPad)
-                    val topPad = marginPx.coerceAtMost(maxVPad)
-                    val bottomPad = (marginPx + bottomMarginPx).coerceAtMost(maxVPad)
-
-                    val cameraPos = map.getCameraForLatLngBounds(bounds, intArrayOf(leftPad, topPad, rightPad, bottomPad))
-                    if (cameraPos?.target != null) {
-                        val zoom = (cameraPos.zoom - 0.25).coerceIn(11.0, 16.5)
-                        CameraUpdateFactory.newLatLngZoom(cameraPos.target!!, zoom)
-                    } else {
-                        CameraUpdateFactory.newLatLngBounds(bounds, leftPad, topPad, rightPad, bottomPad)
+                        val maxVPadTotal = mapView.height * 0.55f
+                        if ((topPad + bottomPad) >= maxVPadTotal) {
+                            val scale = maxVPadTotal / (topPad + bottomPad).toFloat()
+                            topPad = (topPad * scale).toInt()
+                            bottomPad = (bottomPad * scale).toInt()
+                        }
                     }
+
+                    CameraUpdateFactory.newLatLngBounds(bounds, leftPad, topPad, rightPad, bottomPad)
                 }
 
                 if (!hasFramedInitially) {
                     map.moveCamera(cameraUpdate)
                     hasFramedInitially = true
                 } else {
-                    map.easeCamera(cameraUpdate, 500)
+                    map.animateCamera(cameraUpdate, 500)
                 }
             }
 

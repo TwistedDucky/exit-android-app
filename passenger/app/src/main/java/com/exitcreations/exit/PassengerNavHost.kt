@@ -21,6 +21,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.exitcreations.exit.core.auth.SessionEvent
 import com.exitcreations.exit.core.auth.SessionManager
@@ -206,13 +207,19 @@ fun PassengerMainShell(
         rideNavController.navigate(ChooseDestinationRoute(presetLat = lat, presetLng = lng, presetName = name))
     }
 
+    val currentRideRoute = rideNavController.currentBackStackEntryAsState().value?.destination?.route
+    val isEstimateScreen = selectedTab == "ride" && currentRideRoute?.contains("EstimateRoute") == true
+    val showBottomBar = !isEstimateScreen
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         bottomBar = {
-            ExitBottomBar(
-                currentRoute = selectedTab,
-                onTabSelected = { selectedTab = it }
-            )
+            if (showBottomBar) {
+                ExitBottomBar(
+                    currentRoute = selectedTab,
+                    onTabSelected = { selectedTab = it }
+                )
+            }
         }
     ) { innerPadding ->
         Box(
