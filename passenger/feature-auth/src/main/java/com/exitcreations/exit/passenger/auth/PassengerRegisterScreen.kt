@@ -36,6 +36,7 @@ import com.exitcreations.exit.core.designsystem.ExitTextField
 import com.exitcreations.exit.core.designsystem.ExitTypography
 import com.exitcreations.exit.core.designsystem.PasswordField
 import com.exitcreations.exit.core.designsystem.SectionDivider
+import com.exitcreations.exit.core.designsystem.StatusBarTone
 import com.exitcreations.exit.core.designsystem.UploadSlot
 
 @Composable
@@ -82,6 +83,7 @@ fun PassengerRegisterScreen(
 ) {
     ExitScreenScaffold(
         modifier = modifier,
+        statusBarTone = StatusBarTone.Dark,
         topBar = {
             Box(
                 modifier = Modifier

@@ -213,6 +213,7 @@ fun WaitingForDriverContent(
     onCancelClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    SystemBars(StatusBarTone.Dark)
     var elapsedSeconds by remember { mutableLongStateOf(0L) }
 
     LaunchedEffect(ride.createdAt) {
@@ -276,6 +277,7 @@ fun DriverAssignedContent(
     onCancelClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    SystemBars(StatusBarTone.Dark)
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -341,7 +343,7 @@ fun RideCompletedContent(
     onRateDriverClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    SystemBars(StatusBarTone.Sky)
+    SystemBars(StatusBarTone.OverlayDark)
 
     Column(
         modifier = modifier

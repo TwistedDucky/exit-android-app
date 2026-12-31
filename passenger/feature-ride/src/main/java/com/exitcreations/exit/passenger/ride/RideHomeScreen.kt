@@ -31,6 +31,8 @@ import com.exitcreations.exit.core.designsystem.FareStrip
 import com.exitcreations.exit.core.designsystem.Kicker
 import com.exitcreations.exit.core.designsystem.KickerVariant
 import com.exitcreations.exit.core.designsystem.StandBox
+import com.exitcreations.exit.core.designsystem.StatusBarTone
+import com.exitcreations.exit.core.designsystem.SystemBars
 import com.exitcreations.exit.core.designsystem.TripLine
 import kotlinx.coroutines.flow.collectLatest
 
@@ -72,6 +74,7 @@ fun RideHomeScreen(
     onYourRidesClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    SystemBars(StatusBarTone.Dark)
     Box(
         modifier = modifier
             .fillMaxSize()

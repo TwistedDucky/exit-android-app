@@ -282,6 +282,8 @@ fun DriverMainShell(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
+        containerColor = ExitColors.Night,
+        contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0),
         bottomBar = {
             ExitBottomBar(
                 currentRoute = selectedTab,
@@ -293,7 +295,7 @@ fun DriverMainShell(
             modifier = Modifier
                 .fillMaxSize()
                 .background(ExitColors.Night)
-                .padding(innerPadding)
+                .padding(bottom = innerPadding.calculateBottomPadding())
         ) {
             when (selectedTab) {
                 "home" -> {

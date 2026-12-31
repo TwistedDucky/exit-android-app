@@ -43,6 +43,7 @@ import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.coroutines.flow.MutableSharedFlow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -65,6 +66,8 @@ class RideRequestViewModelTest {
     private lateinit var activeRideStore: ActiveRideStore
     private lateinit var lastTripStore: LastTripStore
     private lateinit var viewModel: RideRequestViewModel
+
+    private lateinit var locationFlowMock: MutableSharedFlow<android.location.Location>
 
     private val sampleStand = NearbyStand("1", "Chelimparamba Stand", LatLng(12.10, 75.56), 944, 2)
     private val sampleFareConfig = FareConfig("30.00", "10.00")
@@ -96,9 +99,11 @@ class RideRequestViewModelTest {
             override suspend fun getSavedPlaces() = throw NotImplementedError()
         }
 
+        locationFlowMock = MutableSharedFlow()
+
         locationProvider = io.mockk.mockk<LocationProvider>().apply {
             io.mockk.every { isGpsEnabled() } returns true
-            io.mockk.every { locationFlow } returns kotlinx.coroutines.flow.emptyFlow()
+            io.mockk.every { locationFlow } returns locationFlowMock
             io.mockk.coEvery { getCurrentLocation() } returns LatLng(12.104527, 75.564753)
         }
 
@@ -238,5 +243,46 @@ class RideRequestViewModelTest {
         assertNull(viewModel.uiState.value.activeRideId)
         assertEquals("", viewModel.uiState.value.destinationName)
         assertNull(viewModel.uiState.value.destinationLocation)
+    }
+
+    @Test
+    fun initialCamera_prefersPresetOverGPS_andFallsBackToKeralaCenter() = runTest {
+        // Initial state before GPS arrives ( Kerala center )
+        val initialCenter = viewModel.uiState.value.mapCenterLocation
+        assertEquals(11.8745, initialCenter.lat, 0.0001)
+        assertEquals(75.3704, initialCenter.lng, 0.0001)
+
+        // User opens screen with preset destination
+        viewModel.initChooseDestination(12.5, 76.0, "Wayanad")
+        assertEquals(12.5, viewModel.uiState.value.mapCenterLocation.lat, 0.0001)
+        assertEquals(76.0, viewModel.uiState.value.mapCenterLocation.lng, 0.0001)
+
+        // GPS finally arrives
+        val newGps = io.mockk.mockk<android.location.Location>().apply {
+            io.mockk.every { latitude } returns 12.104527
+            io.mockk.every { longitude } returns 75.564753
+        }
+        locationFlowMock.emit(newGps)
+
+        // Since it was preset, it should NOT override the camera
+        assertEquals(12.5, viewModel.uiState.value.mapCenterLocation.lat, 0.0001)
+        assertEquals(76.0, viewModel.uiState.value.mapCenterLocation.lng, 0.0001)
+    }
+
+    @Test
+    fun initialCamera_GPSUpdatesCenter_whenNoPreset() = runTest {
+        // GPS updates when no preset
+        val newGps = io.mockk.mockk<android.location.Location>().apply {
+            io.mockk.every { latitude } returns 12.104527
+            io.mockk.every { longitude } returns 75.564753
+        }
+        locationFlowMock.emit(newGps)
+
+        // Need to give time for flow to process
+        advanceTimeBy(100)
+
+        // Center should update to GPS
+        assertEquals(12.104527, viewModel.uiState.value.mapCenterLocation.lat, 0.0001)
+        assertEquals(75.564753, viewModel.uiState.value.mapCenterLocation.lng, 0.0001)
     }
 }

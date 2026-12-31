@@ -25,16 +25,12 @@ fun SystemBars(tone: StatusBarTone) {
             val window = (view.context as? Activity)?.window ?: return@SideEffect
             val controller = WindowCompat.getInsetsController(window, view)
 
-            val (color, useDarkIcons) = when (tone) {
-                StatusBarTone.Dark -> ExitColors.Night to false
-                StatusBarTone.Orange -> ExitColors.Orange to true
-                StatusBarTone.Sky -> ExitColors.Sky to true
-                StatusBarTone.Chalk -> ExitColors.Chalk to true
-                StatusBarTone.Overlay -> Color.Transparent to false
-                StatusBarTone.OverlayDark -> Color.Transparent to true
+            val useDarkIcons = when (tone) {
+                StatusBarTone.Dark, StatusBarTone.Overlay -> false
+                StatusBarTone.Orange, StatusBarTone.Sky, StatusBarTone.Chalk, StatusBarTone.OverlayDark -> true
             }
 
-            window.statusBarColor = color.toArgb()
+            window.statusBarColor = Color.Transparent.toArgb()
             controller.isAppearanceLightStatusBars = useDarkIcons
         }
     }

@@ -43,6 +43,8 @@ import com.exitcreations.exit.core.designsystem.ButtonVariant
 import com.exitcreations.exit.core.designsystem.ExitButton
 import com.exitcreations.exit.core.designsystem.ExitColors
 import com.exitcreations.exit.core.designsystem.ExitTypography
+import com.exitcreations.exit.core.designsystem.StatusBarTone
+import com.exitcreations.exit.core.designsystem.SystemBars
 import com.exitcreations.exit.core.maps.ExitRouteMapView
 import com.exitcreations.exit.core.model.DistanceFormatter
 import com.exitcreations.exit.core.model.LatLng
@@ -108,6 +110,7 @@ fun DriverOfferScreen(
     onDecline: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    SystemBars(StatusBarTone.Dark)
     Box(
         modifier = modifier
             .fillMaxSize()

@@ -34,6 +34,7 @@ import com.exitcreations.exit.core.designsystem.Kicker
 import com.exitcreations.exit.core.designsystem.KickerVariant
 import com.exitcreations.exit.core.designsystem.ReviewCard
 import com.exitcreations.exit.core.designsystem.Skeleton
+import com.exitcreations.exit.core.designsystem.StatusBarTone
 import com.exitcreations.exit.core.model.ExitDateTimeFormatter
 
 @Composable
@@ -76,6 +77,7 @@ fun DriverRatingsScreen(
 
     ExitScreenScaffold(
         modifier = modifier,
+        statusBarTone = StatusBarTone.Dark,
         topBar = {
             Box(
                 modifier = Modifier

@@ -29,6 +29,7 @@ import com.exitcreations.exit.core.designsystem.ExitButton
 import com.exitcreations.exit.core.designsystem.ExitColors
 import com.exitcreations.exit.core.designsystem.ExitScreenScaffold
 import com.exitcreations.exit.core.designsystem.ExitTypography
+import com.exitcreations.exit.core.designsystem.StatusBarTone
 import com.exitcreations.exit.core.designsystem.StepDots
 import com.exitcreations.exit.core.designsystem.UploadSlot
 
@@ -77,6 +78,7 @@ fun Step3DocumentsScreen(
 
     ExitScreenScaffold(
         modifier = modifier,
+        statusBarTone = StatusBarTone.Dark,
         topBar = {
             Box(
                 modifier = Modifier

@@ -21,6 +21,8 @@ import com.exitcreations.exit.core.designsystem.ExitIcons
 import com.exitcreations.exit.core.designsystem.ExitOutlineButton
 import com.exitcreations.exit.core.designsystem.ExitTypography
 import com.exitcreations.exit.core.designsystem.HeroCircle
+import com.exitcreations.exit.core.designsystem.StatusBarTone
+import com.exitcreations.exit.core.designsystem.SystemBars
 
 @Composable
 fun DriverWelcomeRoute(
@@ -39,6 +41,7 @@ fun DriverWelcomeScreen(
     onRegisterClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    SystemBars(StatusBarTone.Overlay)
     Box(
         modifier = modifier
             .fillMaxSize()

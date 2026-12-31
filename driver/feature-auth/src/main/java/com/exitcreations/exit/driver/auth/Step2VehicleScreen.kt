@@ -39,6 +39,7 @@ fun Step2VehicleScreen(
 ) {
     ExitScreenScaffold(
         modifier = modifier,
+        statusBarTone = com.exitcreations.exit.core.designsystem.StatusBarTone.Dark,
         topBar = {
             Box(
                 modifier = Modifier

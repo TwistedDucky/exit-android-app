@@ -22,6 +22,9 @@ import com.exitcreations.exit.core.designsystem.ExitTypography
 import com.exitcreations.exit.core.designsystem.Kicker
 import com.exitcreations.exit.core.designsystem.KickerVariant
 
+import com.exitcreations.exit.core.designsystem.StatusBarTone
+import com.exitcreations.exit.core.designsystem.SystemBars
+
 @Composable
 fun WelcomeRoute(
     onLoginClick: () -> Unit,
@@ -39,6 +42,7 @@ fun WelcomeScreen(
     onCreateAccountClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    SystemBars(StatusBarTone.Overlay)
     Box(
         modifier = modifier
             .fillMaxSize()

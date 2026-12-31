@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
@@ -35,6 +36,8 @@ import com.exitcreations.exit.core.designsystem.GeofenceNote
 import com.exitcreations.exit.core.designsystem.HomeHeader
 import com.exitcreations.exit.core.designsystem.QueueBanner
 import com.exitcreations.exit.core.designsystem.StatsRow
+import com.exitcreations.exit.core.designsystem.StatusBarTone
+import com.exitcreations.exit.core.designsystem.SystemBars
 
 @Composable
 fun DriverHomeRoute(
@@ -157,6 +160,7 @@ fun DriverHomeScreen(
     onToggleClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    SystemBars(StatusBarTone.Overlay)
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -165,6 +169,7 @@ fun DriverHomeScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .statusBarsPadding()
                 .verticalScroll(rememberScrollState())
                 .padding(bottom = 24.dp)
         ) {

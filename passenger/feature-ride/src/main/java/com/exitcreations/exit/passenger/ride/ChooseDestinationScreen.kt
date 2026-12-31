@@ -54,6 +54,8 @@ import com.exitcreations.exit.core.designsystem.ExitTextField
 import com.exitcreations.exit.core.designsystem.ExitTypography
 import com.exitcreations.exit.core.designsystem.Kicker
 import com.exitcreations.exit.core.designsystem.KickerVariant
+import com.exitcreations.exit.core.designsystem.StatusBarTone
+import com.exitcreations.exit.core.designsystem.SystemBars
 import com.exitcreations.exit.core.maps.ExitMapView
 import com.exitcreations.exit.core.model.LatLng
 import com.exitcreations.exit.core.network.api.GeoItemDto
@@ -135,6 +137,7 @@ fun ChooseDestinationScreen(
     modifier: Modifier = Modifier
 ) {
     var recenterTrigger by remember { mutableIntStateOf(0) }
+    SystemBars(StatusBarTone.Dark)
 
     Box(
         modifier = modifier
@@ -144,7 +147,7 @@ fun ChooseDestinationScreen(
         // Map background
         ExitMapView(
             userLocation = state.pickupLocation,
-            centerLocation = state.mapCenterLocation,
+            centerLocation = state.programmaticCenterLocation,
             recenterTrigger = recenterTrigger,
             onCameraIdle = { loc ->
                 onCameraIdle(loc)

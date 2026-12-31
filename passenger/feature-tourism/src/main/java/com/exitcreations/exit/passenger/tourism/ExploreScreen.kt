@@ -32,6 +32,8 @@ import com.exitcreations.exit.core.designsystem.CategoryRow
 import com.exitcreations.exit.core.designsystem.ExitColors
 import com.exitcreations.exit.core.designsystem.ExploreHeader
 import com.exitcreations.exit.core.designsystem.NearbyRideCard
+import com.exitcreations.exit.core.designsystem.StatusBarTone
+import com.exitcreations.exit.core.designsystem.SystemBars
 
 @Composable
 fun PassengerHomeRoute(
@@ -63,6 +65,8 @@ fun ExploreScreen(
     onRideFabClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    SystemBars(StatusBarTone.OverlayDark)
+
     Column(
         modifier = modifier
             .fillMaxSize()

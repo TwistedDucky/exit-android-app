@@ -31,6 +31,7 @@ import com.exitcreations.exit.core.designsystem.KickerVariant
 import com.exitcreations.exit.core.designsystem.PersonCard
 import com.exitcreations.exit.core.designsystem.Skeleton
 import com.exitcreations.exit.core.designsystem.StarRow
+import com.exitcreations.exit.core.designsystem.StatusBarTone
 import com.exitcreations.exit.core.model.FareFormatter
 import com.exitcreations.exit.core.ride.RideStatus
 import com.exitcreations.exit.core.ride.RideView
@@ -64,6 +65,7 @@ fun RideDetailScreen(
 ) {
     ExitScreenScaffold(
         modifier = modifier,
+        statusBarTone = StatusBarTone.Dark,
         topBar = {
             Box(
                 modifier = Modifier

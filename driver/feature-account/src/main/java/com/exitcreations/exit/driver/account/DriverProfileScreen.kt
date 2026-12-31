@@ -28,6 +28,7 @@ import com.exitcreations.exit.core.designsystem.ExitTypography
 import com.exitcreations.exit.core.designsystem.ProfileMenuRow
 import com.exitcreations.exit.core.designsystem.ProfileTop
 import com.exitcreations.exit.core.designsystem.Skeleton
+import com.exitcreations.exit.core.designsystem.StatusBarTone
 
 @Composable
 fun DriverProfileRoute(
@@ -74,7 +75,8 @@ fun DriverProfileScreen(
     modifier: Modifier = Modifier
 ) {
     ExitScreenScaffold(
-        modifier = modifier
+        modifier = modifier,
+        statusBarTone = StatusBarTone.OverlayDark
     ) { innerPadding ->
         Box(
             modifier = Modifier

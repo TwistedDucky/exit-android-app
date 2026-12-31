@@ -22,6 +22,7 @@ import com.exitcreations.exit.core.designsystem.ExitColors
 import com.exitcreations.exit.core.designsystem.ExitScreenScaffold
 import com.exitcreations.exit.core.designsystem.ExitSelect
 import com.exitcreations.exit.core.designsystem.ExitTypography
+import com.exitcreations.exit.core.designsystem.StatusBarTone
 import com.exitcreations.exit.core.designsystem.StepDots
 
 @Composable
@@ -44,6 +45,7 @@ fun Step4StandScreen(
 
     ExitScreenScaffold(
         modifier = modifier,
+        statusBarTone = StatusBarTone.Dark,
         topBar = {
             Box(
                 modifier = Modifier

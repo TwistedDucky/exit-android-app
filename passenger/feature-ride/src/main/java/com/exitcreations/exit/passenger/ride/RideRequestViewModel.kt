@@ -38,6 +38,8 @@ import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Named
 
+import android.util.Log
+
 sealed interface RideRequestEffect {
     data class NavigateToTracking(val rideId: Long) : RideRequestEffect
     data class ShowSnackbar(val message: String) : RideRequestEffect
@@ -46,14 +48,15 @@ sealed interface RideRequestEffect {
 data class RideRequestUiState(
     // P8 state
     val activeRideId: Long? = null,
-    val pickupLocation: LatLng = LatLng(12.104527, 75.564753),
+    val pickupLocation: LatLng = LatLng(11.8745, 75.3704),
     val pickupName: String = "Current location",
     val nearbyStand: NearbyStand? = null,
     val fareConfig: FareConfig? = null,
     val p8Error: String? = null,
 
     // P9 state
-    val mapCenterLocation: LatLng = LatLng(12.104527, 75.564753),
+    val mapCenterLocation: LatLng = LatLng(11.8745, 75.3704),
+    val programmaticCenterLocation: LatLng? = null,
     val destinationLocation: LatLng? = null,
     val destinationName: String = "",
     val searchQuery: String = "",
@@ -203,9 +206,13 @@ class RideRequestViewModel @Inject constructor(
     }
 
     fun initChooseDestination(presetLat: Double?, presetLng: Double?, presetName: String?) {
+        try {
+            Log.d("ExitMap", "initChooseDestination: lat=$presetLat, lng=$presetLng, source=PLACE_DETAIL")
+        } catch (e: Exception) {}
         if (presetLat != null && presetLng != null && !presetName.isNullOrBlank()) {
+            hasUserDraggedMap = true
             val presetLoc = LatLng(presetLat, presetLng)
-            setDestination(presetLoc, presetName)
+            setDestination(presetLoc, presetName, isProgrammatic = true)
         }
     }
 
@@ -245,12 +252,12 @@ class RideRequestViewModel @Inject constructor(
     fun selectSuggestion(item: GeoItemDto) {
         val destLoc = LatLng(item.lat, item.lng)
         val name = item.name
-        setDestination(destLoc, name)
+        setDestination(destLoc, name, isProgrammatic = true)
         _uiState.update { it.copy(searchQuery = "", searchSuggestions = emptyList()) }
     }
 
     fun onMapCameraIdle(centerLoc: LatLng) {
-        _uiState.update { it.copy(mapCenterLocation = centerLoc) }
+        _uiState.update { it.copy(mapCenterLocation = centerLoc, programmaticCenterLocation = null) }
     }
 
     fun onMapCameraMoveStarted(reason: Int) {
@@ -267,7 +274,8 @@ class RideRequestViewModel @Inject constructor(
             _uiState.update {
                 it.copy(
                     pickupLocation = freshLoc,
-                    mapCenterLocation = freshLoc
+                    mapCenterLocation = freshLoc,
+                    programmaticCenterLocation = freshLoc
                 )
             }
         }
@@ -288,11 +296,11 @@ class RideRequestViewModel @Inject constructor(
         setDestination(center, name)
     }
 
-    fun setDestination(location: LatLng, name: String) {
-        validateAndUpdateDestination(location, name)
+    fun setDestination(location: LatLng, name: String, isProgrammatic: Boolean = false) {
+        validateAndUpdateDestination(location, name, isProgrammatic)
     }
 
-    private fun validateAndUpdateDestination(location: LatLng, name: String) {
+    private fun validateAndUpdateDestination(location: LatLng, name: String, isProgrammatic: Boolean = false) {
         val trimmedName = name.trim()
         val pickupLoc = _uiState.value.pickupLocation
         val distMeters = distanceInMeters(pickupLoc.lat, pickupLoc.lng, location.lat, location.lng)
@@ -319,6 +327,7 @@ class RideRequestViewModel @Inject constructor(
                 destinationLocation = location,
                 destinationName = name,
                 mapCenterLocation = location,
+                programmaticCenterLocation = if (isProgrammatic) location else null,
                 isDestinationValid = isValid,
                 destinationValidationError = errorMsg
             )

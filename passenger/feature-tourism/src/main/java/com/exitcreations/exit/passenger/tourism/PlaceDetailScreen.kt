@@ -51,6 +51,8 @@ import com.exitcreations.exit.core.designsystem.KickerVariant
 import com.exitcreations.exit.core.designsystem.RateSummary
 import com.exitcreations.exit.core.designsystem.ReviewPreview
 import com.exitcreations.exit.core.designsystem.SaveToggle
+import com.exitcreations.exit.core.designsystem.StatusBarTone
+import com.exitcreations.exit.core.designsystem.SystemBars
 import com.exitcreations.exit.core.designsystem.ExitAsyncImage
 import com.exitcreations.exit.core.designsystem.icons.ExitIcons
 
@@ -100,6 +102,7 @@ fun PlaceDetailScreen(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    SystemBars(StatusBarTone.Overlay)
 
     Scaffold(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },

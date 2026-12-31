@@ -41,6 +41,7 @@ import com.exitcreations.exit.core.designsystem.KickerVariant
 import com.exitcreations.exit.core.designsystem.ListHeader
 import com.exitcreations.exit.core.designsystem.RideHistoryCard
 import com.exitcreations.exit.core.designsystem.Skeleton
+import com.exitcreations.exit.core.designsystem.StatusBarTone
 import com.exitcreations.exit.core.designsystem.StatusPill
 import com.exitcreations.exit.core.model.ExitDateTimeFormatter
 import com.exitcreations.exit.core.model.FareFormatter
@@ -91,7 +92,8 @@ fun PassengerHistoryScreen(
     }
 
     ExitScreenScaffold(
-        modifier = modifier
+        modifier = modifier,
+        statusBarTone = StatusBarTone.OverlayDark
     ) { innerPadding ->
         Box(
             modifier = Modifier

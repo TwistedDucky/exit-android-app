@@ -1,5 +1,6 @@
 package com.exitcreations.exit.driver.auth
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -25,6 +26,8 @@ import com.exitcreations.exit.core.designsystem.ExitIcons
 import com.exitcreations.exit.core.designsystem.ExitOutlineButton
 import com.exitcreations.exit.core.designsystem.ExitTypography
 import com.exitcreations.exit.core.designsystem.HeroCircle
+import com.exitcreations.exit.core.designsystem.StatusBarTone
+import com.exitcreations.exit.core.designsystem.SystemBars
 
 @Composable
 fun DriverPendingRoute(
@@ -73,9 +76,11 @@ fun DriverPendingScreen(
     onLogoutClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    SystemBars(StatusBarTone.Overlay)
     Column(
         modifier = modifier
             .fillMaxSize()
+            .background(ExitColors.Night)
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center

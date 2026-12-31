@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
@@ -43,6 +44,8 @@ import com.exitcreations.exit.core.designsystem.ExitTypography
 import com.exitcreations.exit.core.designsystem.OtpInput
 import com.exitcreations.exit.core.designsystem.PersonCard
 import com.exitcreations.exit.core.designsystem.StatsRow
+import com.exitcreations.exit.core.designsystem.StatusBarTone
+import com.exitcreations.exit.core.designsystem.SystemBars
 import com.exitcreations.exit.core.ride.RideStatus
 
 @Composable
@@ -118,10 +121,13 @@ fun DriverRideScreen(
     onNavigateToDestination: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val isCompleted = uiState.rideStatus == RideStatus.COMPLETED
+    SystemBars(if (isCompleted) StatusBarTone.OverlayDark else StatusBarTone.Dark)
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(if (uiState.rideStatus == RideStatus.COMPLETED) ExitColors.Sky else ExitColors.Night)
+            .background(if (isCompleted) ExitColors.Sky else ExitColors.Night)
+            .statusBarsPadding()
     ) {
         when (uiState.rideStatus) {
             RideStatus.ACCEPTED -> {

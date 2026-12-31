@@ -37,6 +37,8 @@ import com.exitcreations.exit.core.designsystem.Kicker
 import com.exitcreations.exit.core.designsystem.KickerVariant
 import com.exitcreations.exit.core.designsystem.PlaceRow
 import com.exitcreations.exit.core.designsystem.SaveToggle
+import com.exitcreations.exit.core.designsystem.StatusBarTone
+import com.exitcreations.exit.core.designsystem.SystemBars
 import com.exitcreations.exit.core.designsystem.icons.ExitIcons
 
 @Composable
@@ -87,6 +89,8 @@ fun SavedPlacesScreen(
     onRetry: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
+    SystemBars(StatusBarTone.OverlayDark)
+
     Scaffold(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         containerColor = ExitColors.Chalk,

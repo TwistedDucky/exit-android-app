@@ -23,6 +23,7 @@ import com.exitcreations.exit.core.designsystem.ExitScreenScaffold
 import com.exitcreations.exit.core.designsystem.ExitTextField
 import com.exitcreations.exit.core.designsystem.ExitTypography
 import com.exitcreations.exit.core.designsystem.PasswordField
+import com.exitcreations.exit.core.designsystem.StatusBarTone
 import com.exitcreations.exit.core.designsystem.StepDots
 
 @Composable
@@ -38,6 +39,7 @@ fun Step1PersonalScreen(
 ) {
     ExitScreenScaffold(
         modifier = modifier,
+        statusBarTone = StatusBarTone.Dark,
         topBar = {
             Box(
                 modifier = Modifier

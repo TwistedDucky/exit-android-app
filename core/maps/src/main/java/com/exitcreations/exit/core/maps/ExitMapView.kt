@@ -7,10 +7,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.view.doOnLayout
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -26,12 +28,15 @@ import org.maplibre.android.style.layers.PropertyFactory
 import org.maplibre.android.style.sources.GeoJsonSource
 import org.maplibre.geojson.Feature
 import org.maplibre.geojson.FeatureCollection
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import org.maplibre.geojson.Point
+import timber.log.Timber
 
 private const val USER_LOCATION_SOURCE_ID = "user-location-source"
 private const val USER_LOCATION_HALO_LAYER_ID = "user-location-halo-layer"
 private const val USER_LOCATION_DOT_LAYER_ID = "user-location-dot-layer"
+
+fun LatLng?.isValidCoord(): Boolean =
+    this != null && lat.isFinite() && lng.isFinite() && (lat != 0.0 || lng != 0.0)
 
 @Composable
 fun ExitMapView(
@@ -47,6 +52,11 @@ fun ExitMapView(
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
 
+    val currentOnCameraIdle by rememberUpdatedState(onCameraIdle)
+    val currentOnCameraMoveStarted by rememberUpdatedState(onCameraMoveStarted)
+    val currentOnStyleFailed by rememberUpdatedState(onStyleFailed)
+    val currentUserLocation by rememberUpdatedState(userLocation)
+
     remember {
         MapTileCacheInitializer.init(context)
         true
@@ -56,10 +66,14 @@ fun ExitMapView(
     var loadedStyle by remember { mutableStateOf<Style?>(null) }
     var isStyleLoaded by remember { mutableStateOf(false) }
 
+    var hasCenteredOnInitialTarget by remember { mutableStateOf(false) }
+    var isInitialCameraApplied by remember { mutableStateOf(false) }
+
     val mapView = remember {
         MapView(context).apply {
+            onCreate(null)
             addOnDidFailLoadingMapListener {
-                onStyleFailed?.invoke()
+                currentOnStyleFailed?.invoke()
             }
 
             getMapAsync { map ->
@@ -72,15 +86,30 @@ fun ExitMapView(
                     map.uiSettings.setAttributionMargins(16, 0, 0, bottomMarginPx + 16)
                 }
 
+                map.setLatLngBoundsForCameraTarget(
+                    org.maplibre.android.geometry.LatLngBounds.from(12.90, 77.60, 8.10, 74.75)
+                )
+                map.setMinZoomPreference(6.0)
+
+                val userLoc = currentUserLocation
+                val initialPos = when {
+                    centerLocation.isValidCoord() -> MapLibreLatLng(centerLocation!!.lat, centerLocation.lng)
+                    userLoc.isValidCoord() -> MapLibreLatLng(userLoc!!.lat, userLoc.lng)
+                    else -> MapLibreLatLng(11.8745, 75.3704)
+                }
+                val initialZoom = if (centerLocation.isValidCoord() || userLoc.isValidCoord()) 15.0 else 11.5
+                map.moveCamera(CameraUpdateFactory.newLatLngZoom(initialPos, initialZoom))
+
                 map.addOnCameraIdleListener {
                     val target = map.cameraPosition.target
-                    if (target != null) {
-                        onCameraIdle?.invoke(LatLng(target.latitude, target.longitude))
+                    if (isInitialCameraApplied && isStyleLoaded && target != null) {
+                        currentOnCameraIdle?.invoke(LatLng(target.latitude, target.longitude))
                     }
                 }
 
                 map.addOnCameraMoveStartedListener { reason ->
-                    onCameraMoveStarted?.invoke(reason)
+                    Timber.d("ExitMap: Camera move started. Reason: $reason, target: ${map.cameraPosition.target?.latitude}, ${map.cameraPosition.target?.longitude}")
+                    currentOnCameraMoveStarted?.invoke(reason)
                 }
 
                 if (!isStyleLoaded) {
@@ -88,7 +117,7 @@ fun ExitMapView(
                     map.setStyle(Style.Builder().fromUri(styleUri)) { style ->
                         loadedStyle = style
                         isStyleLoaded = true
-                        setupUserLocationLayers(style, userLocation)
+                        setupUserLocationLayers(style, currentUserLocation)
                     }
                 }
             }
@@ -96,62 +125,70 @@ fun ExitMapView(
     }
 
     DisposableEffect(lifecycleOwner) {
+        var isDestroyed = false
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
-                Lifecycle.Event.ON_CREATE -> mapView.onCreate(null)
                 Lifecycle.Event.ON_START -> mapView.onStart()
                 Lifecycle.Event.ON_RESUME -> mapView.onResume()
                 Lifecycle.Event.ON_PAUSE -> mapView.onPause()
                 Lifecycle.Event.ON_STOP -> mapView.onStop()
-                Lifecycle.Event.ON_DESTROY -> mapView.onDestroy()
+                Lifecycle.Event.ON_DESTROY -> {
+                    if (!isDestroyed) {
+                        isDestroyed = true
+                        mapView.onDestroy()
+                    }
+                }
                 else -> {}
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose {
             lifecycleOwner.lifecycle.removeObserver(observer)
-        }
-    }
-
-    var hasCenteredOnUser by remember { mutableStateOf(false) }
-
-    LaunchedEffect(userLocation, isStyleLoaded) {
-        val style = loadedStyle
-        if (style != null && userLocation != null) {
-            updateUserLocationSource(style, userLocation)
-            if (!hasCenteredOnUser && centerLocation == null) {
-                maplibreMap?.animateCamera(
-                    CameraUpdateFactory.newLatLngZoom(
-                        MapLibreLatLng(userLocation.lat, userLocation.lng),
-                        15.5
-                    )
-                )
-                hasCenteredOnUser = true
+            mapView.onPause()
+            mapView.onStop()
+            if (!isDestroyed) {
+                isDestroyed = true
+                mapView.onDestroy()
             }
         }
     }
 
-    LaunchedEffect(centerLocation) {
+    LaunchedEffect(userLocation, loadedStyle) {
+        val style = loadedStyle
+        if (style != null && userLocation.isValidCoord()) {
+            updateUserLocationSource(style, userLocation!!)
+        }
+    }
+
+    LaunchedEffect(centerLocation, userLocation, isStyleLoaded, maplibreMap) {
         val map = maplibreMap
-        val target = centerLocation ?: userLocation
-        if (map != null && target != null) {
-            map.animateCamera(
-                CameraUpdateFactory.newLatLngZoom(
-                    MapLibreLatLng(target.lat, target.lng),
-                    15.0
-                )
-            )
+        Timber.d("ExitMap: raw centerLocation=$centerLocation, userLocation=$userLocation, styleLoaded=$isStyleLoaded")
+        if (map != null && isStyleLoaded) {
+            if (centerLocation.isValidCoord()) {
+                mapView.doOnLayout {
+                    map.moveCamera(CameraUpdateFactory.newLatLngZoom(MapLibreLatLng(centerLocation!!.lat, centerLocation.lng), 15.0))
+                    hasCenteredOnInitialTarget = true
+                    isInitialCameraApplied = true
+                }
+            } else if (!hasCenteredOnInitialTarget && userLocation.isValidCoord()) {
+                mapView.doOnLayout {
+                    map.moveCamera(CameraUpdateFactory.newLatLngZoom(MapLibreLatLng(userLocation!!.lat, userLocation.lng), 15.5))
+                    hasCenteredOnInitialTarget = true
+                    isInitialCameraApplied = true
+                }
+            } else if (!isInitialCameraApplied) {
+                isInitialCameraApplied = true
+            }
         }
     }
 
     LaunchedEffect(recenterTrigger) {
         if (recenterTrigger > 0) {
             val map = maplibreMap
-            val target = userLocation
-            if (map != null && target != null) {
+            if (map != null && userLocation.isValidCoord()) {
                 map.animateCamera(
                     CameraUpdateFactory.newLatLngZoom(
-                        MapLibreLatLng(target.lat, target.lng),
+                        MapLibreLatLng(userLocation!!.lat, userLocation.lng),
                         15.5
                     )
                 )
@@ -166,7 +203,7 @@ fun ExitMapView(
 }
 
 private fun setupUserLocationLayers(style: Style, userLocation: LatLng?) {
-    val initialFeature = userLocation?.let {
+    val initialFeature = userLocation?.takeIf { it.isValidCoord() }?.let {
         Feature.fromGeometry(Point.fromLngLat(it.lng, it.lat))
     }
     val featureCollection = if (initialFeature != null) {
